@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#006837" />
+  <meta name="description" content="Platform Zakat, Infak, Sedekah & Donasi Digital Resmi NU Care-LAZISNU Kabupaten Jombang" />
+  <title>NU Care-LAZISNU Jombang — Platform Donasi & ZIS Digital</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom CSS Terpisah -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-slate-200 text-slate-800 antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Mobile-First App Container (Max 480px ala Kitabisa.com) -->
+  <div id="app-shell" class="mx-auto min-h-screen max-w-[480px] bg-slate-50 shadow-2xl relative flex flex-col pb-20">
+
+    <!-- Top Sticky Header -->
+    <header id="main-header" class="sticky top-0 z-30 bg-[#006837] text-white px-4 py-3 shadow-sm transition-all">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-white/15 backdrop-blur-sm border border-white/25 flex items-center justify-center font-extrabold text-sm tracking-tight">
+            NU
+          </div>
+          <div>
+            <h1 class="font-bold text-sm leading-tight tracking-tight">NU Care-LAZISNU</h1>
+            <p class="text-[11px] text-emerald-100">Kabupaten Jombang</p>
+          </div>
+        </div>
+
+        <button id="btn-install-pwa" onclick="showInstallGuide()" class="hidden sm:flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs font-medium px-2.5 py-1.5 rounded-full border border-white/20 transition">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>Pasang App</span>
+        </button>
+      </div>
+
+      <!-- Search Bar ala Kitabisa -->
+      <div class="mt-2.5 relative">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+        <input
+          type="text"
+          id="search-input"
+          placeholder="Cari program yatim, zakat, bantuan banjir..."
+          class="w-full bg-white text-slate-800 placeholder-slate-400 text-xs rounded-full pl-9 pr-9 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-inner"
+        />
+        <button id="btn-clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: BERANDA / DONASI ==================== -->
+    <main id="view-donasi" class="tab-view flex-1">
+      <!-- Hero Carousel Banner -->
+      <section class="bg-gradient-to-b from-[#006837] to-slate-50 pt-1 pb-3 px-4">
+        <div class="relative overflow-hidden rounded-2xl shadow-md bg-emerald-900">
+          <div id="hero-carousel" class="flex transition-transform duration-500 ease-out">
+            <!-- Diisi dinamis oleh js/app.js -->
+          </div>
+          <!-- Carousel Dots -->
+          <div id="carousel-dots" class="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5"></div>
+        </div>
+      </section>
+
+      <!-- 5 Ikon Layanan Cepat ZIS -->
+      <section class="px-4 py-3 bg-white border-b border-slate-100">
+        <div class="grid grid-cols-5 gap-1 text-center">
+          <button onclick="openQuickZakat('penghasilan')" class="quick-menu-btn group">
+            <div class="quick-icon bg-emerald-50 text-[#006837] group-hover:bg-[#006837] group-hover:text-white">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-medium text-slate-700 leading-tight block mt-1.5">Zakat Maal</span>
+          </button>
+
+          <button onclick="openQuickZakat('fitrah')" class="quick-menu-btn group">
+            <div class="quick-icon bg-teal-50 text-teal-700 group-hover:bg-teal-700 group-hover:text-white">
+              <i data-lucide="wheat" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-medium text-slate-700 leading-tight block mt-1.5">Zakat Fitrah</span>
+          </button>
+
+          <button onclick="filterCategory('Yatim & Dhuafa')" class="quick-menu-btn group">
+            <div class="quick-icon bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white">
+              <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-medium text-slate-700 leading-tight block mt-1.5">Santunan Yatim</span>
+          </button>
+
+          <button onclick="openQuickZakat('fidyah')" class="quick-menu-btn group">
+            <div class="quick-icon bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white">
+              <i data-lucide="utensils" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-medium text-slate-700 leading-tight block mt-1.5">Bayar Fidyah</span>
+          </button>
+
+          <button onclick="filterCategory('Bencana')" class="quick-menu-btn group">
+            <div class="quick-icon bg-rose-50 text-rose-600 group-hover:bg-rose-600 group-hover:text-white">
+              <i data-lucide="shield-alert" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-medium text-slate-700 leading-tight block mt-1.5">Tanggap Bencana</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Program Mendesak (Horizontal Scroll ala Kitabisa) -->
+      <section class="py-4 bg-white mt-2 border-y border-slate-100">
+        <div class="px-4 flex items-center justify-between mb-3">
+          <div>
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full mb-0.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-rose-600 animate-ping"></span> Mendesak
+            </span>
+            <h2 class="font-bold text-base text-slate-900">Penggalangan Dana Darurat</h2>
+          </div>
+          <button onclick="filterCategory('Semua')" class="text-xs font-semibold text-[#006837] hover:underline">Lihat semua</button>
+        </div>
+
+        <div id="urgent-campaigns-list" class="flex gap-3 overflow-x-auto px-4 pb-2 no-scrollbar snap-x">
+          <!-- Diisi dinamis oleh js/app.js -->
+        </div>
+      </section>
+
+      <!-- Dampak & Transparansi Penyaluran Jombang -->
+      <section class="mx-4 my-3 p-3.5 rounded-2xl bg-gradient-to-r from-[#0A4D2E] to-[#006837] text-white shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">Jangkauan Manfaat Jombang</span>
+          <span class="text-[10px] bg-white/15 px-2 py-0.5 rounded-full">Terverifikasi Baznas & Kemenag</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center divide-x divide-white/15">
+          <div>
+            <p class="font-extrabold text-base">25.101</p>
+            <p class="text-[10px] text-emerald-100">Jiwa Terbantu</p>
+          </div>
+          <div>
+            <p class="font-extrabold text-base">321</p>
+            <p class="text-[10px] text-emerald-100">Wilayah / Desa</p>
+          </div>
+          <div>
+            <p class="font-extrabold text-base">1.001+</p>
+            <p class="text-[10px] text-emerald-100">Donatur & Amil</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter Kategori + Daftar Program Pilihan -->
+      <section class="py-4 bg-white border-t border-slate-100">
+        <div class="px-4 mb-3">
+          <h2 class="font-bold text-base text-slate-900">Pilih Program Kebaikan</h2>
+          <p class="text-xs text-slate-500">Salurkan ZIS Anda tepat sasaran ke seluruh kecamatan di Jombang</p>
+        </div>
+
+        <!-- Category Pills -->
+        <div id="category-pills" class="flex gap-2 overflow-x-auto px-4 pb-3 no-scrollbar">
+          <!-- Diisi dinamis oleh js/app.js -->
+        </div>
+
+        <!-- Vertical Campaign Cards -->
+        <div id="campaigns-feed" class="px-4 space-y-3">
+          <!-- Diisi dinamis oleh js/app.js -->
+        </div>
+      </section>
+
+      <!-- Doa-Doa #OrangBaik (Interaktif Aamiin) -->
+      <section class="py-4 px-4 bg-slate-50 border-t border-slate-200/70">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-bold text-base text-slate-900">Doa-Doa #OrangBaik Jombang</h2>
+            <p class="text-xs text-slate-500">Klik Aamiin untuk mengaminkan doa sesama donatur</p>
+          </div>
+        </div>
+        <div id="prayers-feed" class="space-y-2.5">
+          <!-- Diisi dinamis oleh js/app.js -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== TAB 2: KALKULATOR ZAKAT ==================== -->
+    <main id="view-kalkulator" class="tab-view hidden flex-1 p-4 space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <h2 class="font-bold text-base text-slate-900">Kalkulator Zakat & Fidyah</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Hitung kewajiban zakat Anda sesuai standar nisab Kabupaten Jombang</p>
+
+        <!-- Sub-tabs jenis zakat -->
+        <div class="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl mt-3 text-xs font-semibold">
+          <button onclick="switchZakatType('penghasilan')" id="ztab-penghasilan" class="zakat-subtab active py-2 rounded-lg transition">Penghasilan</button>
+          <button onclick="switchZakatType('maal')" id="ztab-maal" class="zakat-subtab py-2 rounded-lg transition">Maal</button>
+          <button onclick="switchZakatType('fitrah')" id="ztab-fitrah" class="zakat-subtab py-2 rounded-lg transition">Fitrah</button>
+          <button onclick="switchZakatType('fidyah')" id="ztab-fidyah" class="zakat-subtab py-2 rounded-lg transition">Fidyah</button>
+        </div>
+
+        <!-- Form Kalkulator Dinamis -->
+        <div id="zakat-form-container" class="mt-4 space-y-3">
+          <!-- Diisi dinamis oleh js/app.js -->
+        </div>
+
+        <!-- Hasil Perhitungan -->
+        <div class="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-emerald-900">Total Kewajiban Zakat/Fidyah:</span>
+            <span id="zakat-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white">Wajib Zakat</span>
+          </div>
+          <p id="zakat-result-amount" class="text-2xl font-extrabold text-[#006837] mt-1">Rp 0</p>
+          <p id="zakat-result-note" class="text-[11px] text-emerald-800 mt-1">Nisab penghasilan: Rp 10.625.000 / bulan (setara 85 gr emas/tahun).</p>
+
+          <button id="btn-pay-zakat" onclick="proceedZakatToCheckout()" class="mt-3 w-full bg-[#D97706] hover:bg-amber-700 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition active:scale-[0.98]">
+            Tunaikan Sekarang
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 3: DONASI SAYA ==================== -->
+    <main id="view-donasi-saya" class="tab-view hidden flex-1 p-4 space-y-4">
+      <div class="bg-gradient-to-br from-[#006837] to-[#0A4D2E] text-white rounded-2xl p-4 shadow-md">
+        <p class="text-xs text-emerald-100">Total Kebaikan Anda</p>
+        <h2 id="my-total-donation" class="text-2xl font-extrabold mt-0.5">Rp 0</h2>
+        <div class="flex items-center gap-4 mt-3 pt-3 border-t border-white/15 text-xs">
+          <div>
+            <span class="text-emerald-200">Transaksi:</span>
+            <strong id="my-donation-count" class="ml-1">0 kali</strong>
+          </div>
+          <div>
+            <span class="text-emerald-200">Status:</span>
+            <strong class="ml-1 text-amber-300">Donatur Aktif</strong>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="font-bold text-sm text-slate-900 mb-2.5">Riwayat Donasi & Bukti Setor Zakat (BSZ)</h3>
+        <div id="my-donations-list" class="space-y-2.5">
+          <!-- Diisi dinamis dari localStorage oleh js/app.js -->
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 4: KABAR PENYALURAN ==================== -->
+    <main id="view-kabar" class="tab-view hidden flex-1 p-4 space-y-3">
+      <div>
+        <h2 class="font-bold text-base text-slate-900">Kabar Penyaluran & Berita NU</h2>
+        <p class="text-xs text-slate-500">Laporan kegiatan amil dan penyaluran dana ZIS di Kabupaten Jombang</p>
+      </div>
+      <div id="news-list" class="space-y-3">
+        <!-- Diisi dinamis oleh js/app.js -->
+      </div>
+    </main>
+
+    <!-- ==================== TAB 5: TENTANG LAZISNU ==================== -->
+    <main id="view-tentang" class="tab-view hidden flex-1 p-4 space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#006837] text-white flex items-center justify-center font-extrabold text-lg">
+            NU
+          </div>
+          <div>
+            <h2 class="font-bold text-base text-slate-900">NU Care-LAZISNU Jombang</h2>
+            <p class="text-xs text-slate-500">Pengurus Cabang Nahdlatul Ulama Kab. Jombang</p>
+          </div>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Lembaga Amil Zakat, Infak, dan Shadaqah Nahdlatul Ulama (NU Care-LAZISNU) PCNU Kabupaten Jombang berkhidmat menghimpun dan menyalurkan dana ZIS secara amanah, transparan, dan profesional untuk kemaslahatan umat di 21 kecamatan se-Jombang.
+        </p>
+
+        <div class="pt-2 border-t border-slate-100 space-y-2.5 text-xs">
+          <div class="flex items-start gap-2.5">
+            <i data-lucide="map-pin" class="w-4 h-4 text-[#006837] shrink-0 mt-0.5"></i>
+            <span class="text-slate-700">Gedung PC. NU CARE (eks Kantor PCNU Jombang), Jl. Gatot Subroto, Jelakombo, Kec. Jombang, Kab. Jombang, Jawa Timur 61481</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="phone" class="w-4 h-4 text-[#006837] shrink-0"></i>
+            <span class="text-slate-700">Layanan WhatsApp: +62 898-6045-000</span>
+          </div>
+        </div>
+
+        <a href="https://wa.me/628986045000?text=Assalamualaikum%20Admin%20LAZISNU%20Jombang,%20saya%20ingin%20konsultasi%20ZIS" target="_blank" rel="noopener" class="mt-2 w-full flex items-center justify-center gap-2 bg-[#006837] hover:bg-[#0A4D2E] text-white font-semibold text-xs py-3 rounded-xl transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>Hubungi Admin via WhatsApp</span>
+        </a>
+      </div>
+
+      <!-- Panduan Pasang di Android -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2">
+        <div class="flex items-center gap-2 text-amber-800 font-bold text-xs">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>Cara Pasang Seperti Aplikasi di HP Android</span>
+        </div>
+        <ol class="list-decimal list-inside text-xs text-amber-900 space-y-1">
+          <li>Buka situs ini menggunakan browser <strong>Google Chrome</strong> di Android.</li>
+          <li>Ketuk ikon <strong>titik tiga (⋮)</strong> di pojok kanan atas browser.</li>
+          <li>Pilih menu <strong>"Tambahkan ke Layar Utama" (Add to Home screen)</strong>.</li>
+          <li>Ikon <strong>LAZISNU Jombang</strong> akan muncul di layar utama seperti aplikasi native.</li>
+        </ol>
+      </div>
+    </main>
+
+    <!-- ==================== BOTTOM NAVIGATION BAR (5 TAB TETAP) ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 z-30 px-2 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+      <div class="grid grid-cols-5 text-center">
+        <button onclick="switchTab('donasi')" id="nav-donasi" class="nav-item active flex flex-col items-center py-1 text-[#006837]">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+          <span class="text-[10px] font-semibold mt-0.5">Donasi</span>
+        </button>
+
+        <button onclick="switchTab('kalkulator')" id="nav-kalkulator" class="nav-item flex flex-col items-center py-1 text-slate-400">
+          <i data-lucide="calculator" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-0.5">Kalkulator</span>
+        </button>
+
+        <button onclick="switchTab('donasi-saya')" id="nav-donasi-saya" class="nav-item flex flex-col items-center py-1 text-slate-400 relative">
+          <i data-lucide="receipt" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-0.5">Donasi Saya</span>
+          <span id="nav-badge-count" class="hidden absolute top-0.5 right-4 w-4 h-4 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+        </button>
+
+        <button onclick="switchTab('kabar')" id="nav-kabar" class="nav-item flex flex-col items-center py-1 text-slate-400">
+          <i data-lucide="newspaper" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-0.5">Kabar</span>
+        </button>
+
+        <button onclick="switchTab('tentang')" id="nav-tentang" class="nav-item flex flex-col items-center py-1 text-slate-400">
+          <i data-lucide="building-2" class="w-5 h-5"></i>
+          <span class="text-[10px] font-medium mt-0.5">Tentang</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== MODAL DETAIL KAMPANYE (SLIDE-OVER) ==================== -->
+    <div id="campaign-detail-modal" class="hidden fixed inset-0 z-40 bg-black/50 flex justify-center">
+      <div class="w-full max-w-[480px] bg-white h-full flex flex-col overflow-hidden animate-slide-up">
+        <!-- Detail Header -->
+        <div class="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-slate-100 px-4 py-3 flex items-center justify-between">
+          <button onclick="closeCampaignDetail()" class="p-1.5 rounded-full hover:bg-slate-100 text-slate-700">
+            <i data-lucide="arrow-left" class="w-5 h-5"></i>
+          </button>
+          <span class="font-bold text-sm text-slate-800 truncate max-w-[240px]" id="detail-header-title">Detail Program</span>
+          <button onclick="shareCampaignWhatsApp()" class="p-1.5 rounded-full hover:bg-emerald-50 text-[#006837]" title="Bagikan ke WhatsApp">
+            <i data-lucide="share-2" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Detail Scrollable Body -->
+        <div id="detail-scroll-body" class="flex-1 overflow-y-auto pb-24">
+          <!-- Diisi dinamis oleh js/app.js -->
+        </div>
+
+        <!-- Sticky Bottom Donate CTA -->
+        <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 p-3 flex gap-2.5">
+          <button onclick="shareCampaignWhatsApp()" class="px-3.5 py-3 rounded-xl border border-emerald-600 text-[#006837] font-semibold text-xs flex items-center gap-1.5 hover:bg-emerald-50">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>Bagikan</span>
+          </button>
+          <button onclick="openCheckoutModal()" class="flex-1 bg-[#D97706] hover:bg-amber-700 text-white font-bold text-sm py-3 rounded-xl shadow-md transition active:scale-[0.98]">
+            Donasi Sekarang
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL CHECKOUT DONASI 3 LANGKAH ==================== -->
+    <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center">
+      <div class="w-full max-w-[480px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up">
+        <!-- Header Checkout -->
+        <div class="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <span id="checkout-step-label" class="text-[11px] font-bold text-[#006837] uppercase tracking-wider">Langkah 1 dari 3</span>
+            <h3 id="checkout-title" class="font-bold text-sm text-slate-900">Pilih Nominal Donasi</h3>
+          </div>
+          <button onclick="closeCheckoutModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Body Checkout Dinamis -->
+        <div id="checkout-body" class="p-4 overflow-y-auto space-y-4">
+          <!-- Diisi dinamis oleh js/app.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL E-KWITANSI / BUKTI SETOR ZAKAT ==================== -->
+    <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+      <div class="w-full max-w-[420px] bg-white rounded-3xl p-5 shadow-2xl space-y-4 animate-slide-up">
+        <div class="text-center">
+          <div class="w-14 h-14 rounded-full bg-emerald-100 text-[#006837] mx-auto flex items-center justify-center mb-2">
+            <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+          </div>
+          <h3 class="font-extrabold text-lg text-slate-900">Alhamdulillah, Donasi Diterima!</h3>
+          <p class="text-xs text-slate-500">Bukti Setor Zakat / Infak Digital NU Care-LAZISNU Jombang</p>
+        </div>
+
+        <div id="receipt-details" class="bg-slate-50 rounded-2xl p-3.5 border border-dashed border-slate-300 space-y-2 text-xs">
+          <!-- Diisi dinamis oleh js/app.js -->
+        </div>
+
+        <button onclick="closeReceiptModal()" class="w-full bg-[#006837] hover:bg-[#0A4D2E] text-white font-bold text-sm py-3 rounded-xl transition">
+          Selesai & Lihat di Donasi Saya
+        </button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg">
+    </div>
+
+  </div>
+
+  <!-- File JavaScript Terpisah: Data & Logika Aplikasi -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

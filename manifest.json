@@ -1,0 +1,22 @@
+{
+  "name": "NU Care-LAZISNU Kabupaten Jombang",
+  "short_name": "LAZISNU Jombang",
+  "description": "Platform Zakat, Infak, Sedekah & Donasi Digital Resmi PCNU Kabupaten Jombang",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#006837",
+  "theme_color": "#006837",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2904/2904843.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2904/2904843.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
