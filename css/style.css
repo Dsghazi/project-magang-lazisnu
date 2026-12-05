@@ -1,5 +1,6 @@
 /* ==========================================================================
-   NU Care-LAZISNU Jombang - Mobile-First Custom Styles (Kitabisa-Inspired)
+   NU Care-LAZISNU Kabupaten Jombang - Mobile-First Custom Styles
+   Menggabungkan identitas resmi lazisnujombang.org & UX Kitabisa.com
    ========================================================================== */
 
 :root {
@@ -14,11 +15,11 @@ body {
   background-color: #E2E8F0;
 }
 
-h1, h2, h3, .font-heading {
+h1, h2, h3, h4, .font-heading {
   font-family: 'Plus Jakarta Sans', sans-serif;
 }
 
-/* Sembunyikan scrollbar pada slider horizontal agar rapi di Android */
+/* Sembunyikan scrollbar horizontal agar bersih di Android */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -29,10 +30,10 @@ h1, h2, h3, .font-heading {
 
 /* Ikon Menu Cepat 5 Kolom */
 .quick-icon {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   margin: 0 auto;
-  border-radius: 16px;
+  border-radius: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -64,12 +65,16 @@ h1, h2, h3, .font-heading {
   box-shadow: 0 2px 6px rgba(0, 104, 55, 0.25);
 }
 
-/* Sub-tab Kalkulator Zakat */
-.zakat-subtab {
+/* Sub-tab Kalkulator, Publikasi & Tentang */
+.zakat-subtab,
+.pub-subtab,
+.about-subtab {
   color: #64748B;
 }
 
-.zakat-subtab.active {
+.zakat-subtab.active,
+.pub-subtab.active,
+.about-subtab.active {
   background-color: #FFFFFF;
   color: var(--nu-green);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
