@@ -1,0 +1,500 @@
+"use client";
+
+import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { LAZISNU_FALLBACK_DATA } from "@/data/lazisnu";
+import { api } from "@/lib/api";
+import { useToast } from "@/context/ToastContext";
+import type {
+  CampaignItem,
+  DonorProfile,
+  DonorSalutation,
+  LocalDonationRecord,
+  PublicBootstrapData,
+  ZisServiceType,
+} from "@/types";
+
+export interface CheckoutOptions {
+  zisType?: ZisServiceType;
+  zisServiceName?: string;
+  note?: string;
+}
+
+interface PublicDataContextValue {
+  data: PublicBootstrapData;
+  isApiConnected: boolean;
+  searchQuery: string;
+  setSearchQuery: (q: string) => void;
+  selectedCategory: string;
+  setSelectedCategory: (cat: string) => void;
+  // Campaign detail & Checkout modals (Kitabisa-style flow)
+  detailCampaign: CampaignItem | null;
+  openCampaignDetail: (campaignOrSlug: CampaignItem | string) => void;
+  closeCampaignDetail: () => void;
+  checkoutCampaign: CampaignItem | null;
+  checkoutPresetAmount: number;
+  checkoutOptions: CheckoutOptions | null;
+  openCheckout: (
+    campaignOrSlug?: CampaignItem | string,
+    presetAmount?: number,
+    options?: CheckoutOptions
+  ) => void;
+  closeCheckout: () => void;
+  receiptRecord: LocalDonationRecord | null;
+  closeReceipt: () => void;
+  // Donor Account & Login Modal
+  donorAccount: DonorProfile | null;
+  donorLoginOpen: boolean;
+  openDonorLogin: () => void;
+  closeDonorLogin: () => void;
+  setDonorSession: (donor: DonorProfile) => void;
+  logoutDonor: () => void;
+  // Interactive actions
+  myDonations: LocalDonationRecord[];
+  aamiinLiked: Record<string, boolean>;
+  toggleAamiin: (prayerId: string) => Promise<void>;
+  submitDonation: (payload: {
+    campaign: CampaignItem;
+    amount: number;
+    methodId: string;
+    donorSalutation?: DonorSalutation;
+    donorName: string;
+    isAnonymous: boolean;
+    whatsapp: string;
+    donorEmail?: string;
+    prayer: string;
+    zisType?: ZisServiceType;
+    zisServiceName?: string;
+    skipReceiptModal?: boolean;
+  }) => Promise<LocalDonationRecord>;
+  confirmDonationPayment: (
+    trxId: string,
+    payload: { proofFile?: File | null; proofNote?: string }
+  ) => Promise<LocalDonationRecord | null>;
+}
+
+const PublicDataContext = createContext<PublicDataContextValue | undefined>(undefined);
+
+const DONATIONS_KEY = "lazisnu_donations";
+const AAMIIN_KEY = "lazisnu_aamiin";
+const DONOR_SESSION_KEY = "lazisnu_donor_session";
+
+export function PublicDataProvider({ children }: { children: React.ReactNode }) {
+  const { showToast } = useToast();
+  const [data, setData] = useState<PublicBootstrapData>(LAZISNU_FALLBACK_DATA);
+  const [isApiConnected, setIsApiConnected] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("Semua");
+
+  const [detailCampaign, setDetailCampaign] = useState<CampaignItem | null>(null);
+  const [checkoutCampaign, setCheckoutCampaign] = useState<CampaignItem | null>(null);
+  const [checkoutPresetAmount, setCheckoutPresetAmount] = useState<number>(50000);
+  const [checkoutOptions, setCheckoutOptions] = useState<CheckoutOptions | null>(null);
+  const [receiptRecord, setReceiptRecord] = useState<LocalDonationRecord | null>(null);
+
+  const [myDonations, setMyDonations] = useState<LocalDonationRecord[]>([]);
+  const [aamiinLiked, setAamiinLiked] = useState<Record<string, boolean>>({});
+  const [donorAccount, setDonorAccount] = useState<DonorProfile | null>(null);
+  const [donorLoginOpen, setDonorLoginOpen] = useState<boolean>(false);
+
+  // Load persisted local state & live Laravel API bootstrap
+  useEffect(() => {
+    let cancelled = false;
+
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      try {
+        const savedDonations = window.localStorage.getItem(DONATIONS_KEY);
+        if (savedDonations) {
+          setMyDonations(JSON.parse(savedDonations));
+        }
+        const savedAamiin = window.localStorage.getItem(AAMIIN_KEY);
+        if (savedAamiin) {
+          setAamiinLiked(JSON.parse(savedAamiin));
+        }
+        const savedDonor = window.localStorage.getItem(DONOR_SESSION_KEY);
+        if (savedDonor) {
+          setDonorAccount(JSON.parse(savedDonor));
+        }
+      } catch {
+        // ignore storage errors
+      }
+    });
+
+    api
+      .getPublicBootstrap()
+      .then((res) => {
+        if (!cancelled && res.success && res.data) {
+          const filteredZis = (res.data.zis_services || []).filter(
+            (item) => !/yatim|bencana/i.test(`${item.name} ${item.slug}`)
+          );
+          const filteredCategories = (res.data.categories || []).filter(
+            (cat) => !/santunan yatim|tanggap bencana/i.test(cat)
+          );
+          setData((prev) => ({
+            ...prev,
+            ...res.data,
+            zis_services: filteredZis.length > 0 ? filteredZis : prev.zis_services,
+            categories: filteredCategories.length > 0 ? filteredCategories : prev.categories,
+            settings: { ...prev.settings, ...(res.data.settings || {}) },
+          }));
+          setIsApiConnected(true);
+        }
+      })
+      .catch(() => {
+        // Fallback smoothly to LAZISNU_FALLBACK_DATA when Laravel API is offline
+        if (!cancelled) setIsApiConnected(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const findCampaign = useCallback(
+    (campaignOrSlug?: CampaignItem | string): CampaignItem | null => {
+      if (!campaignOrSlug) return data.campaigns[0] || null;
+      if (typeof campaignOrSlug !== "string") return campaignOrSlug;
+      return (
+        data.campaigns.find(
+          (c) => c.slug === campaignOrSlug || c.id === campaignOrSlug
+        ) ||
+        data.campaigns[0] ||
+        null
+      );
+    },
+    [data.campaigns]
+  );
+
+  const openCampaignDetail = useCallback(
+    (campaignOrSlug: CampaignItem | string) => {
+      const found = findCampaign(campaignOrSlug);
+      if (found) setDetailCampaign(found);
+    },
+    [findCampaign]
+  );
+
+  const closeCampaignDetail = useCallback(() => setDetailCampaign(null), []);
+
+  const openCheckout = useCallback(
+    (
+      campaignOrSlug?: CampaignItem | string,
+      presetAmount?: number,
+      options?: CheckoutOptions
+    ) => {
+      const target = findCampaign(campaignOrSlug || detailCampaign || undefined);
+      if (!target) return;
+      setCheckoutCampaign(target);
+      setCheckoutPresetAmount(presetAmount && presetAmount >= 10000 ? presetAmount : 50000);
+      setCheckoutOptions(options || null);
+    },
+    [detailCampaign, findCampaign]
+  );
+
+  const closeCheckout = useCallback(() => {
+    setCheckoutCampaign(null);
+    setCheckoutOptions(null);
+  }, []);
+  const closeReceipt = useCallback(() => setReceiptRecord(null), []);
+  const openDonorLogin = useCallback(() => setDonorLoginOpen(true), []);
+  const closeDonorLogin = useCallback(() => setDonorLoginOpen(false), []);
+  const setDonorSession = useCallback((donor: DonorProfile) => {
+    setDonorAccount(donor);
+    try {
+      window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(donor));
+    } catch {
+      // ignore
+    }
+  }, []);
+  const logoutDonor = useCallback(() => {
+    setDonorAccount(null);
+    try {
+      window.localStorage.removeItem(DONOR_SESSION_KEY);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const toggleAamiin = useCallback(
+    async (prayerId: string) => {
+      const nextLiked = !aamiinLiked[prayerId];
+      const updated = { ...aamiinLiked, [prayerId]: nextLiked };
+      setAamiinLiked(updated);
+      try {
+        window.localStorage.setItem(AAMIIN_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+
+      if (nextLiked) {
+        showToast("Aamiin Ya Rabbal Alamin 🤲", "success");
+        if (isApiConnected && /^\d+$/.test(prayerId)) {
+          api.incrementPrayerAamiin(prayerId).catch(() => {});
+        }
+      }
+    },
+    [aamiinLiked, isApiConnected, showToast]
+  );
+
+  const submitDonation = useCallback(
+    async (payload: {
+      campaign: CampaignItem;
+      amount: number;
+      methodId: string;
+      donorSalutation?: DonorSalutation;
+      donorName: string;
+      isAnonymous: boolean;
+      whatsapp: string;
+      donorEmail?: string;
+      prayer: string;
+      zisType?: ZisServiceType;
+      zisServiceName?: string;
+      skipReceiptModal?: boolean;
+    }): Promise<LocalDonationRecord> => {
+      const method =
+        data.payment_methods.find((m) => m.id === payload.methodId) ||
+        data.payment_methods[0];
+      const finalName =
+        payload.isAnonymous || !payload.donorName.trim()
+          ? "Hamba Allah"
+          : payload.donorName.trim();
+
+      let record: LocalDonationRecord;
+
+      if (isApiConnected) {
+        try {
+          const res = await api.submitPublicDonation({
+            campaign_slug: payload.campaign.slug,
+            zis_type: payload.zisType,
+            zis_service_name: payload.zisServiceName,
+            amount: payload.amount,
+            payment_method: payload.methodId,
+            donor_salutation: payload.isAnonymous ? undefined : payload.donorSalutation,
+            donor_name: finalName,
+            is_anonymous: payload.isAnonymous,
+            donor_whatsapp: payload.whatsapp || undefined,
+            donor_email: payload.donorEmail || undefined,
+            prayer: payload.prayer || undefined,
+          });
+          record = {
+            trxId: res.data.trx_id,
+            date: res.data.date,
+            campaignTitle: res.data.campaign_title,
+            campaignSlug: res.data.campaign_slug,
+            zisType: res.data.zis_type ?? payload.zisType ?? null,
+            zisServiceName: res.data.zis_service_name ?? payload.zisServiceName ?? null,
+            donorSalutation: res.data.donor_salutation ?? payload.donorSalutation ?? null,
+            amount: res.data.amount,
+            donorName: res.data.donor_name,
+            donorEmail: res.data.donor_email ?? payload.donorEmail ?? null,
+            methodId: res.data.method_id ?? method.id,
+            methodName: res.data.method_name,
+            methodCode: res.data.method_code ?? method.code,
+            whatsapp: res.data.whatsapp,
+            prayer: res.data.prayer,
+            status: res.data.status ?? "verified",
+            paymentProofUrl: res.data.payment_proof_url ?? null,
+            paymentProofNote: res.data.payment_proof_note ?? null,
+            paymentConfirmedAt: res.data.payment_confirmed_at ?? null,
+          };
+        } catch {
+          record = buildLocalRecord(
+            payload,
+            finalName,
+            method.id,
+            method.name,
+            method.code
+          );
+        }
+      } else {
+        record = buildLocalRecord(
+          payload,
+          finalName,
+          method.id,
+          method.name,
+          method.code
+        );
+      }
+
+      // Persist locally & update in-memory campaign totals + prayer feed
+      setMyDonations((prev) => {
+        const next = [record, ...prev];
+        try {
+          window.localStorage.setItem(DONATIONS_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+
+      setData((prev) => ({
+        ...prev,
+        campaigns: prev.campaigns.map((c) =>
+          c.slug === payload.campaign.slug
+            ? {
+                ...c,
+                collected: c.collected + payload.amount,
+                donors_count: c.donors_count + 1,
+              }
+            : c
+        ),
+        prayers: payload.prayer.trim()
+          ? [
+              {
+                id: `local-${Date.now()}`,
+                name: finalName,
+                time: "Baru saja",
+                campaign_title: payload.zisServiceName || payload.campaign.title,
+                message: payload.prayer.trim(),
+                aamiin_count: 1,
+              },
+              ...prev.prayers,
+            ]
+          : prev.prayers,
+      }));
+
+      setCheckoutCampaign(null);
+      setCheckoutOptions(null);
+      setDetailCampaign(null);
+      if (!payload.skipReceiptModal) {
+        setReceiptRecord(record);
+      }
+      return record;
+    },
+    [data.payment_methods, isApiConnected]
+  );
+
+  const confirmDonationPayment = useCallback(
+    async (
+      trxId: string,
+      payload: { proofFile?: File | null; proofNote?: string }
+    ): Promise<LocalDonationRecord | null> => {
+      let proofUrl: string | null | undefined;
+      let proofNote = payload.proofNote?.trim() || null;
+      let confirmedAt = new Date().toISOString();
+
+      if (isApiConnected) {
+        try {
+          const res = await api.confirmPublicPayment(trxId, payload);
+          proofUrl = res.data.payment_proof_url ?? null;
+          proofNote = res.data.payment_proof_note ?? proofNote;
+          confirmedAt = res.data.payment_confirmed_at ?? confirmedAt;
+        } catch {
+          // Fallback to local confirmation status if offline or local-only record
+        }
+      }
+
+      if (!proofUrl && payload.proofFile) {
+        proofUrl = `local-file:${payload.proofFile.name}`;
+      }
+
+      let updatedRecord: LocalDonationRecord | null = null;
+      setMyDonations((prev) => {
+        const next = prev.map((item) => {
+          if (item.trxId !== trxId) return item;
+          updatedRecord = {
+            ...item,
+            paymentProofUrl: proofUrl ?? item.paymentProofUrl ?? null,
+            paymentProofNote: proofNote ?? item.paymentProofNote ?? null,
+            paymentConfirmedAt: confirmedAt,
+          };
+          return updatedRecord;
+        });
+        try {
+          window.localStorage.setItem(DONATIONS_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+
+      return updatedRecord;
+    },
+    [isApiConnected]
+  );
+
+  return (
+    <PublicDataContext.Provider
+      value={{
+        data,
+        isApiConnected,
+        searchQuery,
+        setSearchQuery,
+        selectedCategory,
+        setSelectedCategory,
+        detailCampaign,
+        openCampaignDetail,
+        closeCampaignDetail,
+        checkoutCampaign,
+        checkoutPresetAmount,
+        checkoutOptions,
+        openCheckout,
+        closeCheckout,
+        receiptRecord,
+        closeReceipt,
+        donorAccount,
+        donorLoginOpen,
+        openDonorLogin,
+        closeDonorLogin,
+        setDonorSession,
+        logoutDonor,
+        myDonations,
+        aamiinLiked,
+        toggleAamiin,
+        submitDonation,
+        confirmDonationPayment,
+      }}
+    >
+      {children}
+    </PublicDataContext.Provider>
+  );
+}
+
+function buildLocalRecord(
+  payload: {
+    campaign: CampaignItem;
+    amount: number;
+    whatsapp: string;
+    donorSalutation?: DonorSalutation;
+    donorEmail?: string;
+    isAnonymous?: boolean;
+    prayer?: string;
+    zisType?: ZisServiceType;
+    zisServiceName?: string;
+  },
+  finalName: string,
+  methodId: string,
+  methodName: string,
+  methodCode: string
+): LocalDonationRecord {
+  const trxId = "BSZ-JBG-" + Math.floor(100000 + Math.random() * 900000);
+  return {
+    trxId,
+    date: new Date().toLocaleDateString("id-ID", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }),
+    campaignTitle: payload.zisServiceName || payload.campaign.title,
+    campaignSlug: payload.campaign.slug,
+    zisType: payload.zisType ?? null,
+    zisServiceName: payload.zisServiceName ?? null,
+    donorSalutation: payload.isAnonymous ? null : payload.donorSalutation ?? null,
+    amount: payload.amount,
+    donorName: finalName,
+    donorEmail: payload.donorEmail || null,
+    methodId,
+    methodName,
+    methodCode,
+    whatsapp: payload.whatsapp || "-",
+    prayer: payload.prayer || null,
+    status: "verified",
+  };
+}
+
+export function usePublicData() {
+  const ctx = useContext(PublicDataContext);
+  if (!ctx) {
+    throw new Error("usePublicData must be used within PublicDataProvider");
+  }
+  return ctx;
+}

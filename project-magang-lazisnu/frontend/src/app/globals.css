@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   NU Care-LAZISNU Kabupaten Jombang — Global Design Tokens & Utilities
+   Anggota 1 (Project Leader & System Administrator)
+   ========================================================================== */
+
+:root {
+  --nu-green: #006837;
+  --nu-green-dark: #0A4D2E;
+  --nu-green-soft: #ECFDF5;
+  --cta-amber: #D97706;
+  --cta-amber-hover: #B45309;
+  --bg-surface: #F8FAFC;
+  --bg-backdrop: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --border-subtle: #E2E8F0;
+}
+
+@theme inline {
+  --color-nu-green: var(--nu-green);
+  --color-nu-green-dark: var(--nu-green-dark);
+  --color-cta-amber: var(--cta-amber);
+  --color-surface: var(--bg-surface);
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Sembunyikan scrollbar pada slider horizontal agar rapi di Android/iOS */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Ikon Menu Cepat 5 Kolom (Rekonstruksi dari Prototipe Tim) */
+.quick-icon {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.quick-menu-btn:active .quick-icon {
+  transform: scale(0.92);
+}
+
+/* Pill Filter Kategori */
+.cat-pill {
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #475569;
+  transition: all 0.2s ease;
+}
+
+.cat-pill:hover {
+  border-color: #a7f3d0;
+  color: var(--nu-green);
+}
+
+.cat-pill.active {
+  background-color: var(--nu-green);
+  color: #ffffff;
+  border-color: var(--nu-green);
+  box-shadow: 0 2px 6px rgba(0, 104, 55, 0.25);
+}
+
+/* Progress Bar Animasi */
+.progress-fill {
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Animasi Slide-Up Modal / Bottom Sheet */
+@keyframes slideUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-up {
+  animation: slideUp 0.24s ease-out forwards;
+}
+
+/* Active Tap Feedback pada Kartu Kampanye */
+.campaign-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.campaign-card:active {
+  transform: scale(0.985);
+}

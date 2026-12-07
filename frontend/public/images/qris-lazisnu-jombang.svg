@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 440" fill="none">
+  <rect width="360" height="440" rx="24" fill="#FFFFFF"/>
+  <rect x="8" y="8" width="344" height="424" rx="20" stroke="#006837" stroke-width="3"/>
+
+  <!-- Top Header Banner -->
+  <path d="M8 28C8 16.9543 16.9543 8 28 8H332C343.046 8 352 16.9543 352 28V78H8V28Z" fill="#006837"/>
+  <rect x="24" y="22" width="44" height="44" rx="10" fill="#FFFFFF" fill-opacity="0.16" stroke="#D97706" stroke-width="1.5"/>
+  <text x="46" y="50" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="16" font-weight="800">NU</text>
+  <text x="80" y="40" fill="#FFFFFF" font-family="sans-serif" font-size="15" font-weight="800">QRIS RESMI</text>
+  <text x="80" y="59" fill="#D1FAE5" font-family="sans-serif" font-size="11" font-weight="600">NU Care-LAZISNU Kab. Jombang</text>
+
+  <!-- QRIS Brand Tag -->
+  <rect x="26" y="94" width="308" height="34" rx="8" fill="#ECFDF5"/>
+  <text x="180" y="116" text-anchor="middle" fill="#006837" font-family="sans-serif" font-size="12" font-weight="800" letter-spacing="0.8">SCAN QRIS • SEMUA E-WALLET &amp; M-BANKING</text>
+
+  <!-- QR Frame -->
+  <rect x="52" y="142" width="256" height="224" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2"/>
+
+  <!-- Deterministic Crisp QR Matrix -->
+  <g fill="#0F172A" transform="translate(70,152)">
+    <!-- Top-Left Finder -->
+    <rect x="0" y="0" width="56" height="56" rx="4"/>
+    <rect x="8" y="8" width="40" height="40" fill="#FFFFFF"/>
+    <rect x="16" y="16" width="24" height="24" fill="#006837"/>
+
+    <!-- Top-Right Finder -->
+    <rect x="164" y="0" width="56" height="56" rx="4"/>
+    <rect x="172" y="8" width="40" height="40" fill="#FFFFFF"/>
+    <rect x="180" y="16" width="24" height="24" fill="#006837"/>
+
+    <!-- Bottom-Left Finder -->
+    <rect x="0" y="148" width="56" height="56" rx="4"/>
+    <rect x="8" y="156" width="40" height="40" fill="#FFFFFF"/>
+    <rect x="16" y="164" width="24" height="24" fill="#006837"/>
+
+    <!-- Data Modules -->
+    <rect x="68" y="4" width="12" height="12"/><rect x="92" y="4" width="12" height="12"/><rect x="116" y="4" width="12" height="12"/><rect x="140" y="4" width="12" height="12"/>
+    <rect x="68" y="20" width="12" height="12"/><rect x="104" y="20" width="12" height="12"/><rect x="128" y="20" width="12" height="12"/>
+    <rect x="80" y="36" width="12" height="12"/><rect x="104" y="36" width="24" height="12"/><rect x="140" y="36" width="12" height="12"/>
+
+    <rect x="4" y="68" width="12" height="12"/><rect x="28" y="68" width="12" height="12"/><rect x="52" y="68" width="12" height="12"/><rect x="76" y="68" width="12" height="12"/>
+    <rect x="116" y="68" width="12" height="12"/><rect x="140" y="68" width="12" height="12"/><rect x="164" y="68" width="12" height="12"/><rect x="196" y="68" width="12" height="12"/>
+
+    <rect x="16" y="84" width="12" height="12"/><rect x="40" y="84" width="24" height="12"/><rect x="148" y="84" width="24" height="12"/><rect x="184" y="84" width="24" height="12"/>
+    <rect x="4" y="100" width="24" height="12"/><rect x="40" y="100" width="12" height="12"/><rect x="152" y="100" width="12" height="12"/><rect x="176" y="100" width="12" height="12"/><rect x="200" y="100" width="16" height="12"/>
+    <rect x="16" y="116" width="12" height="12"/><rect x="52" y="116" width="12" height="12"/><rect x="140" y="116" width="24" height="12"/><rect x="184" y="116" width="12" height="12"/>
+    <rect x="4" y="132" width="12" height="12"/><rect x="28" y="132" width="24" height="12"/><rect x="68" y="132" width="12" height="12"/><rect x="92" y="132" width="12" height="12"/><rect x="128" y="132" width="12" height="12"/><rect x="164" y="132" width="24" height="12"/><rect x="200" y="132" width="12" height="12"/>
+
+    <!-- Center NU Seal -->
+    <rect x="84" y="80" width="52" height="44" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+    <text x="110" y="107" text-anchor="middle" fill="#006837" font-family="sans-serif" font-size="14" font-weight="800">LAZISNU</text>
+
+    <!-- Bottom Data -->
+    <rect x="68" y="152" width="12" height="12"/><rect x="92" y="152" width="24" height="12"/><rect x="140" y="152" width="12" height="12"/><rect x="176" y="152" width="12" height="12"/>
+    <rect x="68" y="168" width="24" height="12"/><rect x="108" y="168" width="12" height="12"/><rect x="132" y="168" width="24" height="12"/><rect x="168" y="168" width="24" height="12"/>
+    <rect x="80" y="184" width="12" height="12"/><rect x="108" y="184" width="24" height="12"/><rect x="152" y="184" width="12" height="12"/><rect x="188" y="184" width="24" height="12"/>
+    <rect x="144" y="144" width="28" height="28" rx="3" fill="none" stroke="#0F172A" stroke-width="4"/>
+    <rect x="154" y="154" width="8" height="8" fill="#D97706"/>
+  </g>
+
+  <!-- Footer Note -->
+  <text x="180" y="392" text-anchor="middle" fill="#0F172A" font-family="sans-serif" font-size="13" font-weight="800">NU CARE-LAZISNU PCNU JOMBANG</text>
+  <text x="180" y="411" text-anchor="middle" fill="#64748B" font-family="sans-serif" font-size="10.5" font-weight="600">Unggah foto QRIS resmi melalui Admin → Pengaturan Rekening</text>
+</svg>
