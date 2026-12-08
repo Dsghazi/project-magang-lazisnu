@@ -2,17 +2,22 @@
 
 import React from "react";
 import Link from "next/link";
-import { LogIn, UserPlus } from "lucide-react";
+import { LogOut, ShieldCheck } from "lucide-react";
+import { DonorAuthGuard } from "@/components/public/DonorAuthGuard";
 import { usePublicData } from "@/context/PublicDataContext";
 import { formatRupiah } from "@/lib/format";
 
-export default function DonasiSayaPage() {
-  const { myDonations, donorAccount, openDonorLogin, logoutDonor } = usePublicData();
+function DonasiSayaContent() {
+  const { myDonations, donorAccount, logoutDonor } = usePublicData();
   const totalAmount = myDonations.reduce((acc, item) => acc + item.amount, 0);
+
+  if (!donorAccount) return null;
+
+  const avatarInitial = donorAccount.name?.trim().charAt(0).toUpperCase() || "D";
 
   return (
     <div className="flex-1 p-4 space-y-4">
-      <div className="bg-gradient-to-br from-[#006837] to-[#0A4D2E] text-white rounded-2xl p-4 shadow-md">
+      <div className="living-emerald-surface text-white rounded-2xl p-4 shadow-md ring-1 ring-white/15">
         <p className="text-xs text-emerald-100">Total Kebaikan Anda</p>
         <h2 className="font-heading text-2xl font-extrabold mt-0.5">
           {formatRupiah(totalAmount)}
@@ -29,53 +34,40 @@ export default function DonasiSayaPage() {
         </div>
       </div>
 
-      {/* Akses Akun Donatur */}
-      <div className="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center justify-between gap-2">
-        {donorAccount ? (
-          <>
-            <div className="min-w-0">
+      {/* Identitas Akun Donatur Terautentikasi */}
+      <div className="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-full bg-emerald-100 text-[#006837] font-heading font-extrabold text-sm flex items-center justify-center shrink-0">
+            {avatarInitial}
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
               <p className="font-heading font-bold text-xs text-slate-900 truncate">
                 {donorAccount.name}
               </p>
-              <p className="text-[11px] text-slate-500 truncate">
-                {donorAccount.email || donorAccount.phone}
-              </p>
+              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-[#006837] bg-emerald-50 px-1.5 py-0.5 rounded-full shrink-0">
+                <ShieldCheck className="w-2.5 h-2.5" />
+                Terverifikasi
+              </span>
             </div>
-            <button
-              type="button"
-              onClick={logoutDonor}
-              className="text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg cursor-pointer shrink-0"
-            >
-              Keluar
-            </button>
-          </>
-        ) : (
-          <>
-            <div>
-              <p className="font-heading font-bold text-xs text-slate-900">
-                Sinkronkan Riwayat dengan Akun Donatur
+            <p className="text-[11px] text-slate-500 truncate mt-0.5">
+              {donorAccount.email || donorAccount.phone}
+            </p>
+            {donorAccount.address && (
+              <p className="text-[10px] text-slate-400 truncate">
+                {donorAccount.address}
               </p>
-              <p className="text-[11px] text-slate-500">
-                Masuk atau daftar sebagai donatur LAZISNU Jombang
-              </p>
-            </div>
-            <div className="flex gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={openDonorLogin}
-                className="inline-flex items-center gap-1 bg-emerald-50 text-[#006837] font-semibold text-[11px] px-2.5 py-1.5 rounded-lg hover:bg-emerald-100 cursor-pointer"
-              >
-                <LogIn className="w-3.5 h-3.5" /> Masuk
-              </button>
-              <Link
-                href="/daftar"
-                className="inline-flex items-center gap-1 bg-[#006837] text-white font-semibold text-[11px] px-2.5 py-1.5 rounded-lg hover:bg-[#0A4D2E]"
-              >
-                <UserPlus className="w-3.5 h-3.5" /> Daftar
-              </Link>
-            </div>
-          </>
-        )}
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={logoutDonor}
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg cursor-pointer shrink-0 transition"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Keluar
+        </button>
       </div>
 
       <div>
@@ -108,7 +100,7 @@ export default function DonasiSayaPage() {
                 <Link
                   key={d.trxId}
                   href={`/donasi-saya/${encodeURIComponent(d.trxId)}`}
-                  className="block bg-white p-3.5 rounded-2xl border border-slate-100 hover:border-emerald-200 shadow-sm space-y-1.5 transition"
+                  className="campaign-card block bg-white p-3.5 rounded-2xl border border-slate-100 hover:border-emerald-200 shadow-sm space-y-1.5"
                 >
                   <div className="flex justify-between items-center text-[10px]">
                     <span className="font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded">
@@ -145,5 +137,13 @@ export default function DonasiSayaPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function DonasiSayaPage() {
+  return (
+    <DonorAuthGuard>
+      <DonasiSayaContent />
+    </DonorAuthGuard>
   );
 }

@@ -294,6 +294,7 @@ export interface OrganizationMemberItem {
 
 export interface DonorProfile {
   id?: number;
+  salutation?: DonorSalutation | null;
   name: string;
   email?: string | null;
   phone: string;

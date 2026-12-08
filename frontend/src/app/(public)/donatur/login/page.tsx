@@ -1,86 +1,98 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { LogIn } from "lucide-react";
-import { Button, Input } from "@/components/ui";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, Lock, ShieldCheck } from "lucide-react";
+import { DonorLoginForm } from "@/components/public/DonorLoginForm";
 import { usePublicData } from "@/context/PublicDataContext";
-import { useToast } from "@/context/ToastContext";
-import { api, ApiError } from "@/lib/api";
+import { resolveSafeRedirect } from "@/lib/donorAuth";
 
-export default function DonaturLoginPage() {
+function DonaturLoginContent() {
   const router = useRouter();
-  const { setDonorSession } = usePublicData();
-  const { showToast } = useToast();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
+  const searchParams = useSearchParams();
+  const rawRedirect = searchParams.get("redirect");
+  const safeRedirect = resolveSafeRedirect(rawRedirect);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      const res = await api.loginDonor({ email: email.trim(), password });
-      setDonorSession(res.data.donor);
-      showToast(`Selamat datang kembali, ${res.data.donor.name}!`, "success");
-      router.push("/donasi-saya");
-    } catch (err) {
-      if (err instanceof ApiError) {
-        showToast(err.message, "error");
-      } else {
-        showToast("Tidak dapat terhubung ke server API.", "error");
-      }
-    } finally {
-      setLoading(false);
+  const { donorAccount, donorAuthReady } = usePublicData();
+
+  useEffect(() => {
+    if (donorAuthReady && donorAccount) {
+      router.replace(safeRedirect);
     }
-  };
+  }, [donorAuthReady, donorAccount, router, safeRedirect]);
+
+  const registerHref = rawRedirect
+    ? `/daftar?redirect=${encodeURIComponent(safeRedirect)}`
+    : "/daftar";
 
   return (
-    <div className="flex-1 p-4 space-y-4">
-      <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4">
-        <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
-            Akun Donatur • NU Care-LAZISNU Jombang
+    <div className="flex-1 p-4 pb-28 space-y-4">
+      <div className="flex items-center gap-2.5">
+        <Link
+          href="/"
+          className="p-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+          aria-label="Kembali ke beranda"
+        >
+          <ArrowLeft className="w-4 h-4" />
+        </Link>
+        <div className="min-w-0">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+            Portal Donatur Resmi
+          </p>
+          <p className="text-xs text-slate-500 truncate">
+            NU Care-LAZISNU Kabupaten Jombang
+          </p>
+        </div>
+      </div>
+
+      <div className="max-w-md mx-auto bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm space-y-4">
+        <div className="space-y-1.5">
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#006837] bg-emerald-50 px-2.5 py-0.5 rounded-full">
+            <ShieldCheck className="w-3 h-3" /> Akun Donatur
           </span>
-          <h2 className="font-heading font-bold text-lg text-[#006837] mt-0.5">
-            Login Donatur
+          <h2 className="font-heading font-extrabold text-xl text-slate-900">
+            Masuk Akun Donatur
           </h2>
-          <p className="text-xs text-slate-500">
-            Pantau riwayat donasi dan unduh Bukti Setor Zakat (BSZ) Anda kapan saja.
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Pantau riwayat ZIS dan unduh Bukti Setor Zakat (BSZ) Anda.
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
-          <Input
-            label="Email"
-            type="email"
-            placeholder="Tulis disini..."
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <Input
-            label="Password"
-            type="password"
-            placeholder="Tulis disini..."
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-          <Button type="submit" loading={loading} fullWidth>
-            <LogIn className="w-4 h-4" />
-            Masuk
-          </Button>
-        </form>
+        {(rawRedirect?.startsWith("/donasi-saya") || rawRedirect?.startsWith("/akun")) && (
+          <div className="flex items-start gap-2 rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-[11px] text-[#006837]">
+            <Lock className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>
+              Silakan masuk terlebih dahulu untuk mengakses{" "}
+              <strong>
+                {rawRedirect.startsWith("/akun")
+                  ? "Profil & Pengaturan Akun"
+                  : "Donasi Saya & BSZ"}
+              </strong>
+              .
+            </span>
+          </div>
+        )}
 
-        <p className="text-xs text-center text-slate-500 pt-2 border-t border-slate-100">
-          Belum punya akun donatur?{" "}
-          <Link href="/daftar" className="font-bold text-[#006837] hover:underline">
-            Daftar Sekarang
-          </Link>
-        </p>
+        <DonorLoginForm
+          onSuccess={() => router.replace(safeRedirect)}
+          registerHref={registerHref}
+        />
       </div>
     </div>
+  );
+}
+
+export default function DonaturLoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-4 text-xs text-slate-400">
+          Memuat halaman masuk akun donatur...
+        </div>
+      }
+    >
+      <DonaturLoginContent />
+    </Suspense>
   );
 }

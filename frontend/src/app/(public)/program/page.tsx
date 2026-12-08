@@ -40,11 +40,15 @@ export default function ProgramPage() {
           <Link
             key={s.slug}
             href={`/zis/${s.slug}`}
-            className="flex items-center gap-3 bg-white p-4 rounded-2xl border border-slate-100 shadow-sm hover:border-emerald-200 transition"
+            className="zis-card group flex items-center gap-3 p-4 rounded-2xl"
           >
-            <ZisBagIcon variant={toBagVariant(s.slug)} className="w-11 h-11 shrink-0" />
-            <div className="flex-1 min-w-0">
-              <h3 className="font-heading font-bold text-sm text-slate-900">{s.name}</h3>
+            <div className="zis-icon-wrap shrink-0 relative z-10">
+              <ZisBagIcon variant={toBagVariant(s.slug)} className="w-11 h-11 relative z-10" />
+            </div>
+            <div className="flex-1 min-w-0 relative z-10">
+              <h3 className="font-heading font-bold text-sm text-slate-900 group-hover:text-[#006837] transition-colors">
+                {s.name}
+              </h3>
               <p className="text-xs text-slate-600 mt-0.5">{s.short_description}</p>
               {s.nisab_info && (
                 <p className="text-[11px] font-semibold text-[#006837] mt-1.5">
@@ -52,7 +56,7 @@ export default function ProgramPage() {
                 </p>
               )}
             </div>
-            <ArrowRight className="w-4 h-4 text-[#006837] shrink-0" />
+            <ArrowRight className="w-4 h-4 text-[#006837] shrink-0 relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         ))}
       </div>

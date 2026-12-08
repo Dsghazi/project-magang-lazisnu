@@ -1,8 +1,10 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { LAZISNU_FALLBACK_DATA } from "@/data/lazisnu";
 import { api } from "@/lib/api";
+import { updateLocalDonorProfile } from "@/lib/donorAuth";
 import { useToast } from "@/context/ToastContext";
 import type {
   CampaignItem,
@@ -43,10 +45,13 @@ interface PublicDataContextValue {
   closeReceipt: () => void;
   // Donor Account & Login Modal
   donorAccount: DonorProfile | null;
+  donorAuthReady: boolean;
+  isLoggingOut: boolean;
   donorLoginOpen: boolean;
   openDonorLogin: () => void;
   closeDonorLogin: () => void;
   setDonorSession: (donor: DonorProfile) => void;
+  updateDonorProfile: (updates: Partial<DonorProfile>) => DonorProfile | null;
   logoutDonor: () => void;
   // Interactive actions
   myDonations: LocalDonationRecord[];
@@ -80,6 +85,8 @@ const DONOR_SESSION_KEY = "lazisnu_donor_session";
 
 export function PublicDataProvider({ children }: { children: React.ReactNode }) {
   const { showToast } = useToast();
+  const router = useRouter();
+  const pathname = usePathname();
   const [data, setData] = useState<PublicBootstrapData>(LAZISNU_FALLBACK_DATA);
   const [isApiConnected, setIsApiConnected] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -94,6 +101,8 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const [myDonations, setMyDonations] = useState<LocalDonationRecord[]>([]);
   const [aamiinLiked, setAamiinLiked] = useState<Record<string, boolean>>({});
   const [donorAccount, setDonorAccount] = useState<DonorProfile | null>(null);
+  const [donorAuthReady, setDonorAuthReady] = useState<boolean>(false);
+  const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
   const [donorLoginOpen, setDonorLoginOpen] = useState<boolean>(false);
 
   // Load persisted local state & live Laravel API bootstrap
@@ -113,12 +122,36 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         }
         const savedDonor = window.localStorage.getItem(DONOR_SESSION_KEY);
         if (savedDonor) {
-          setDonorAccount(JSON.parse(savedDonor));
+          const parsed = JSON.parse(savedDonor);
+          if (parsed && typeof parsed === "object" && (parsed.name || parsed.email || parsed.phone)) {
+            setDonorAccount(parsed);
+          } else {
+            window.localStorage.removeItem(DONOR_SESSION_KEY);
+          }
         }
       } catch {
         // ignore storage errors
+      } finally {
+        if (!cancelled) {
+          setDonorAuthReady(true);
+        }
       }
     });
+
+    const handleStorageSync = (e: StorageEvent) => {
+      if (e.key !== DONOR_SESSION_KEY) return;
+      try {
+        if (!e.newValue) {
+          setDonorAccount(null);
+        } else {
+          const parsed = JSON.parse(e.newValue);
+          setDonorAccount(parsed && typeof parsed === "object" ? parsed : null);
+        }
+      } catch {
+        setDonorAccount(null);
+      }
+    };
+    window.addEventListener("storage", handleStorageSync);
 
     api
       .getPublicBootstrap()
@@ -147,8 +180,26 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
 
     return () => {
       cancelled = true;
+      window.removeEventListener("storage", handleStorageSync);
     };
   }, []);
+
+  useEffect(() => {
+    if (
+      !isLoggingOut ||
+      pathname?.startsWith("/donasi-saya") ||
+      pathname?.startsWith("/akun")
+    ) {
+      return;
+    }
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) setIsLoggingOut(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoggingOut, pathname]);
 
   const findCampaign = useCallback(
     (campaignOrSlug?: CampaignItem | string): CampaignItem | null => {
@@ -198,21 +249,47 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const openDonorLogin = useCallback(() => setDonorLoginOpen(true), []);
   const closeDonorLogin = useCallback(() => setDonorLoginOpen(false), []);
   const setDonorSession = useCallback((donor: DonorProfile) => {
+    setIsLoggingOut(false);
     setDonorAccount(donor);
+    setDonorAuthReady(true);
     try {
       window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(donor));
     } catch {
       // ignore
     }
   }, []);
+  const updateDonorProfile = useCallback(
+    (updates: Partial<DonorProfile>): DonorProfile | null => {
+      if (!donorAccount) return null;
+      const updated = updateLocalDonorProfile(donorAccount, updates);
+      setDonorAccount(updated);
+      try {
+        window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    },
+    [donorAccount]
+  );
   const logoutDonor = useCallback(() => {
+    const onProtectedPage = Boolean(
+      pathname?.startsWith("/donasi-saya") || pathname?.startsWith("/akun")
+    );
+    if (onProtectedPage) {
+      setIsLoggingOut(true);
+    }
     setDonorAccount(null);
     try {
       window.localStorage.removeItem(DONOR_SESSION_KEY);
     } catch {
       // ignore
     }
-  }, []);
+    showToast("Anda telah keluar dari akun donatur.", "info");
+    if (onProtectedPage) {
+      router.replace("/");
+    }
+  }, [pathname, router, showToast]);
 
   const toggleAamiin = useCallback(
     async (prayerId: string) => {
@@ -432,10 +509,13 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         receiptRecord,
         closeReceipt,
         donorAccount,
+        donorAuthReady,
+        isLoggingOut,
         donorLoginOpen,
         openDonorLogin,
         closeDonorLogin,
         setDonorSession,
+        updateDonorProfile,
         logoutDonor,
         myDonations,
         aamiinLiked,

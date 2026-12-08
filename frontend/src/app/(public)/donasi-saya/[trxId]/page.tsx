@@ -14,13 +14,14 @@ import {
   ReceiptText,
   Upload,
 } from "lucide-react";
+import { DonorAuthGuard } from "@/components/public/DonorAuthGuard";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
 import { api } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
 import type { LocalDonationRecord } from "@/types";
 
-export default function DonationDetailPage() {
+function DonationDetailContent() {
   const params = useParams<{ trxId: string }>();
   const trxId = decodeURIComponent(params.trxId || "");
 
@@ -499,5 +500,13 @@ export default function DonationDetailPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function DonationDetailPage() {
+  return (
+    <DonorAuthGuard>
+      <DonationDetailContent />
+    </DonorAuthGuard>
   );
 }
