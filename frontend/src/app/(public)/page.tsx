@@ -67,9 +67,9 @@ export default function HomePage() {
     <div className="flex-1">
       {/* Hero Carousel Banner */}
       <section className="bg-gradient-to-b from-[#006837] to-slate-50 pt-1 pb-3 px-4">
-        <div className="relative overflow-hidden rounded-2xl shadow-md bg-emerald-900">
+        <div className="relative overflow-hidden rounded-2xl shadow-lg bg-emerald-900 ring-1 ring-white/15">
           <div
-            className="flex transition-transform duration-500 ease-out"
+            className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{ transform: `translateX(-${carouselIdx * 100}%)` }}
           >
             {data.banners.map((b) => (
@@ -78,7 +78,7 @@ export default function HomePage() {
                 className={`w-full shrink-0 bg-gradient-to-r ${b.bg_gradient} text-white p-4 flex flex-col justify-between min-h-[156px]`}
               >
                 <div>
-                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full mb-1.5">
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-xs px-2.5 py-0.5 rounded-full mb-1.5">
                     {b.tag}
                   </span>
                   <h2 className="font-heading font-extrabold text-base leading-snug">
@@ -92,7 +92,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => handleBannerAction(b.action_type, b.campaign_slug)}
-                    className="bg-[#D97706] hover:bg-amber-600 text-white text-xs font-bold px-3.5 py-1.5 rounded-full shadow transition cursor-pointer"
+                    className="cta-glow-btn bg-[#D97706] hover:bg-amber-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md cursor-pointer"
                   >
                     {b.cta_text} →
                   </button>
@@ -109,8 +109,8 @@ export default function HomePage() {
                 type="button"
                 aria-label={`Slide ${idx + 1}`}
                 onClick={() => setCarouselIdx(idx)}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                  idx === carouselIdx ? "w-5 bg-white" : "w-1.5 bg-white/40"
+                className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
+                  idx === carouselIdx ? "w-5 bg-white" : "w-1.5 bg-white/40 hover:bg-white/70"
                 }`}
               />
             ))}
@@ -119,12 +119,13 @@ export default function HomePage() {
       </section>
 
       {/* Layanan ZIS (4 Kategori Utama sesuai lazisnujombang.org) */}
-      <section className="px-4 py-5 bg-white border-b border-slate-100">
+      <section className="px-4 py-5 bg-gradient-to-b from-white to-emerald-50/30 border-b border-slate-100">
         <div className="text-center mb-4">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#006837] bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
             ZAKAT, INFAQ, SEDEKAH (ZIS)
-          </p>
-          <h2 className="font-heading font-extrabold text-sm sm:text-base text-slate-900 mt-1 leading-snug">
+          </span>
+          <h2 className="font-heading font-extrabold text-sm sm:text-base text-slate-900 mt-1.5 leading-snug">
             Yuk Zakat, Infaq, Sedekah, dan Donasi di LAZISNU Jombang!
           </h2>
         </div>
@@ -134,12 +135,12 @@ export default function HomePage() {
             <Link
               key={item.slug}
               href={item.href}
-              className="quick-menu-btn group flex flex-col items-center p-2.5 rounded-2xl border border-slate-100 bg-slate-50/70 hover:bg-emerald-50 hover:border-[#006837]/30 hover:-translate-y-0.5 hover:shadow-sm transition-all duration-200"
+              className="quick-menu-btn zis-card group flex flex-col items-center justify-between px-1.5 py-3 rounded-2xl"
             >
-              <div className="transition-transform duration-200 group-hover:scale-110">
-                <ZisBagIcon variant={item.slug} className="w-12 h-12" />
+              <div className="zis-icon-wrap relative z-10">
+                <ZisBagIcon variant={item.slug} className="w-11 h-11 relative z-10" />
               </div>
-              <span className="text-[11px] font-extrabold tracking-tight text-[#006837] leading-tight block mt-2">
+              <span className="font-heading text-[10.5px] min-[400px]:text-[11px] font-extrabold tracking-tight text-[#006837] group-hover:text-[#0A4D2E] leading-tight block mt-2.5 relative z-10 transition-colors">
                 {item.label}
               </span>
             </Link>
@@ -173,14 +174,14 @@ export default function HomePage() {
               <div
                 key={c.slug}
                 onClick={() => openCampaignDetail(c)}
-                className="campaign-card w-[245px] shrink-0 snap-start bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden cursor-pointer"
+                className="campaign-card group w-[245px] shrink-0 snap-start bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden cursor-pointer"
               >
-                <div className="relative h-28 bg-slate-200">
+                <div className="relative h-28 bg-slate-200 overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={c.image}
                     alt={c.title}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                     loading="lazy"
                   />
                   <span className="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">
@@ -219,7 +220,7 @@ export default function HomePage() {
       </section>
 
       {/* Dampak & Transparansi Penyaluran Jombang */}
-      <section className="mx-4 my-3 p-3.5 rounded-2xl bg-gradient-to-r from-[#0A4D2E] to-[#006837] text-white shadow-sm">
+      <section className="mx-4 my-3 p-4 rounded-2xl living-emerald-surface text-white shadow-md ring-1 ring-white/15">
         <div className="flex items-center justify-between gap-2 mb-2">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
             Jangkauan Manfaat Jombang
@@ -283,14 +284,14 @@ export default function HomePage() {
                 <div
                   key={c.slug}
                   onClick={() => openCampaignDetail(c)}
-                  className="campaign-card flex gap-3 bg-white p-2.5 rounded-2xl border border-slate-100 shadow-sm cursor-pointer"
+                  className="campaign-card group flex gap-3 bg-white p-2.5 rounded-2xl border border-slate-100 shadow-sm cursor-pointer"
                 >
                   <div className="w-28 h-24 rounded-xl overflow-hidden bg-slate-200 shrink-0 relative">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={c.image}
                       alt={c.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                       loading="lazy"
                     />
                     <span className="absolute bottom-1 left-1 bg-black/65 text-white text-[9px] px-1.5 py-0.5 rounded">
@@ -348,7 +349,7 @@ export default function HomePage() {
             return (
               <div
                 key={p.id}
-                className="bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm"
+                className="prayer-card bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm"
               >
                 <div className="flex items-center gap-2">
                   <div className="w-7 h-7 rounded-full bg-emerald-100 text-[#006837] font-bold text-xs flex items-center justify-center shrink-0">
@@ -371,9 +372,9 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => toggleAamiin(p.id)}
-                    className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full transition cursor-pointer ${
+                    className={`aamiin-btn inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer ${
                       liked
-                        ? "bg-[#006837] text-white"
+                        ? "liked bg-[#006837] text-white"
                         : "bg-emerald-50 text-[#006837] hover:bg-emerald-100"
                     }`}
                   >

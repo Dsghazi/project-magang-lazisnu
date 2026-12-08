@@ -227,6 +227,17 @@ export const api = {
     });
   },
 
+  cancelPublicDonation: (trxId: string, body?: { reason?: string }) =>
+    request<{
+      trx_id: string;
+      status: string;
+      cancel_reason?: string | null;
+      cancelled_at?: string | null;
+    }>(`/public/donations/${encodeURIComponent(trxId)}/cancel`, {
+      method: "POST",
+      body: JSON.stringify(body || {}),
+    }),
+
   incrementPrayerAamiin: (donationId: string) =>
     request<{ id: string; aamiin_count: number }>(`/public/prayers/${donationId}/aamiin`, {
       method: "POST",

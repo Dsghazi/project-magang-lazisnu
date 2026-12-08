@@ -1,8 +1,18 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { LAZISNU_FALLBACK_DATA } from "@/data/lazisnu";
-import { api, getStoredDonorToken, setStoredDonorToken } from "@/lib/api";
+import { api } from "@/lib/api";
+import { isDonationPending } from "@/lib/donationStatus";
+import { updateLocalDonorProfile } from "@/lib/donorAuth";
 import { useToast } from "@/context/ToastContext";
 import type {
   CampaignItem,
@@ -44,12 +54,13 @@ interface PublicDataContextValue {
   closeReceipt: () => void;
   // Donor Account & Login Modal
   donorAccount: DonorProfile | null;
-  donorStats: DonorAccountStats | null;
+  donorAuthReady: boolean;
+  isLoggingOut: boolean;
   donorLoginOpen: boolean;
   openDonorLogin: () => void;
   closeDonorLogin: () => void;
-  setDonorSession: (donor: DonorProfile, token?: string | null) => void;
-  refreshDonorProfile: () => Promise<void>;
+  setDonorSession: (donor: DonorProfile) => void;
+  updateDonorProfile: (updates: Partial<DonorProfile>) => DonorProfile | null;
   logoutDonor: () => void;
   // Interactive actions
   myDonations: LocalDonationRecord[];
@@ -73,6 +84,11 @@ interface PublicDataContextValue {
     trxId: string,
     payload: { proofFile?: File | null; proofNote?: string }
   ) => Promise<LocalDonationRecord | null>;
+  cancelDonation: (
+    trxId: string,
+    reason?: string
+  ) => Promise<LocalDonationRecord | null>;
+  removeDonationHistory: (trxId: string) => void;
 }
 
 const PublicDataContext = createContext<PublicDataContextValue | undefined>(undefined);
@@ -83,6 +99,8 @@ const DONOR_SESSION_KEY = "lazisnu_donor_session";
 
 export function PublicDataProvider({ children }: { children: React.ReactNode }) {
   const { showToast } = useToast();
+  const router = useRouter();
+  const pathname = usePathname();
   const [data, setData] = useState<PublicBootstrapData>(LAZISNU_FALLBACK_DATA);
   const [isApiConnected, setIsApiConnected] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -97,8 +115,12 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const [myDonations, setMyDonations] = useState<LocalDonationRecord[]>([]);
   const [aamiinLiked, setAamiinLiked] = useState<Record<string, boolean>>({});
   const [donorAccount, setDonorAccount] = useState<DonorProfile | null>(null);
-  const [donorStats, setDonorStats] = useState<DonorAccountStats | null>(null);
+  const [donorAuthReady, setDonorAuthReady] = useState<boolean>(false);
+  const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
   const [donorLoginOpen, setDonorLoginOpen] = useState<boolean>(false);
+  const optimisticContributionsRef = useRef<
+    Record<string, { campaignSlug: string; amount: number }>
+  >({});
 
   // Load persisted local state & live Laravel API bootstrap
   useEffect(() => {
@@ -117,12 +139,36 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         }
         const savedDonor = window.localStorage.getItem(DONOR_SESSION_KEY);
         if (savedDonor) {
-          setDonorAccount(JSON.parse(savedDonor));
+          const parsed = JSON.parse(savedDonor);
+          if (parsed && typeof parsed === "object" && (parsed.name || parsed.email || parsed.phone)) {
+            setDonorAccount(parsed);
+          } else {
+            window.localStorage.removeItem(DONOR_SESSION_KEY);
+          }
         }
       } catch {
         // ignore storage errors
+      } finally {
+        if (!cancelled) {
+          setDonorAuthReady(true);
+        }
       }
     });
+
+    const handleStorageSync = (e: StorageEvent) => {
+      if (e.key !== DONOR_SESSION_KEY) return;
+      try {
+        if (!e.newValue) {
+          setDonorAccount(null);
+        } else {
+          const parsed = JSON.parse(e.newValue);
+          setDonorAccount(parsed && typeof parsed === "object" ? parsed : null);
+        }
+      } catch {
+        setDonorAccount(null);
+      }
+    };
+    window.addEventListener("storage", handleStorageSync);
 
     api
       .getPublicBootstrap()
@@ -151,74 +197,26 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
 
     return () => {
       cancelled = true;
+      window.removeEventListener("storage", handleStorageSync);
     };
   }, []);
 
-  const refreshDonorProfile = useCallback(async () => {
-    const token = getStoredDonorToken();
-    if (!token) return;
-    try {
-      const res = await api.getDonorProfile();
-      if (res.success && res.data) {
-        setDonorAccount(res.data.donor);
-        setDonorStats(res.data.stats);
-        try {
-          window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(res.data.donor));
-        } catch {
-          // ignore
-        }
-
-        const serverDonations: LocalDonationRecord[] = res.data.donations.map((d) => ({
-          trxId: d.trx_id,
-          date: d.date,
-          campaignTitle: d.campaign_title,
-          campaignSlug: d.campaign_slug,
-          zisType: d.zis_type ?? null,
-          zisServiceName: d.zis_service_name ?? null,
-          donorSalutation: d.donor_salutation ?? null,
-          amount: d.amount,
-          donorName: d.donor_name,
-          donorEmail: d.donor_email ?? null,
-          methodId: d.method_id,
-          methodName: d.method_name,
-          methodCode: d.method_code,
-          whatsapp: d.whatsapp,
-          prayer: d.prayer,
-          status: d.status,
-          paymentProofUrl: d.payment_proof_url ?? null,
-          paymentProofNote: d.payment_proof_note ?? null,
-          paymentConfirmedAt: d.payment_confirmed_at ?? null,
-        }));
-
-        setMyDonations((prev) => {
-          const map = new Map<string, LocalDonationRecord>();
-          serverDonations.forEach((item) => map.set(item.trxId, item));
-          prev.forEach((item) => {
-            if (!map.has(item.trxId)) {
-              map.set(item.trxId, item);
-            }
-          });
-          const merged = Array.from(map.values());
-          try {
-            window.localStorage.setItem(DONATIONS_KEY, JSON.stringify(merged));
-          } catch {
-            // ignore
-          }
-          return merged;
-        });
-      }
-    } catch {
-      // ignore if offline or token expired
-    }
-  }, []);
-
   useEffect(() => {
-    if (!isApiConnected || !getStoredDonorToken()) return;
-    const t = setTimeout(() => {
-      void refreshDonorProfile();
-    }, 0);
-    return () => clearTimeout(t);
-  }, [isApiConnected, refreshDonorProfile]);
+    if (
+      !isLoggingOut ||
+      pathname?.startsWith("/donasi-saya") ||
+      pathname?.startsWith("/akun")
+    ) {
+      return;
+    }
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (!cancelled) setIsLoggingOut(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoggingOut, pathname]);
 
   const findCampaign = useCallback(
     (campaignOrSlug?: CampaignItem | string): CampaignItem | null => {
@@ -267,22 +265,37 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const closeReceipt = useCallback(() => setReceiptRecord(null), []);
   const openDonorLogin = useCallback(() => setDonorLoginOpen(true), []);
   const closeDonorLogin = useCallback(() => setDonorLoginOpen(false), []);
-  const setDonorSession = useCallback((donor: DonorProfile, token?: string | null) => {
+  const setDonorSession = useCallback((donor: DonorProfile) => {
+    setIsLoggingOut(false);
     setDonorAccount(donor);
-    if (token !== undefined) {
-      setStoredDonorToken(token);
-    }
+    setDonorAuthReady(true);
     try {
       window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(donor));
     } catch {
       // ignore
     }
   }, []);
+  const updateDonorProfile = useCallback(
+    (updates: Partial<DonorProfile>): DonorProfile | null => {
+      if (!donorAccount) return null;
+      const updated = updateLocalDonorProfile(donorAccount, updates);
+      setDonorAccount(updated);
+      try {
+        window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    },
+    [donorAccount]
+  );
   const logoutDonor = useCallback(() => {
-    if (getStoredDonorToken()) {
-      api.logoutDonor().catch(() => {});
+    const onProtectedPage = Boolean(
+      pathname?.startsWith("/donasi-saya") || pathname?.startsWith("/akun")
+    );
+    if (onProtectedPage) {
+      setIsLoggingOut(true);
     }
-    setStoredDonorToken(null);
     setDonorAccount(null);
     setDonorStats(null);
     try {
@@ -290,7 +303,11 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     } catch {
       // ignore
     }
-  }, []);
+    showToast("Anda telah keluar dari akun donatur.", "info");
+    if (onProtectedPage) {
+      router.replace("/");
+    }
+  }, [pathname, router, showToast]);
 
   const toggleAamiin = useCallback(
     async (prayerId: string) => {
@@ -369,10 +386,11 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
             methodCode: res.data.method_code ?? method.code,
             whatsapp: res.data.whatsapp,
             prayer: res.data.prayer,
-            status: res.data.status ?? "verified",
+            status: res.data.status ?? "pending",
             paymentProofUrl: res.data.payment_proof_url ?? null,
             paymentProofNote: res.data.payment_proof_note ?? null,
             paymentConfirmedAt: res.data.payment_confirmed_at ?? null,
+            verifiedByAdmin: res.data.status === "verified",
           };
         } catch {
           record = buildLocalRecord(
@@ -403,6 +421,11 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         }
         return next;
       });
+
+      optimisticContributionsRef.current[record.trxId] = {
+        campaignSlug: payload.campaign.slug,
+        amount: payload.amount,
+      };
 
       setData((prev) => ({
         ...prev,
@@ -490,6 +513,90 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     [isApiConnected]
   );
 
+  const cancelDonation = useCallback(
+    async (
+      trxId: string,
+      reason?: string
+    ): Promise<LocalDonationRecord | null> => {
+      const target = myDonations.find((item) => item.trxId === trxId);
+      if (target && !isDonationPending(target)) {
+        return null;
+      }
+
+      const cleanReason = reason?.trim() || null;
+      let cancelledAt = new Date().toISOString();
+
+      if (isApiConnected) {
+        try {
+          const res = await api.cancelPublicDonation(
+            trxId,
+            cleanReason ? { reason: cleanReason } : undefined
+          );
+          cancelledAt = res.data.cancelled_at ?? cancelledAt;
+        } catch {
+          // Fallback aman di sisi klien bila endpoint pembatalan belum tersedia / offline
+        }
+      }
+
+      let updatedRecord: LocalDonationRecord | null = null;
+      setMyDonations((prev) => {
+        const next = prev.map((item) => {
+          if (item.trxId !== trxId) return item;
+          updatedRecord = {
+            ...item,
+            status: "cancelled",
+            cancelReason: cleanReason,
+            cancelledAt,
+          };
+          return updatedRecord;
+        });
+        try {
+          window.localStorage.setItem(DONATIONS_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+
+      const optimistic = optimisticContributionsRef.current[trxId];
+      if (optimistic) {
+        delete optimisticContributionsRef.current[trxId];
+        setData((prev) => ({
+          ...prev,
+          campaigns: prev.campaigns.map((c) =>
+            c.slug === optimistic.campaignSlug
+              ? {
+                  ...c,
+                  collected: Math.max(0, c.collected - optimistic.amount),
+                  donors_count: Math.max(0, c.donors_count - 1),
+                }
+              : c
+          ),
+        }));
+      }
+
+      showToast("Transaksi donasi berhasil dibatalkan.", "success");
+      return updatedRecord;
+    },
+    [isApiConnected, myDonations, showToast]
+  );
+
+  const removeDonationHistory = useCallback(
+    (trxId: string) => {
+      setMyDonations((prev) => {
+        const next = prev.filter((item) => item.trxId !== trxId);
+        try {
+          window.localStorage.setItem(DONATIONS_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      showToast("Riwayat transaksi berhasil dihapus.", "info");
+    },
+    [showToast]
+  );
+
   return (
     <PublicDataContext.Provider
       value={{
@@ -510,18 +617,21 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         receiptRecord,
         closeReceipt,
         donorAccount,
-        donorStats,
+        donorAuthReady,
+        isLoggingOut,
         donorLoginOpen,
         openDonorLogin,
         closeDonorLogin,
         setDonorSession,
-        refreshDonorProfile,
+        updateDonorProfile,
         logoutDonor,
         myDonations,
         aamiinLiked,
         toggleAamiin,
         submitDonation,
         confirmDonationPayment,
+        cancelDonation,
+        removeDonationHistory,
       }}
     >
       {children}
@@ -567,7 +677,7 @@ function buildLocalRecord(
     methodCode,
     whatsapp: payload.whatsapp || "-",
     prayer: payload.prayer || null,
-    status: "verified",
+    status: "pending",
   };
 }
 

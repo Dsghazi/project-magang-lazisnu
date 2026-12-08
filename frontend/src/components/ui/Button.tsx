@@ -55,7 +55,7 @@ export function Button({
     <button
       disabled={disabled || loading}
       className={cn(
-        "inline-flex items-center justify-center font-semibold transition active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer",
+        "inline-flex items-center justify-center font-semibold transition-all duration-300 ease-out active:scale-[0.98] disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         fullWidth && "w-full",

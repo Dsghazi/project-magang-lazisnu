@@ -343,6 +343,9 @@ export interface LocalDonationRecord {
   paymentProofUrl?: string | null;
   paymentProofNote?: string | null;
   paymentConfirmedAt?: string | null;
+  verifiedByAdmin?: boolean;
+  cancelReason?: string | null;
+  cancelledAt?: string | null;
 }
 
 export interface OrganizationMemberItem {
@@ -354,6 +357,7 @@ export interface OrganizationMemberItem {
 
 export interface DonorProfile {
   id?: number;
+  salutation?: DonorSalutation | null;
   name: string;
   email?: string | null;
   phone: string;

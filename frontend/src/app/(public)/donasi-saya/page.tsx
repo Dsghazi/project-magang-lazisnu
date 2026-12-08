@@ -1,18 +1,40 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { LogIn, UserCog, UserPlus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { LogOut, ShieldCheck, Trash2, XCircle } from "lucide-react";
+import { CancelDonationModal } from "@/components/public/CancelDonationModal";
+import { DonorAuthGuard } from "@/components/public/DonorAuthGuard";
 import { usePublicData } from "@/context/PublicDataContext";
+import {
+  getDonationUiStatus,
+  isDonationActiveForTotals,
+} from "@/lib/donationStatus";
 import { formatRupiah } from "@/lib/format";
+import type { LocalDonationRecord } from "@/types";
 
-export default function DonasiSayaPage() {
-  const { myDonations, donorAccount, openDonorLogin, logoutDonor } = usePublicData();
-  const totalAmount = myDonations.reduce((acc, item) => acc + item.amount, 0);
+function DonasiSayaContent() {
+  const router = useRouter();
+  const {
+    myDonations,
+    donorAccount,
+    logoutDonor,
+    cancelDonation,
+    removeDonationHistory,
+  } = usePublicData();
+  const [cancelTarget, setCancelTarget] = useState<LocalDonationRecord | null>(null);
+
+  const activeDonations = myDonations.filter(isDonationActiveForTotals);
+  const totalAmount = activeDonations.reduce((acc, item) => acc + item.amount, 0);
+
+  if (!donorAccount) return null;
+
+  const avatarInitial = donorAccount.name?.trim().charAt(0).toUpperCase() || "D";
 
   return (
-    <div className="flex-1 p-4 space-y-4">
-      <div className="bg-gradient-to-br from-[#006837] to-[#0A4D2E] text-white rounded-2xl p-4 shadow-md">
+    <div className="flex-1 p-4 pb-28 space-y-4">
+      <div className="living-emerald-surface text-white rounded-2xl p-4 shadow-md ring-1 ring-white/15">
         <p className="text-xs text-emerald-100">Total Kebaikan Anda</p>
         <h2 className="font-heading text-2xl font-extrabold mt-0.5">
           {formatRupiah(totalAmount)}
@@ -20,7 +42,7 @@ export default function DonasiSayaPage() {
         <div className="flex items-center gap-4 mt-3 pt-3 border-t border-white/15 text-xs">
           <div>
             <span className="text-emerald-200">Transaksi:</span>
-            <strong className="ml-1">{myDonations.length} kali</strong>
+            <strong className="ml-1">{activeDonations.length} kali</strong>
           </div>
           <div>
             <span className="text-emerald-200">Status:</span>
@@ -29,62 +51,40 @@ export default function DonasiSayaPage() {
         </div>
       </div>
 
-      {/* Akses Akun Donatur */}
-      <div className="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-sm flex items-center justify-between gap-2">
-        {donorAccount ? (
-          <>
-            <div className="min-w-0">
+      {/* Identitas Akun Donatur Terautentikasi */}
+      <div className="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-full bg-emerald-100 text-[#006837] font-heading font-extrabold text-sm flex items-center justify-center shrink-0">
+            {avatarInitial}
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5">
               <p className="font-heading font-bold text-xs text-slate-900 truncate">
                 {donorAccount.name}
               </p>
-              <p className="text-[11px] text-slate-500 truncate">
-                {donorAccount.email || donorAccount.phone}
+              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-[#006837] bg-emerald-50 px-1.5 py-0.5 rounded-full shrink-0">
+                <ShieldCheck className="w-2.5 h-2.5" />
+                Terverifikasi
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 truncate mt-0.5">
+              {donorAccount.email || donorAccount.phone}
+            </p>
+            {donorAccount.address && (
+              <p className="text-[10px] text-slate-400 truncate">
+                {donorAccount.address}
               </p>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <Link
-                href="/donatur/profil"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#006837] bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg"
-              >
-                <UserCog className="w-3.5 h-3.5" />
-                Profil
-              </Link>
-              <button
-                type="button"
-                onClick={logoutDonor}
-                className="text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg cursor-pointer"
-              >
-                Keluar
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div>
-              <p className="font-heading font-bold text-xs text-slate-900">
-                Sinkronkan Riwayat dengan Akun Donatur
-              </p>
-              <p className="text-[11px] text-slate-500">
-                Masuk atau daftar sebagai donatur LAZISNU Jombang
-              </p>
-            </div>
-            <div className="flex gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={openDonorLogin}
-                className="inline-flex items-center gap-1 bg-emerald-50 text-[#006837] font-semibold text-[11px] px-2.5 py-1.5 rounded-lg hover:bg-emerald-100 cursor-pointer"
-              >
-                <LogIn className="w-3.5 h-3.5" /> Masuk
-              </button>
-              <Link
-                href="/daftar"
-                className="inline-flex items-center gap-1 bg-[#006837] text-white font-semibold text-[11px] px-2.5 py-1.5 rounded-lg hover:bg-[#0A4D2E]"
-              >
-                <UserPlus className="w-3.5 h-3.5" /> Daftar
-              </Link>
-            </div>
-          </>
-        )}
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={logoutDonor}
+          className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg cursor-pointer shrink-0 transition"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          Keluar
+        </button>
       </div>
 
       <div>
@@ -110,49 +110,150 @@ export default function DonasiSayaPage() {
         ) : (
           <div className="space-y-2.5">
             {myDonations.map((d) => {
-              const confirmed = Boolean(
-                d.paymentConfirmedAt || d.paymentProofUrl || d.paymentProofNote
-              );
+              const uiStatus = getDonationUiStatus(d);
+              const detailHref = `/donasi-saya/${encodeURIComponent(d.trxId)}`;
+
               return (
-                <Link
+                <div
                   key={d.trxId}
-                  href={`/donasi-saya/${encodeURIComponent(d.trxId)}`}
-                  className="block bg-white p-3.5 rounded-2xl border border-slate-100 hover:border-emerald-200 shadow-sm space-y-1.5 transition"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => router.push(detailHref)}
+                  onKeyDown={(e) => {
+                    if (
+                      e.target === e.currentTarget &&
+                      (e.key === "Enter" || e.key === " ")
+                    ) {
+                      e.preventDefault();
+                      router.push(detailHref);
+                    }
+                  }}
+                  className={`campaign-card block bg-white p-3.5 rounded-2xl border shadow-sm space-y-2 cursor-pointer ${
+                    uiStatus === "cancelled"
+                      ? "border-slate-200/80 bg-slate-50/60"
+                      : "border-slate-100 hover:border-emerald-200"
+                  }`}
                 >
-                  <div className="flex justify-between items-center text-[10px]">
-                    <span className="font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded">
+                  <div className="flex justify-between items-center gap-2 text-[10px]">
+                    <span
+                      className={`font-bold px-2 py-0.5 rounded ${
+                        uiStatus === "cancelled"
+                          ? "text-slate-500 bg-slate-100"
+                          : "text-[#006837] bg-emerald-50"
+                      }`}
+                    >
                       {d.trxId}
                     </span>
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <span
                         className={`px-2 py-0.5 rounded-full font-bold ${
-                          confirmed
+                          uiStatus === "confirmed"
                             ? "bg-emerald-100 text-[#006837]"
+                            : uiStatus === "cancelled"
+                            ? "bg-rose-50 text-rose-600 border border-rose-200/70"
+                            : uiStatus === "rejected"
+                            ? "bg-slate-100 text-slate-500"
                             : "bg-amber-100 text-amber-800"
                         }`}
                       >
-                        {confirmed ? "Terkonfirmasi" : "Instruksi Bayar"}
+                        {uiStatus === "confirmed"
+                          ? "Terkonfirmasi"
+                          : uiStatus === "cancelled"
+                          ? "Dibatalkan"
+                          : uiStatus === "rejected"
+                          ? "Ditolak"
+                          : "Instruksi Bayar"}
                       </span>
                       <span className="text-slate-400">{d.date}</span>
                     </div>
                   </div>
-                  <p className="font-bold text-xs text-slate-900 line-clamp-1">
+
+                  <p
+                    className={`font-bold text-xs line-clamp-1 ${
+                      uiStatus === "cancelled" ? "text-slate-500" : "text-slate-900"
+                    }`}
+                  >
                     {d.zisServiceName || d.campaignTitle}
                   </p>
-                  <div className="flex justify-between items-center pt-1 text-xs">
+
+                  <div className="flex justify-between items-center text-xs">
                     <span className="text-slate-500">
                       {d.donorSalutation && d.donorName !== "Hamba Allah"
                         ? `${d.donorSalutation} ${d.donorName}`
                         : d.donorName}
                     </span>
-                    <strong className="text-[#006837]">{formatRupiah(d.amount)}</strong>
+                    <strong
+                      className={
+                        uiStatus === "cancelled"
+                          ? "text-slate-400 line-through"
+                          : "text-[#006837]"
+                      }
+                    >
+                      {formatRupiah(d.amount)}
+                    </strong>
                   </div>
-                </Link>
+
+                  {uiStatus === "pending" && (
+                    <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-[#006837]">
+                        Lanjutkan pembayaran →
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCancelTarget(d);
+                        }}
+                        className="inline-flex items-center gap-1 border border-rose-200 bg-rose-50/70 text-rose-600 hover:bg-rose-100 rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer transition"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        Batalkan
+                      </button>
+                    </div>
+                  )}
+
+                  {uiStatus === "cancelled" && (
+                    <div className="pt-2 border-t border-slate-200/70 flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-slate-400 truncate">
+                        {d.cancelReason
+                          ? `Alasan: ${d.cancelReason}`
+                          : "Transaksi dibatalkan"}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          removeDonationHistory(d.trxId);
+                        }}
+                        className="inline-flex items-center gap-1 border border-slate-200 bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer transition shrink-0"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        Hapus Riwayat
+                      </button>
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
         )}
       </div>
+
+      <CancelDonationModal
+        record={cancelTarget}
+        onClose={() => setCancelTarget(null)}
+        onConfirm={async (record, reason) => {
+          await cancelDonation(record.trxId, reason);
+        }}
+      />
     </div>
+  );
+}
+
+export default function DonasiSayaPage() {
+  return (
+    <DonorAuthGuard>
+      <DonasiSayaContent />
+    </DonorAuthGuard>
   );
 }

@@ -1,21 +1,26 @@
 @import "tailwindcss";
 
 /* ==========================================================================
-   NU Care-LAZISNU Kabupaten Jombang — Global Design Tokens & Utilities
-   Anggota 1 (Project Leader & System Administrator)
+   NU Care-LAZISNU Kabupaten Jombang — Global Design Tokens & Living Effects
+   Redesign CSS: Halus, Slow/Hidup, Berdimensi & Ramah Aksesibilitas
    ========================================================================== */
 
 :root {
   --nu-green: #006837;
-  --nu-green-dark: #0A4D2E;
-  --nu-green-soft: #ECFDF5;
-  --cta-amber: #D97706;
-  --cta-amber-hover: #B45309;
-  --bg-surface: #F8FAFC;
-  --bg-backdrop: #E2E8F0;
-  --text-primary: #0F172A;
+  --nu-green-dark: #0a4d2e;
+  --nu-green-deep: #064e3b;
+  --nu-green-light: #10b981;
+  --nu-green-soft: #ecfdf5;
+  --cta-amber: #d97706;
+  --cta-amber-light: #f59e0b;
+  --cta-amber-hover: #b45309;
+  --bg-surface: #f8fafc;
+  --bg-backdrop: #e2e8f0;
+  --text-primary: #0f172a;
   --text-secondary: #475569;
-  --border-subtle: #E2E8F0;
+  --border-subtle: #e2e8f0;
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @theme inline {
@@ -35,6 +40,7 @@ body {
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg-surface);
   color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -55,54 +61,116 @@ h4,
   scrollbar-width: none;
 }
 
-/* Ikon Menu Cepat 3 Kolom (Rekonstruksi dari Prototipe Tim) */
-.quick-icon {
-  width: 46px;
-  height: 46px;
-  margin: 0 auto;
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+/* ==========================================================================
+   Keyframes Slow & Hidup (Ambient, Breathing, Floating, Shimmer)
+   ========================================================================== */
+
+@keyframes slowGradientFlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
-.quick-menu-btn:active .quick-icon {
-  transform: scale(0.92);
+@keyframes slowFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
 }
 
-/* Pill Filter Kategori */
-.cat-pill {
-  white-space: nowrap;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 600;
-  border: 1px solid #e2e8f0;
-  background-color: #ffffff;
-  color: #475569;
-  transition: all 0.2s ease;
+@keyframes slowBob {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-2.5px) scale(1.04);
+  }
 }
 
-.cat-pill:hover {
-  border-color: #a7f3d0;
-  color: var(--nu-green);
+@keyframes slowTwinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
 }
 
-.cat-pill.active {
-  background-color: var(--nu-green);
-  color: #ffffff;
-  border-color: var(--nu-green);
-  box-shadow: 0 2px 6px rgba(0, 104, 55, 0.25);
+@keyframes slowSteam {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(1px);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateY(-2.2px);
+  }
 }
 
-/* Progress Bar Animasi */
-.progress-fill {
-  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+@keyframes zisCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
-/* Animasi Slide-Up Modal / Bottom Sheet */
+@keyframes zisHaloPulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(1.14);
+    opacity: 0.88;
+  }
+}
+
+@keyframes slowShimmerSweep {
+  0% {
+    left: -130%;
+  }
+  45%,
+  100% {
+    left: 155%;
+  }
+}
+
+@keyframes progressShine {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes softPulseGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(217, 119, 6, 0);
+  }
+}
+
 @keyframes slideUp {
   from {
     transform: translateY(24px);
@@ -114,15 +182,409 @@ h4,
   }
 }
 
-.animate-slide-up {
-  animation: slideUp 0.24s ease-out forwards;
+/* ==========================================================================
+   Shell & Header / Banner Living Surfaces
+   ========================================================================== */
+
+.living-emerald-surface {
+  background: linear-gradient(125deg, #064e3b 0%, #006837 45%, #047857 75%, #0a4d2e 100%);
+  background-size: 220% 220%;
+  animation: slowGradientFlow 12s ease-in-out infinite;
 }
 
-/* Active Tap Feedback pada Kartu Kampanye */
+.nu-brand-badge {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.5s var(--ease-spring), box-shadow 0.5s ease;
+}
+
+.nu-brand-badge:hover {
+  transform: scale(1.06) rotate(-2deg);
+  box-shadow:
+    0 6px 16px rgba(217, 119, 6, 0.25),
+    0 0 0 2px rgba(255, 255, 255, 0.35);
+}
+
+.cta-glow-btn {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.45s var(--ease-spring),
+    box-shadow 0.45s ease,
+    background-color 0.35s ease;
+}
+
+.cta-glow-btn::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -130%;
+  width: 55%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  animation: slowShimmerSweep 5.5s var(--ease-silk) infinite;
+  pointer-events: none;
+}
+
+.cta-glow-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -4px rgba(217, 119, 6, 0.5);
+}
+
+.cta-glow-btn:active {
+  transform: scale(0.97);
+}
+
+/* ==========================================================================
+   Ikon Menu Cepat & Kartu Layanan ZIS (Slow, Hidup, Berdimensi)
+   ========================================================================== */
+
+.quick-icon {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.45s var(--ease-spring), box-shadow 0.45s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.quick-menu-btn:active .quick-icon {
+  transform: scale(0.92);
+}
+
+.zis-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(155deg, #ffffff 0%, #f3fbf7 58%, #e6f9ef 100%);
+  border: 1px solid rgba(0, 104, 55, 0.14);
+  box-shadow:
+    0 6px 16px -4px rgba(0, 104, 55, 0.09),
+    0 2px 5px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  transition:
+    transform 0.55s var(--ease-spring),
+    box-shadow 0.55s var(--ease-silk),
+    border-color 0.45s ease,
+    background 0.45s ease;
+  animation: zisCardEnter 0.7s var(--ease-silk) backwards;
+}
+
+.zis-card:nth-child(1) {
+  animation-delay: 0.06s;
+}
+.zis-card:nth-child(2) {
+  animation-delay: 0.16s;
+}
+.zis-card:nth-child(3) {
+  animation-delay: 0.26s;
+}
+.zis-card:nth-child(4) {
+  animation-delay: 0.36s;
+}
+
+/* Efek kilau cahaya diagonal lembut saat hover */
+.zis-card::before {
+  content: "";
+  position: absolute;
+  top: -20%;
+  left: -135%;
+  width: 68%;
+  height: 140%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.18) 35%,
+    rgba(255, 255, 255, 0.82) 50%,
+    rgba(245, 158, 11, 0.14) 65%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  transition: left 0.95s var(--ease-silk);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Garis aksen gradien hijau-emas di bawah kartu saat hover */
+.zis-card::after {
+  content: "";
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 0;
+  height: 3.5px;
+  border-radius: 9999px 9999px 0 0;
+  background: linear-gradient(90deg, #006837 0%, #10b981 50%, #f59e0b 100%);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 0.5s var(--ease-silk), opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.zis-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(0, 104, 55, 0.34);
+  background: linear-gradient(155deg, #ffffff 0%, #ecfdf5 62%, #d1fae5 100%);
+  box-shadow:
+    0 16px 28px -10px rgba(0, 104, 55, 0.22),
+    0 6px 14px -4px rgba(217, 119, 6, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.zis-card:hover::before {
+  left: 150%;
+}
+
+.zis-card:hover::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.zis-card:active {
+  transform: translateY(-2px) scale(0.97);
+  transition-duration: 0.15s;
+}
+
+.zis-card:focus-visible {
+  outline: 2px solid var(--nu-green);
+  outline-offset: 2px;
+}
+
+/* Halo cahaya lembut & animasi slow float pada ikon ZIS */
+.zis-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 4px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.98) 42%, rgba(16, 185, 129, 0.14) 100%);
+  box-shadow:
+    0 6px 14px -3px rgba(0, 104, 55, 0.14),
+    inset 0 0 0 1px rgba(0, 104, 55, 0.1);
+  transition: transform 0.6s var(--ease-spring), box-shadow 0.55s ease;
+}
+
+.zis-icon-wrap::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.28) 0%, rgba(245, 158, 11, 0.16) 55%, transparent 72%);
+  opacity: 0.35;
+  transform: scale(0.94);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+  animation: zisHaloPulse 4.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.zis-card:hover .zis-icon-wrap {
+  transform: translateY(-3px) scale(1.09) rotate(-2.5deg);
+  box-shadow:
+    0 10px 20px -5px rgba(0, 104, 55, 0.26),
+    0 0 0 4px rgba(16, 185, 129, 0.18);
+}
+
+.zis-card:hover .zis-icon-wrap::before {
+  opacity: 0.95;
+  animation-duration: 2.8s;
+}
+
+/* Animasi slow/hidup internal di dalam SVG ZisBagIcon */
+.zis-svg {
+  animation: slowFloat 5.6s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.zis-card:nth-child(2) .zis-svg {
+  animation-delay: 0.8s;
+}
+.zis-card:nth-child(3) .zis-svg {
+  animation-delay: 1.6s;
+}
+.zis-card:nth-child(4) .zis-svg {
+  animation-delay: 2.4s;
+}
+
+.zis-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: slowTwinkle 4.2s ease-in-out infinite;
+}
+
+.zis-float-accent {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: slowBob 4.6s ease-in-out infinite;
+}
+
+.zis-steam {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: slowSteam 3.8s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Pill Filter Kategori
+   ========================================================================== */
+
+.cat-pill {
+  white-space: nowrap;
+  padding: 7px 15px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #475569;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition:
+    transform 0.4s var(--ease-spring),
+    box-shadow 0.4s ease,
+    border-color 0.35s ease,
+    color 0.35s ease,
+    background 0.35s ease;
+}
+
+.cat-pill:hover {
+  border-color: #6ee7b7;
+  color: var(--nu-green);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 12px rgba(0, 104, 55, 0.1);
+}
+
+.cat-pill.active {
+  background: linear-gradient(135deg, #006837 0%, #059669 100%);
+  color: #ffffff;
+  border-color: var(--nu-green);
+  box-shadow: 0 5px 14px rgba(0, 104, 55, 0.28);
+}
+
+/* ==========================================================================
+   Progress Bar Animasi + Kilau Halus Lambat
+   ========================================================================== */
+
+.progress-fill {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(90deg, #006837 0%, #10b981 100%);
+  transition: width 1s var(--ease-silk);
+}
+
+.progress-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.44), transparent);
+  animation: progressShine 3.6s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Kartu Kampanye, Kartu Doa & Modal
+   ========================================================================== */
+
+.animate-slide-up {
+  animation: slideUp 0.38s var(--ease-silk) forwards;
+}
+
 .campaign-card {
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+  transition:
+    transform 0.5s var(--ease-silk),
+    box-shadow 0.5s var(--ease-silk),
+    border-color 0.4s ease;
+  box-shadow:
+    0 2px 8px -2px rgba(15, 23, 42, 0.05),
+    0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.campaign-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(0, 104, 55, 0.28);
+  box-shadow:
+    0 16px 28px -10px rgba(0, 104, 55, 0.16),
+    0 4px 10px -2px rgba(15, 23, 42, 0.05);
 }
 
 .campaign-card:active {
   transform: scale(0.985);
+  transition-duration: 0.14s;
+}
+
+.prayer-card {
+  transition:
+    transform 0.48s var(--ease-silk),
+    box-shadow 0.48s var(--ease-silk),
+    border-color 0.4s ease;
+}
+
+.prayer-card:hover {
+  transform: translateY(-2.5px);
+  border-color: rgba(0, 104, 55, 0.22);
+  box-shadow: 0 12px 22px -8px rgba(0, 104, 55, 0.12);
+}
+
+.aamiin-btn {
+  transition:
+    transform 0.4s var(--ease-spring),
+    background-color 0.35s ease,
+    box-shadow 0.35s ease,
+    color 0.35s ease;
+}
+
+.aamiin-btn:hover {
+  transform: translateY(-1px) scale(1.03);
+}
+
+.aamiin-btn.liked {
+  box-shadow: 0 4px 12px rgba(0, 104, 55, 0.28);
+  animation: softPulseGlow 2.8s ease-out infinite;
+}
+
+/* ==========================================================================
+   Aksesibilitas: Hormati preferensi pengurangan gerak pengguna
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .living-emerald-surface,
+  .cta-glow-btn::before,
+  .zis-card,
+  .zis-icon-wrap::before,
+  .zis-svg,
+  .zis-sparkle,
+  .zis-float-accent,
+  .zis-steam,
+  .progress-fill::after,
+  .aamiin-btn.liked,
+  .animate-slide-up {
+    animation: none;
+  }
+  .zis-card,
+  .zis-card::before,
+  .zis-card::after,
+  .zis-icon-wrap,
+  .campaign-card,
+  .prayer-card,
+  .aamiin-btn,
+  .cat-pill,
+  .cta-glow-btn,
+  .nu-brand-badge,
+  .progress-fill {
+    transition: none;
+  }
 }

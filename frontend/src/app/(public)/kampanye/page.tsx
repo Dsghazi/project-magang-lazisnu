@@ -58,10 +58,16 @@ export default function KampanyePage() {
             <div
               key={c.slug}
               onClick={() => openCampaignDetail(c)}
-              className="campaign-card bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden cursor-pointer"
+              className="campaign-card group bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden cursor-pointer"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.image} alt={c.title} className="w-full h-36 object-cover bg-slate-200" />
+              <div className="overflow-hidden bg-slate-200">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={c.image}
+                  alt={c.title}
+                  className="w-full h-36 object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              </div>
               <div className="p-3.5 space-y-2">
                 <div className="flex items-center justify-between text-[10px]">
                   <span className="font-bold bg-emerald-50 text-[#006837] px-2 py-0.5 rounded-full">

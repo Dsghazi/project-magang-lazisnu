@@ -18,8 +18,8 @@ import { ReceiptModal } from "@/components/public/ReceiptModal";
 export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <PublicDataProvider>
-      <div className="min-h-screen bg-gradient-to-b from-slate-200 via-slate-200 to-emerald-950/10">
-        <div className="mx-auto min-h-screen w-full max-w-[480px] bg-slate-50 shadow-2xl relative flex flex-col pb-16">
+      <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,_#d1fae5_0%,_#e2e8f0_48%,_#cbd5e1_100%)]">
+        <div className="mx-auto min-h-screen w-full max-w-[480px] bg-slate-50 shadow-[0_20px_60px_-15px_rgba(6,78,59,0.22)] ring-1 ring-emerald-950/5 relative flex flex-col pb-16">
           <PublicNavbar />
           <main className="flex-1 flex flex-col">{children}</main>
           <PublicFooter />
