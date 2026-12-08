@@ -263,4 +263,92 @@ class AdminSystemApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.status', 'verified');
     }
+
+    public function test_donor_profile_and_admin_donor_management_with_dashboard_analytics(): void
+    {
+        // Admin cannot log in via donor endpoint
+        $this->postJson('/api/v1/public/donors/login', [
+            'email' => 'superadmin@lazisnujombang.org',
+            'password' => 'Lazisnu2026!',
+        ])->assertForbidden();
+
+        // Donor registers account
+        $regRes = $this->postJson('/api/v1/public/donors/register', [
+            'name' => 'Siti Aminah',
+            'phone' => '081234567001',
+            'address' => 'Jombang Kota',
+            'monthly_donation_amount' => 100000,
+            'create_account' => true,
+            'email' => 'siti.aminah@example.com',
+            'password' => 'Rahasia123',
+        ]);
+        $regRes->assertCreated()->assertJsonPath('data.donor.name', 'Siti Aminah');
+        $donorToken = $regRes->json('data.token');
+        $donorId = $regRes->json('data.donor.id');
+
+        // Authenticated donor submits donation -> user_id linked
+        $this->withToken($donorToken)->postJson('/api/v1/public/donations', [
+            'campaign_slug' => 'idul-yatama-1448',
+            'amount' => 100000,
+            'payment_method' => 'qris',
+            'donor_name' => 'Siti Aminah',
+            'is_anonymous' => false,
+            'donor_whatsapp' => '081234567001',
+            'donor_email' => 'siti.aminah@example.com',
+        ])->assertCreated();
+
+        // Donor views & updates profile
+        $this->withToken($donorToken)
+            ->getJson('/api/v1/public/donors/me')
+            ->assertOk()
+            ->assertJsonPath('data.donor.email', 'siti.aminah@example.com')
+            ->assertJsonPath('data.stats.total_transactions', 1);
+
+        $this->withToken($donorToken)
+            ->putJson('/api/v1/public/donors/profile', [
+                'name' => 'Siti Aminah Updated',
+                'email' => 'siti.aminah@example.com',
+                'phone' => '081234567002',
+                'address' => 'Peterongan, Jombang',
+                'monthly_donation_amount' => 150000,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.donor.name', 'Siti Aminah Updated');
+
+        // Admin views donors & toggles status, plus checks dashboard analytics
+        $adminToken = $this->loginAs('superadmin@lazisnujombang.org');
+
+        $this->withToken($adminToken)
+            ->getJson('/api/v1/admin/donors')
+            ->assertOk()
+            ->assertJsonPath('meta.summary.total_donors', 1);
+
+        $this->withToken($adminToken)
+            ->getJson("/api/v1/admin/donors/{$donorId}")
+            ->assertOk()
+            ->assertJsonPath('data.donor.name', 'Siti Aminah Updated');
+
+        $this->withToken($adminToken)
+            ->patchJson("/api/v1/admin/donors/{$donorId}/toggle-status")
+            ->assertOk()
+            ->assertJsonPath('data.is_active', false);
+
+        $this->withToken($adminToken)
+            ->getJson('/api/v1/admin/dashboard/summary?year='.now()->year)
+            ->assertOk()
+            ->assertJsonStructure([
+                'data' => [
+                    'monthly_by_year',
+                    'yearly_trend',
+                    'analytics' => [
+                        'conversion_rate',
+                        'average_donation',
+                        'payment_method_breakdown',
+                        'top_donors',
+                        'campaigns_needing_attention',
+                        'routine_donors_pending_this_month',
+                    ],
+                ],
+            ]);
+    }
 }

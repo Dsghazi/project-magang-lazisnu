@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\Admin\ContactMessageController;
 use App\Http\Controllers\Api\V1\Admin\ContentController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\DonationController;
+use App\Http\Controllers\Api\V1\Admin\DonorController;
 use App\Http\Controllers\Api\V1\Admin\PublicationController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
@@ -42,7 +43,14 @@ Route::prefix('v1')->group(function () {
         Route::get('/news/{slug}', [PublicPortalController::class, 'newsDetail']);
         Route::post('/contact', [PublicPortalController::class, 'storeContactMessage']);
         Route::post('/donors/register', [PublicPortalController::class, 'registerDonor']);
-        Route::post('/donors/login', [PublicPortalController::class, 'loginDonor']);
+        Route::post('/donors/login', [PublicPortalController::class, 'loginDonor'])->middleware('throttle:15,1');
+
+        Route::middleware('auth:sanctum')->prefix('donors')->group(function () {
+            Route::get('/me', [PublicPortalController::class, 'donorMe']);
+            Route::put('/profile', [PublicPortalController::class, 'updateDonorProfile']);
+            Route::put('/password', [PublicPortalController::class, 'updateDonorPassword']);
+            Route::post('/logout', [PublicPortalController::class, 'logoutDonor']);
+        });
     });
 
     // 2. Autentikasi Admin (Laravel Sanctum)
@@ -135,6 +143,14 @@ Route::prefix('v1')->group(function () {
             Route::post('/donations/{donation}/verify', [DonationController::class, 'verify'])
                 ->middleware('permission:donations.manage');
             Route::post('/donations/{donation}/reject', [DonationController::class, 'reject'])
+                ->middleware('permission:donations.manage');
+
+            // Data Donatur Terdaftar
+            Route::get('/donors', [DonorController::class, 'index'])
+                ->middleware('permission:donations.manage');
+            Route::get('/donors/{user}', [DonorController::class, 'show'])
+                ->middleware('permission:donations.manage');
+            Route::patch('/donors/{user}/toggle-status', [DonorController::class, 'toggleStatus'])
                 ->middleware('permission:donations.manage');
 
             // Publikasi: Berita, Kategori & Galeri Foto/Video (Modul 5)
