@@ -283,6 +283,9 @@ export interface LocalDonationRecord {
   paymentProofUrl?: string | null;
   paymentProofNote?: string | null;
   paymentConfirmedAt?: string | null;
+  verifiedByAdmin?: boolean;
+  cancelReason?: string | null;
+  cancelledAt?: string | null;
 }
 
 export interface OrganizationMemberItem {

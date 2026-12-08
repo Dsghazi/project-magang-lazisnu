@@ -22,6 +22,7 @@ import {
 import { DonorAuthGuard } from "@/components/public/DonorAuthGuard";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
+import { isDonationActiveForTotals } from "@/lib/donationStatus";
 import { updateLocalDonorPassword } from "@/lib/donorAuth";
 import {
   formatNominalInput,
@@ -107,7 +108,7 @@ function AkunContent() {
   const { currentMonthTotal, currentMonthLabel } = useMemo(() => {
     const now = new Date();
     const total = myDonations
-      .filter((d) => isInCurrentMonth(d.date, now))
+      .filter((d) => isDonationActiveForTotals(d) && isInCurrentMonth(d.date, now))
       .reduce((acc, d) => acc + d.amount, 0);
     const label = now.toLocaleDateString("id-ID", {
       month: "long",

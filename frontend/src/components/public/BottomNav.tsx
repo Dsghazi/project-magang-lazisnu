@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Building2, Calculator, Heart, Newspaper, Receipt } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
+import { isDonationActiveForTotals } from "@/lib/donationStatus";
 
 const NAV_ITEMS = [
   { href: "/", label: "Donasi", icon: Heart, match: (p: string) => p === "/" || p.startsWith("/kampanye") || p.startsWith("/program") || p.startsWith("/zis") || p.startsWith("/form-sedekah") },
@@ -19,6 +20,7 @@ export function BottomNav() {
   const { myDonations, donorAccount, donorAuthReady } = usePublicData();
 
   const isAuthenticated = Boolean(donorAuthReady && donorAccount);
+  const activeDonationCount = myDonations.filter(isDonationActiveForTotals).length;
   const visibleItems = isAuthenticated
     ? NAV_ITEMS
     : NAV_ITEMS.filter((item) => item.href !== "/donasi-saya");
@@ -62,9 +64,9 @@ export function BottomNav() {
               >
                 {item.label}
               </span>
-              {isAuthenticated && isDonations && myDonations.length > 0 && (
+              {isAuthenticated && isDonations && activeDonationCount > 0 && (
                 <span className="absolute top-0.5 right-3 sm:right-4 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-bold flex items-center justify-center shadow-sm">
-                  {myDonations.length}
+                  {activeDonationCount}
                 </span>
               )}
             </Link>
