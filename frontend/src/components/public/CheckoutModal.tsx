@@ -41,17 +41,21 @@ function CheckoutModalInner({
   checkoutOptions: CheckoutOptions | null;
 }) {
   const router = useRouter();
-  const { data, closeCheckout, submitDonation } = usePublicData();
+  const { data, donorAccount, closeCheckout, submitDonation } = usePublicData();
   const { showToast } = useToast();
 
   const [amountInput, setAmountInput] = useState<string>(() =>
     formatNominalInput(initialAmount)
   );
   const [salutation, setSalutation] = useState<DonorSalutation>("Bapak");
-  const [donorName, setDonorName] = useState<string>("");
+  const [donorName, setDonorName] = useState<string>(() => donorAccount?.name || "");
   const [isAnonymous, setIsAnonymous] = useState<boolean>(false);
-  const [whatsapp, setWhatsapp] = useState<string>("");
-  const [donorEmail, setDonorEmail] = useState<string>("");
+  const [whatsapp, setWhatsapp] = useState<string>(() => donorAccount?.phone || "");
+  const [donorEmail, setDonorEmail] = useState<string>(() =>
+    donorAccount?.email && !donorAccount.email.endsWith("@donatur.lazisnujombang.local")
+      ? donorAccount.email
+      : ""
+  );
   const [prayer, setPrayer] = useState<string>(checkoutOptions?.note || "");
   const [methodId, setMethodId] = useState<string>(
     data.payment_methods[0]?.id || "qris"

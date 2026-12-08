@@ -12,9 +12,11 @@ const PAGE_TITLES: Record<string, string> = {
   "/admin/zis": "Layanan ZIS & Kalkulator",
   "/admin/campaigns": "Program Donasi / Kampanye",
   "/admin/donations": "Transaksi Donasi & Konfirmasi Pembayaran",
+  "/admin/donors": "Data Donatur Terdaftar",
   "/admin/publications": "Publikasi: Berita, Galeri Foto & Video",
   "/admin/content": "Tentang Kami, Banner & Statistik Dampak",
   "/admin/settings": "Pesan Masuk & Pengaturan Website",
+  "/admin/design-system": "Design System & UI Kit",
 };
 
 export function AdminTopbar({ onOpenMobile }: { onOpenMobile: () => void }) {

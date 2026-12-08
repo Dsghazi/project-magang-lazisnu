@@ -61,7 +61,7 @@ export default function DaftarPage() {
         password: createAccount ? password : undefined,
       });
 
-      setDonorSession(res.data.donor);
+      setDonorSession(res.data.donor, res.data.token);
       showToast(
         createAccount
           ? "Alhamdulillah, akun donatur berhasil dibuat!"

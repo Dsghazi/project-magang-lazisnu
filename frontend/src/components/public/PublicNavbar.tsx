@@ -9,8 +9,8 @@ import {
   LogOut,
   Receipt,
   Search,
-  ShieldCheck,
   User,
+  UserCog,
   UserPlus,
   X,
 } from "lucide-react";
@@ -66,7 +66,7 @@ export function PublicNavbar() {
           </div>
         </Link>
 
-        {/* Akun (Masuk / Daftar) + Menu Admin tersendiri di samping Akun */}
+        {/* Akun (Masuk / Daftar / Profil Donatur) */}
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="relative" ref={dropdownRef}>
             <button
@@ -117,6 +117,14 @@ export function PublicNavbar() {
                       </p>
                     </div>
                     <Link
+                      href="/donatur/profil"
+                      onClick={() => setAkunOpen(false)}
+                      className="w-full px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#006837] flex items-center gap-2.5 transition"
+                    >
+                      <UserCog className="w-3.5 h-3.5 text-[#006837]" />
+                      <span>Profil Saya</span>
+                    </Link>
+                    <Link
                       href="/donasi-saya"
                       onClick={() => setAkunOpen(false)}
                       className="w-full px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#006837] flex items-center gap-2.5 transition"
@@ -140,15 +148,6 @@ export function PublicNavbar() {
               </div>
             )}
           </div>
-
-          <Link
-            href="/admin/login"
-            className="inline-flex items-center gap-1 bg-amber-500/90 hover:bg-amber-500 text-white text-[11px] font-bold uppercase tracking-wide px-2.5 py-1.5 rounded-full shadow-xs transition"
-            title="Masuk Panel Administrator"
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Admin</span>
-          </Link>
         </div>
       </div>
 

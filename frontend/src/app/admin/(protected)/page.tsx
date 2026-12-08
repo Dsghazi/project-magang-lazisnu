@@ -3,14 +3,22 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
+  ArrowDownRight,
   ArrowUpRight,
+  Award,
+  BarChart3,
+  CalendarClock,
   CheckCircle2,
   Clock,
+  CreditCard,
   HeartHandshake,
   Mail,
+  MessageCircle,
   RefreshCw,
   ShieldCheck,
   TrendingUp,
+  Users,
   Wallet,
 } from "lucide-react";
 import { api } from "@/lib/api";
@@ -38,12 +46,22 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadSummary = useCallback(async () => {
+  const [chartMode, setChartMode] = useState<"monthly" | "yearly">("monthly");
+  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+  const [selectedZisFilter, setSelectedZisFilter] = useState<string>("all");
+
+  const loadSummary = useCallback(async (year?: number, zisType?: string) => {
     setLoading(true);
     setError(null);
     try {
-      const res = await api.getDashboardSummary();
+      const res = await api.getDashboardSummary({
+        year: year ?? selectedYear,
+        zis_type: zisType ?? selectedZisFilter,
+      });
       setSummary(res.data);
+      if (res.data.selected_year && !year) {
+        setSelectedYear(res.data.selected_year);
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Gagal memuat ringkasan dashboard."
@@ -51,14 +69,14 @@ export default function AdminDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [selectedYear, selectedZisFilter]);
 
   useEffect(() => {
     const t = setTimeout(() => {
-      void loadSummary();
+      void loadSummary(selectedYear, selectedZisFilter);
     }, 0);
     return () => clearTimeout(t);
-  }, [loadSummary]);
+  }, [loadSummary, selectedYear, selectedZisFilter]);
 
   if (loading && !summary) {
     return (
@@ -78,7 +96,7 @@ export default function AdminDashboardPage() {
       <Card>
         <CardContent className="py-10 text-center space-y-3">
           <p className="text-sm font-semibold text-rose-600">{error}</p>
-          <Button size="sm" onClick={loadSummary}>
+          <Button size="sm" onClick={() => void loadSummary()}>
             Coba Muat Ulang
           </Button>
         </CardContent>
@@ -95,6 +113,33 @@ export default function AdminDashboardPage() {
     program_donasi: 0,
   };
   const maxTrend = Math.max(1, ...summary!.monthly_trend.map((m) => m.total));
+  const monthlyByYear = summary!.monthly_by_year || [];
+  const yearlyTrend = summary!.yearly_trend || [];
+  const availableYears = summary!.available_years || [new Date().getFullYear()];
+  const analytics = summary!.analytics;
+
+  const maxMonthlyByYear = Math.max(1, ...monthlyByYear.map((m) => m.total));
+  const maxYearlyTrend = Math.max(1, ...yearlyTrend.map((y) => y.total));
+  const periodTotal =
+    chartMode === "monthly"
+      ? monthlyByYear.reduce((acc, m) => acc + m.total, 0)
+      : yearlyTrend.reduce((acc, y) => acc + y.total, 0);
+  const periodCount =
+    chartMode === "monthly"
+      ? monthlyByYear.reduce((acc, m) => acc + m.count, 0)
+      : yearlyTrend.reduce((acc, y) => acc + y.count, 0);
+
+  const buildWaReminderUrl = (phone?: string | null, name?: string, amount?: number) => {
+    if (!phone) return null;
+    const digits = phone.replace(/\D/g, "");
+    const normalized = digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
+    const text = encodeURIComponent(
+      `Assalamualaikum ${name || "Sahabat Dermawan"}, semoga senantiasa diberikan keberkahan. Mengingatkan dengan hormat komitmen donasi rutin bulanan Anda sebesar ${formatRupiah(
+        amount || 0
+      )} bersama NU Care-LAZISNU Kabupaten Jombang bulan ini.`
+    );
+    return `https://wa.me/${normalized}?text=${text}`;
+  };
 
   const zisCards = [
     { label: "Zakat Fitrah", value: zisBreakdown.zakat_fitrah, href: "/admin/donations?zis_type=zakat_fitrah" },
@@ -124,7 +169,7 @@ export default function AdminDashboardPage() {
         <Button
           variant="secondary"
           size="sm"
-          onClick={loadSummary}
+          onClick={() => void loadSummary()}
           loading={loading}
           className="shrink-0"
         >
@@ -334,6 +379,458 @@ export default function AdminDashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Grafik Pendapatan Per Bulan (12 Bulan) & Per Tahun */}
+      <Card>
+        <CardHeader className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-[#006837]" />
+              Grafik Pendapatan Donasi &amp; ZIS ({chartMode === "monthly" ? `Bulanan ${selectedYear}` : "Tahunan"})
+            </CardTitle>
+            <CardDescription>
+              Total terverifikasi pada tampilan ini:{" "}
+              <strong className="text-[#006837]">{formatRupiah(periodTotal)}</strong> ({periodCount} transaksi).
+            </CardDescription>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5 text-xs">
+              <button
+                type="button"
+                onClick={() => setChartMode("monthly")}
+                className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
+                  chartMode === "monthly"
+                    ? "bg-[#006837] text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Per Bulan
+              </button>
+              <button
+                type="button"
+                onClick={() => setChartMode("yearly")}
+                className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
+                  chartMode === "yearly"
+                    ? "bg-[#006837] text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                Per Tahun
+              </button>
+            </div>
+
+            {chartMode === "monthly" && (
+              <select
+                value={selectedYear}
+                onChange={(e) => setSelectedYear(Number(e.target.value))}
+                aria-label="Pilih Tahun"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#006837]"
+              >
+                {availableYears.map((yr) => (
+                  <option key={yr} value={yr}>
+                    Tahun {yr}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <select
+              value={selectedZisFilter}
+              onChange={(e) => setSelectedZisFilter(e.target.value)}
+              aria-label="Filter Jenis Layanan"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#006837]"
+            >
+              <option value="all">Semua Layanan &amp; Program</option>
+              <option value="zakat_fitrah">Zakat Fitrah</option>
+              <option value="zakat_maal">Zakat Maal</option>
+              <option value="sedekah">Sedekah</option>
+              <option value="fidyah">Fidyah</option>
+              <option value="program_donasi">Program Donasi</option>
+            </select>
+          </div>
+        </CardHeader>
+
+        <CardContent className="space-y-4">
+          {chartMode === "monthly" ? (
+            <div className="overflow-x-auto pb-1">
+              <div className="min-w-[600px] grid grid-cols-12 gap-2 items-end h-56 pt-6">
+                {monthlyByYear.map((m) => {
+                  const heightPct = m.total > 0 ? Math.max(8, Math.round((m.total / maxMonthlyByYear) * 100)) : 4;
+                  return (
+                    <div
+                      key={m.key}
+                      className="flex flex-col items-center h-full justify-end group"
+                    >
+                      <span className="text-[10px] font-bold text-[#006837] mb-1 text-center leading-tight">
+                        {m.total > 0 ? formatCompactRupiah(m.total) : "-"}
+                      </span>
+                      <div className="w-full max-w-[38px] flex-1 flex items-end">
+                        <div
+                          className={`w-full rounded-t-xl transition-all ${
+                            m.total > 0
+                              ? "bg-gradient-to-t from-[#006837] to-emerald-500 group-hover:from-[#0A4D2E] group-hover:to-[#006837]"
+                              : "bg-slate-200/80"
+                          }`}
+                          style={{ height: `${heightPct}%` }}
+                          title={`${m.month} ${selectedYear}: ${formatRupiah(m.total)} (${m.count} transaksi)`}
+                        />
+                      </div>
+                      <span className="text-[10px] font-semibold text-slate-500 mt-2 text-center">
+                        {m.month}
+                      </span>
+                      <span className="text-[9px] text-slate-400">{m.count} trx</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div
+              className="grid gap-4 items-end h-56 pt-6"
+              style={{
+                gridTemplateColumns: `repeat(${Math.max(1, yearlyTrend.length)}, minmax(0, 1fr))`,
+              }}
+            >
+              {yearlyTrend.map((y) => {
+                const heightPct = y.total > 0 ? Math.max(10, Math.round((y.total / maxYearlyTrend) * 100)) : 4;
+                return (
+                  <div
+                    key={y.year}
+                    className="flex flex-col items-center h-full justify-end group"
+                  >
+                    <span className="text-xs font-bold text-[#006837] mb-1.5 text-center leading-tight">
+                      {y.total > 0 ? formatCompactRupiah(y.total) : "Rp 0"}
+                    </span>
+                    <div className="w-full max-w-[72px] flex-1 flex items-end">
+                      <div
+                        className={`w-full rounded-t-2xl transition-all ${
+                          y.total > 0
+                            ? "bg-gradient-to-t from-[#0A4D2E] via-[#006837] to-amber-500/80 group-hover:opacity-90"
+                            : "bg-slate-200/80"
+                        }`}
+                        style={{ height: `${heightPct}%` }}
+                        title={`Tahun ${y.year}: ${formatRupiah(y.total)} (${y.count} transaksi)`}
+                      />
+                    </div>
+                    <span className="text-xs font-bold text-slate-700 mt-2 text-center">
+                      {y.label}
+                    </span>
+                    <span className="text-[10px] text-slate-400">{y.count} transaksi</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {analytics && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-100 text-xs">
+              <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                <div>
+                  <p className="text-[11px] text-slate-500">Pertumbuhan Bulan Ini vs Bulan Lalu (MoM)</p>
+                  <p className="font-bold text-slate-900 mt-0.5">
+                    {formatRupiah(analytics.this_month_total)}{" "}
+                    <span className="font-normal text-slate-400">
+                      (lalu: {formatCompactRupiah(analytics.last_month_total)})
+                    </span>
+                  </p>
+                </div>
+                {analytics.mom_growth_percent !== null ? (
+                  <Badge variant={analytics.mom_growth_percent >= 0 ? "emerald" : "rose"}>
+                    {analytics.mom_growth_percent >= 0 ? (
+                      <ArrowUpRight className="w-3 h-3" />
+                    ) : (
+                      <ArrowDownRight className="w-3 h-3" />
+                    )}
+                    {analytics.mom_growth_percent >= 0 ? "+" : ""}
+                    {analytics.mom_growth_percent}%
+                  </Badge>
+                ) : (
+                  <Badge variant="slate">Data Baru</Badge>
+                )}
+              </div>
+
+              <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                <div>
+                  <p className="text-[11px] text-slate-500">Pertumbuhan Tahun Ini vs Tahun Lalu (YoY)</p>
+                  <p className="font-bold text-slate-900 mt-0.5">
+                    {formatRupiah(analytics.this_year_total)}{" "}
+                    <span className="font-normal text-slate-400">
+                      (lalu: {formatCompactRupiah(analytics.last_year_total)})
+                    </span>
+                  </p>
+                </div>
+                {analytics.yoy_growth_percent !== null ? (
+                  <Badge variant={analytics.yoy_growth_percent >= 0 ? "emerald" : "rose"}>
+                    {analytics.yoy_growth_percent >= 0 ? (
+                      <ArrowUpRight className="w-3 h-3" />
+                    ) : (
+                      <ArrowDownRight className="w-3 h-3" />
+                    )}
+                    {analytics.yoy_growth_percent >= 0 ? "+" : ""}
+                    {analytics.yoy_growth_percent}%
+                  </Badge>
+                ) : (
+                  <Badge variant="slate">Data Baru</Badge>
+                )}
+              </div>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Analisa Data & Insight Pengelolaan ZIS */}
+      {analytics && (
+        <div className="space-y-6">
+          {/* 4 Kartu Insight Utama */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <Card>
+              <CardContent className="space-y-1.5">
+                <p className="text-xs font-semibold text-slate-500">Rasio Verifikasi Transaksi</p>
+                <p className="font-heading text-2xl font-extrabold text-[#006837]">
+                  {analytics.conversion_rate}%
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  {kpis.verified_donations} verified • {kpis.pending_donations} pending •{" "}
+                  {kpis.rejected_donations ?? 0} ditolak
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="space-y-1.5">
+                <p className="text-xs font-semibold text-slate-500">Rata-rata Nominal Donasi</p>
+                <p className="font-heading text-2xl font-extrabold text-slate-900">
+                  {formatCompactRupiah(analytics.average_donation)}
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  {formatRupiah(analytics.average_donation)} per transaksi
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="space-y-1.5">
+                <p className="text-xs font-semibold text-slate-500">Donasi Tunggal Tertinggi</p>
+                <p className="font-heading text-2xl font-extrabold text-[#D97706]">
+                  {formatCompactRupiah(analytics.highest_donation)}
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  {formatRupiah(analytics.highest_donation)}
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-semibold text-slate-500">Donatur Daftar Akun</p>
+                  <Users className="w-4 h-4 text-[#006837]" />
+                </div>
+                <p className="font-heading text-2xl font-extrabold text-slate-900">
+                  {(kpis.registered_donors ?? 0).toLocaleString("id-ID")}
+                </p>
+                <p className="text-[11px] text-slate-400">
+                  <Link href="/admin/donors" className="text-[#006837] font-semibold hover:underline">
+                    Kelola Data Donatur →
+                  </Link>
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Metode Pembayaran + Top Donatur */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-[#006837]" />
+                  Performa Metode Pembayaran
+                </CardTitle>
+                <CardDescription>
+                  Distribusi nominal dan frekuensi transaksi terverifikasi berdasarkan kanal pembayaran.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3.5">
+                {analytics.payment_method_breakdown.length === 0 ? (
+                  <p className="text-xs text-slate-400 text-center py-4">
+                    Belum ada transaksi terverifikasi.
+                  </p>
+                ) : (
+                  analytics.payment_method_breakdown.map((pm) => (
+                    <div key={pm.method} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs gap-2">
+                        <span className="font-bold text-slate-800 truncate">{pm.name}</span>
+                        <span className="font-semibold text-[#006837] shrink-0">
+                          {pm.share_percent}% ({pm.count} trx)
+                        </span>
+                      </div>
+                      <ProgressBar value={pm.share_percent} size="xs" />
+                      <p className="text-[11px] text-slate-500 text-right">
+                        {formatRupiah(pm.total)}
+                      </p>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Award className="w-4 h-4 text-[#D97706]" />
+                  Top 5 Donatur Terverifikasi
+                </CardTitle>
+                <CardDescription>
+                  Muzakki dan donatur non-anonim dengan kontribusi terbesar.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2.5">
+                {analytics.top_donors.length === 0 ? (
+                  <p className="text-xs text-slate-400 text-center py-4">
+                    Belum ada data donatur terverifikasi non-anonim.
+                  </p>
+                ) : (
+                  analytics.top_donors.map((td, idx) => (
+                    <div
+                      key={`${td.name}-${idx}`}
+                      className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-7 h-7 rounded-full bg-[#006837] text-white font-heading font-extrabold text-[11px] flex items-center justify-center shrink-0">
+                          #{idx + 1}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-bold text-slate-900 truncate">{td.name}</p>
+                            {td.is_registered && <Badge variant="emerald">Terdaftar</Badge>}
+                          </div>
+                          <p className="text-[11px] text-slate-500 truncate">
+                            {td.transactions_count} transaksi terverifikasi
+                            {td.phone ? ` • ${td.phone}` : ""}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="font-heading font-extrabold text-[#006837] shrink-0">
+                        {formatRupiah(td.total_amount)}
+                      </p>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Tindak Lanjut Operasional: Kampanye Mendesak & Donatur Rutin */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 text-[#D97706]" />
+                    Kampanye Butuh Perhatian
+                  </CardTitle>
+                  <CardDescription>
+                    Program aktif dengan sisa waktu ≤ 14 hari &amp; capaian masih di bawah 50%.
+                  </CardDescription>
+                </div>
+                <Link
+                  href="/admin/campaigns"
+                  className="text-xs font-semibold text-[#006837] hover:underline shrink-0"
+                >
+                  Kelola
+                </Link>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {analytics.campaigns_needing_attention.length === 0 ? (
+                  <p className="text-xs text-slate-500 bg-emerald-50/70 border border-emerald-100 rounded-xl p-3.5 text-center">
+                    Semua kampanye aktif berjalan dengan progres yang baik.
+                  </p>
+                ) : (
+                  analytics.campaigns_needing_attention.map((c) => (
+                    <div
+                      key={c.id}
+                      className="p-3 rounded-2xl border border-amber-200/80 bg-amber-50/40 space-y-1.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-bold text-slate-900 truncate">{c.title}</p>
+                        <Badge variant="amber">Sisa {c.days_left} hari</Badge>
+                      </div>
+                      <ProgressBar value={c.percentage} size="xs" />
+                      <div className="flex justify-between text-[11px] text-slate-500">
+                        <span>
+                          {formatRupiah(c.collected_amount)} / {formatCompactRupiah(c.target_amount)}
+                        </span>
+                        <span className="font-bold text-[#D97706]">{c.percentage}%</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="flex items-center gap-2">
+                    <CalendarClock className="w-4 h-4 text-[#006837]" />
+                    Pengingat Donatur Rutin Bulan Ini
+                  </CardTitle>
+                  <CardDescription>
+                    Donatur berkomitmen bulanan yang belum tercatat berdonasi di bulan ini.
+                  </CardDescription>
+                </div>
+                <Link
+                  href="/admin/donors"
+                  className="text-xs font-semibold text-[#006837] hover:underline shrink-0"
+                >
+                  Data Donatur
+                </Link>
+              </CardHeader>
+              <CardContent className="space-y-2.5">
+                {analytics.routine_donors_pending_this_month.length === 0 ? (
+                  <p className="text-xs text-slate-500 bg-emerald-50/70 border border-emerald-100 rounded-xl p-3.5 text-center">
+                    Seluruh donatur rutin aktif sudah berdonasi bulan ini atau belum ada jadwal rutin.
+                  </p>
+                ) : (
+                  analytics.routine_donors_pending_this_month.map((rd) => {
+                    const waUrl = buildWaReminderUrl(rd.phone, rd.name, rd.monthly_donation_amount);
+                    return (
+                      <div
+                        key={rd.id}
+                        className="p-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 flex items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-bold text-slate-900 truncate">{rd.name}</p>
+                          <p className="text-[11px] text-slate-500">
+                            Komitmen:{" "}
+                            <strong className="text-[#006837]">
+                              {formatRupiah(rd.monthly_donation_amount)}/bln
+                            </strong>
+                          </p>
+                        </div>
+                        {waUrl ? (
+                          <a
+                            href={waUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-[#006837] font-bold text-[11px] px-2.5 py-1.5 rounded-xl shrink-0 transition"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            Sapa WA
+                          </a>
+                        ) : (
+                          <Badge variant="slate">Tanpa No. WA</Badge>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      )}
 
       {/* Recent Donations */}
       <Card>

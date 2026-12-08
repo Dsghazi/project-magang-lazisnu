@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { LogIn, UserPlus } from "lucide-react";
+import { LogIn, UserCog, UserPlus } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 import { formatRupiah } from "@/lib/format";
 
@@ -41,13 +41,22 @@ export default function DonasiSayaPage() {
                 {donorAccount.email || donorAccount.phone}
               </p>
             </div>
-            <button
-              type="button"
-              onClick={logoutDonor}
-              className="text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg cursor-pointer shrink-0"
-            >
-              Keluar
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <Link
+                href="/donatur/profil"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#006837] bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg"
+              >
+                <UserCog className="w-3.5 h-3.5" />
+                Profil
+              </Link>
+              <button
+                type="button"
+                onClick={logoutDonor}
+                className="text-[11px] font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg cursor-pointer"
+              >
+                Keluar
+              </button>
+            </div>
           </>
         ) : (
           <>

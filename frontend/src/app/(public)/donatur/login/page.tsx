@@ -11,7 +11,7 @@ import { api, ApiError } from "@/lib/api";
 
 export default function DonaturLoginPage() {
   const router = useRouter();
-  const { setDonorSession } = usePublicData();
+  const { setDonorSession, refreshDonorProfile } = usePublicData();
   const { showToast } = useToast();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +22,8 @@ export default function DonaturLoginPage() {
     setLoading(true);
     try {
       const res = await api.loginDonor({ email: email.trim(), password });
-      setDonorSession(res.data.donor);
+      setDonorSession(res.data.donor, res.data.token);
+      void refreshDonorProfile();
       showToast(`Selamat datang kembali, ${res.data.donor.name}!`, "success");
       router.push("/donasi-saya");
     } catch (err) {

@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class PublicPortalController extends BaseApiController
 {
@@ -246,9 +247,12 @@ class PublicPortalController extends BaseApiController
             $invoiceNumber = 'BSZ-JBG-'.random_int(100000, 999999);
         }
 
+        $authUser = $request->user('sanctum');
+
         $donation = Donation::query()->create([
             'invoice_number' => $invoiceNumber,
             'campaign_id' => $campaign->id,
+            'user_id' => $authUser?->id,
             'zis_type' => $validated['zis_type'] ?? null,
             'zis_service_name' => $validated['zis_service_name'] ?? null,
             'donor_salutation' => $salutation,
@@ -526,6 +530,10 @@ class PublicPortalController extends BaseApiController
             return $this->error('Email atau kata sandi tidak valid.', 401);
         }
 
+        if ($user->user_type !== 'donor') {
+            return $this->error('Akun ini bukan akun donatur. Silakan gunakan halaman login administrator.', 403);
+        }
+
         if (! $user->is_active) {
             return $this->error('Akun Anda sedang dinonaktifkan.', 403);
         }
@@ -536,15 +544,130 @@ class PublicPortalController extends BaseApiController
         return $this->success([
             'token' => $token,
             'user_type' => $user->user_type,
-            'donor' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'phone' => $user->phone,
-                'address' => $user->address,
-                'monthly_donation_amount' => $user->monthly_donation_amount,
-            ],
+            'donor' => $this->transformDonor($user),
         ], 'Berhasil masuk.');
+    }
+
+    public function donorMe(Request $request): JsonResponse
+    {
+        /** @var User $donor */
+        $donor = $request->user();
+        if ($donor->user_type !== 'donor') {
+            return $this->error('Akses khusus akun donatur.', 403);
+        }
+
+        $donations = Donation::query()
+            ->with('campaign:id,slug,title')
+            ->where(function ($q) use ($donor) {
+                $q->where('user_id', $donor->id);
+                if ($donor->email && ! str_ends_with($donor->email, '@donatur.lazisnujombang.local')) {
+                    $q->orWhere('donor_email', $donor->email);
+                }
+            })
+            ->latest('created_at')
+            ->limit(50)
+            ->get();
+
+        $paymentMethods = $this->resolvePaymentMethods();
+
+        $formattedDonations = $donations->map(function (Donation $d) use ($paymentMethods) {
+            $method = collect($paymentMethods)->firstWhere('id', $d->payment_method) ?? $paymentMethods[0];
+            return $this->transformPublicDonation($d, $d->campaign, $method);
+        })->values();
+
+        $verifiedDonations = $donations->where('status', 'verified');
+
+        return $this->success([
+            'donor' => $this->transformDonor($donor),
+            'stats' => [
+                'total_transactions' => $donations->count(),
+                'verified_transactions' => $verifiedDonations->count(),
+                'total_verified_amount' => (int) $verifiedDonations->sum('amount'),
+            ],
+            'donations' => $formattedDonations,
+        ], 'Profil donatur berhasil dimuat.');
+    }
+
+    public function updateDonorProfile(Request $request): JsonResponse
+    {
+        /** @var User $donor */
+        $donor = $request->user();
+        if ($donor->user_type !== 'donor') {
+            return $this->error('Akses khusus akun donatur.', 403);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($donor->id)],
+            'phone' => ['required', 'string', 'max:30'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'monthly_donation_amount' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $donor->update([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'address' => $validated['address'] ?? null,
+            'monthly_donation_amount' => $validated['monthly_donation_amount'] ?? null,
+        ]);
+
+        ActivityLogger::record(
+            action: 'donor_update_profile',
+            module: 'donors',
+            description: "Donatur {$donor->name} memperbarui profil akun.",
+            user: $donor,
+            subject: $donor,
+            request: $request,
+        );
+
+        return $this->success([
+            'donor' => $this->transformDonor($donor->fresh()),
+        ], 'Profil donatur berhasil diperbarui.');
+    }
+
+    public function updateDonorPassword(Request $request): JsonResponse
+    {
+        /** @var User $donor */
+        $donor = $request->user();
+        if ($donor->user_type !== 'donor') {
+            return $this->error('Akses khusus akun donatur.', 403);
+        }
+
+        $validated = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ]);
+
+        if (! Hash::check($validated['current_password'], $donor->password)) {
+            return $this->error('Kata sandi saat ini tidak sesuai.', 422, [
+                'current_password' => ['Kata sandi saat ini tidak sesuai.'],
+            ]);
+        }
+
+        $donor->update(['password' => Hash::make($validated['password'])]);
+
+        return $this->success(null, 'Kata sandi berhasil diperbarui.');
+    }
+
+    public function logoutDonor(Request $request): JsonResponse
+    {
+        $request->user()?->currentAccessToken()?->delete();
+
+        return $this->success(null, 'Berhasil keluar dari akun donatur.');
+    }
+
+    private function transformDonor(User $donor): array
+    {
+        return [
+            'id' => $donor->id,
+            'name' => $donor->name,
+            'email' => $donor->email,
+            'phone' => $donor->phone,
+            'address' => $donor->address,
+            'monthly_donation_amount' => $donor->monthly_donation_amount,
+            'created_at' => $donor->created_at?->toISOString(),
+        ];
     }
 
     private function transformCampaign(Campaign $c): array

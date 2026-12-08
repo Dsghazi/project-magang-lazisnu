@@ -10,7 +10,7 @@ import { api, ApiError } from "@/lib/api";
 const LOCAL_DONORS_KEY = "lazisnu_local_donors";
 
 export function DonorLoginModal() {
-  const { donorLoginOpen, closeDonorLogin, setDonorSession } = usePublicData();
+  const { donorLoginOpen, closeDonorLogin, setDonorSession, refreshDonorProfile } = usePublicData();
   const { showToast } = useToast();
 
   const [email, setEmail] = useState("");
@@ -35,7 +35,8 @@ export function DonorLoginModal() {
         email: email.trim(),
         password,
       });
-      setDonorSession(res.data.donor);
+      setDonorSession(res.data.donor, res.data.token);
+      void refreshDonorProfile();
       showToast(`Selamat datang kembali, ${res.data.donor.name}!`, "success");
       setEmail("");
       setPassword("");
