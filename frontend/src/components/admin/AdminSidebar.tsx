@@ -10,8 +10,10 @@ import {
   HeartHandshake,
   LayoutDashboard,
   Newspaper,
+  Palette,
   ReceiptText,
   Settings,
+  Users,
   X,
 } from "lucide-react";
 
@@ -45,6 +47,11 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     matchPrefixes: ["/admin/donations", "/admin/donasi"],
   },
   {
+    href: "/admin/donors",
+    label: "Data Donatur",
+    icon: Users,
+  },
+  {
     href: "/admin/publications",
     label: "Publikasi (Berita & Galeri)",
     icon: Newspaper,
@@ -59,6 +66,11 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     href: "/admin/settings",
     label: "Pesan & Pengaturan",
     icon: Settings,
+  },
+  {
+    href: "/admin/design-system",
+    label: "Design System",
+    icon: Palette,
   },
 ];
 

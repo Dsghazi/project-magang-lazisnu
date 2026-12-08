@@ -113,8 +113,10 @@ export interface DashboardSummary {
     verified_donations: number;
     pending_donations: number;
     waiting_confirmation?: number;
+    rejected_donations?: number;
     active_campaigns: number;
     total_donors: number;
+    registered_donors?: number;
     total_news: number;
     total_admins: number;
     active_admins: number;
@@ -134,6 +136,64 @@ export interface DashboardSummary {
     total: number;
     count: number;
   }[];
+  selected_year?: number;
+  available_years?: number[];
+  monthly_by_year?: {
+    month: string;
+    month_number: number;
+    key: string;
+    total: number;
+    count: number;
+  }[];
+  yearly_trend?: {
+    year: number;
+    label: string;
+    total: number;
+    count: number;
+  }[];
+  analytics?: {
+    conversion_rate: number;
+    average_donation: number;
+    highest_donation: number;
+    mom_growth_percent: number | null;
+    this_month_total: number;
+    last_month_total: number;
+    yoy_growth_percent: number | null;
+    this_year_total: number;
+    last_year_total: number;
+    payment_method_breakdown: {
+      method: string;
+      name: string;
+      count: number;
+      total: number;
+      share_percent: number;
+    }[];
+    top_donors: {
+      name: string;
+      email: string | null;
+      phone: string | null;
+      total_amount: number;
+      transactions_count: number;
+      is_registered: boolean;
+    }[];
+    campaigns_needing_attention: {
+      id: number;
+      slug: string;
+      title: string;
+      category: string;
+      days_left: number;
+      collected_amount: number;
+      target_amount: number;
+      percentage: number;
+    }[];
+    routine_donors_pending_this_month: {
+      id: number;
+      name: string;
+      phone: string | null;
+      email: string | null;
+      monthly_donation_amount: number;
+    }[];
+  };
   category_breakdown: {
     category: string;
     campaigns_count: number;
@@ -303,6 +363,30 @@ export interface DonorProfile {
   phone: string;
   address?: string | null;
   monthly_donation_amount?: number | null;
+  created_at?: string | null;
+}
+
+export interface DonorAccountStats {
+  total_transactions: number;
+  verified_transactions: number;
+  total_verified_amount: number;
+}
+
+export interface AdminDonorItem {
+  id: number;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  monthly_donation_amount: number | null;
+  is_active: boolean;
+  is_auto_email?: boolean;
+  donations_count: number;
+  verified_donations_count: number;
+  total_donated: number;
+  last_donation_at: string | null;
+  last_login_at: string | null;
+  created_at: string | null;
 }
 
 export interface FaqItem {

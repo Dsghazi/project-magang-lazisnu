@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { MapPin, MessageCircle } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 
 export function PublicFooter() {
@@ -81,18 +81,6 @@ export function PublicFooter() {
           <MessageCircle className="w-3.5 h-3.5" />
           <span>WA {s.whatsapp_display || "+62 898-6045-000"}</span>
         </a>
-        <div className="flex items-center gap-2.5 text-[11px]">
-          <Link href="/design-system" className="text-slate-400 hover:text-[#006837]">
-            Design System
-          </Link>
-          <Link
-            href="/admin/login"
-            className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-[#006837]"
-          >
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Portal Admin
-          </Link>
-        </div>
       </div>
 
       <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">

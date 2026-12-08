@@ -3,6 +3,7 @@ import type {
   AdminCampaignItem,
   AdminContentBundle,
   AdminDonationItem,
+  AdminDonorItem,
   AdminNewsItem,
   AdminUser,
   ApiResponse,
@@ -10,6 +11,8 @@ import type {
   BannerItem,
   ContactMessageItem,
   DashboardSummary,
+  DonorAccountStats,
+  DonorProfile,
   GalleryItem,
   ImpactStatisticItem,
   NewsCategoryItem,
@@ -26,6 +29,7 @@ export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "/api/v1";
 
 const TOKEN_STORAGE_KEY = "lazisnu_admin_token";
+const DONOR_TOKEN_STORAGE_KEY = "lazisnu_donor_token";
 
 export class ApiError extends Error {
   status: number;
@@ -53,11 +57,25 @@ export function setStoredToken(token: string | null): void {
   }
 }
 
+export function getStoredDonorToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(DONOR_TOKEN_STORAGE_KEY);
+}
+
+export function setStoredDonorToken(token: string | null): void {
+  if (typeof window === "undefined") return;
+  if (token) {
+    window.localStorage.setItem(DONOR_TOKEN_STORAGE_KEY, token);
+  } else {
+    window.localStorage.removeItem(DONOR_TOKEN_STORAGE_KEY);
+  }
+}
+
 async function request<T>(
   path: string,
-  options: RequestInit & { auth?: boolean } = {}
+  options: RequestInit & { auth?: boolean; donorAuth?: boolean } = {}
 ): Promise<ApiResponse<T>> {
-  const { auth = false, headers = {}, ...rest } = options;
+  const { auth = false, donorAuth = false, headers = {}, ...rest } = options;
   const reqHeaders = new Headers(headers);
   reqHeaders.set("Accept", "application/json");
 
@@ -69,6 +87,11 @@ async function request<T>(
     const token = getStoredToken();
     if (token) {
       reqHeaders.set("Authorization", `Bearer ${token}`);
+    }
+  } else if (donorAuth) {
+    const donorToken = getStoredDonorToken();
+    if (donorToken) {
+      reqHeaders.set("Authorization", `Bearer ${donorToken}`);
     }
   }
 
@@ -154,6 +177,7 @@ export const api = {
       payment_confirmed_at?: string | null;
     }>("/public/donations", {
       method: "POST",
+      donorAuth: true,
       body: JSON.stringify(body),
     }),
 
@@ -259,17 +283,68 @@ export const api = {
     request<{
       token: string;
       user_type: string;
-      donor: {
-        id: number;
-        name: string;
-        email?: string | null;
-        phone: string;
-        address?: string | null;
-        monthly_donation_amount?: number | null;
-      };
+      donor: DonorProfile;
     }>("/public/donors/login", {
       method: "POST",
       body: JSON.stringify(body),
+    }),
+
+  getDonorProfile: () =>
+    request<{
+      donor: DonorProfile;
+      stats: DonorAccountStats;
+      donations: Array<{
+        id: number;
+        trx_id: string;
+        date: string;
+        campaign_slug: string;
+        campaign_title: string;
+        zis_type?: "zakat_fitrah" | "zakat_maal" | "sedekah" | "fidyah" | null;
+        zis_service_name?: string | null;
+        donor_salutation?: "Bapak" | "Ibu" | "Saudara" | "Saudari" | null;
+        amount: number;
+        donor_name: string;
+        donor_email?: string | null;
+        method_id?: string;
+        method_name: string;
+        method_code?: string;
+        whatsapp: string;
+        prayer: string | null;
+        status?: string;
+        payment_proof_url?: string | null;
+        payment_proof_note?: string | null;
+        payment_confirmed_at?: string | null;
+      }>;
+    }>("/public/donors/me", { donorAuth: true }),
+
+  updateDonorProfile: (body: {
+    name: string;
+    email: string;
+    phone: string;
+    address?: string | null;
+    monthly_donation_amount?: number | null;
+  }) =>
+    request<{ donor: DonorProfile }>("/public/donors/profile", {
+      method: "PUT",
+      donorAuth: true,
+      body: JSON.stringify(body),
+    }),
+
+  updateDonorPassword: (body: {
+    current_password: string;
+    password: string;
+    password_confirmation: string;
+  }) =>
+    request<null>("/public/donors/password", {
+      method: "PUT",
+      donorAuth: true,
+      body: JSON.stringify(body),
+    }),
+
+  logoutDonor: () =>
+    request<null>("/public/donors/logout", {
+      method: "POST",
+      donorAuth: true,
     }),
 
   // ==================== AUTH (ANGGOTA 1) ====================
@@ -307,8 +382,43 @@ export const api = {
     }),
 
   // ==================== ADMIN DASHBOARD (ANGGOTA 1) ====================
-  getDashboardSummary: () =>
-    request<DashboardSummary>("/admin/dashboard/summary", { auth: true }),
+  getDashboardSummary: (params?: { year?: number; zis_type?: string }) => {
+    const qs = new URLSearchParams();
+    if (params?.year) qs.set("year", String(params.year));
+    if (params?.zis_type && params.zis_type !== "all") qs.set("zis_type", params.zis_type);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<DashboardSummary>(`/admin/dashboard/summary${suffix}`, { auth: true });
+  },
+
+  // ==================== ADMIN DONORS ====================
+  getAdminDonors: (params?: {
+    search?: string;
+    status?: string;
+    routine?: string;
+    page?: number;
+    per_page?: number;
+  }) => {
+    const qs = new URLSearchParams();
+    if (params?.search) qs.set("search", params.search);
+    if (params?.status && params.status !== "all") qs.set("status", params.status);
+    if (params?.routine && params.routine !== "all") qs.set("routine", params.routine);
+    if (params?.page) qs.set("page", String(params.page));
+    if (params?.per_page) qs.set("per_page", String(params.per_page));
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request<AdminDonorItem[]>(`/admin/donors${suffix}`, { auth: true });
+  },
+
+  getAdminDonorDetail: (id: number) =>
+    request<{
+      donor: AdminDonorItem;
+      donations: AdminDonationItem[];
+    }>(`/admin/donors/${id}`, { auth: true }),
+
+  toggleAdminDonorStatus: (id: number) =>
+    request<AdminDonorItem>(`/admin/donors/${id}/toggle-status`, {
+      method: "PATCH",
+      auth: true,
+    }),
 
   // ==================== ADMIN USERS (ANGGOTA 1) ====================
   getAdminUsers: (params?: {

@@ -16,6 +16,7 @@ import { updateLocalDonorProfile } from "@/lib/donorAuth";
 import { useToast } from "@/context/ToastContext";
 import type {
   CampaignItem,
+  DonorAccountStats,
   DonorProfile,
   DonorSalutation,
   LocalDonationRecord,
@@ -296,6 +297,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       setIsLoggingOut(true);
     }
     setDonorAccount(null);
+    setDonorStats(null);
     try {
       window.localStorage.removeItem(DONOR_SESSION_KEY);
     } catch {
