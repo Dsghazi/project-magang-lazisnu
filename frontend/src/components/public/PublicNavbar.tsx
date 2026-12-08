@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -71,8 +72,15 @@ export function PublicNavbar() {
     <header className="sticky top-0 z-30 living-emerald-surface text-white px-3 sm:px-4 py-3 shadow-md">
       <div className="flex items-center justify-between gap-2 min-w-0">
         <Link href="/" className="flex items-center gap-2 sm:gap-2.5 group min-w-0 flex-1">
-          <div className="nu-brand-badge w-8 h-8 sm:w-9 sm:h-9 rounded-xl backdrop-blur-sm flex items-center justify-center font-heading font-extrabold text-xs sm:text-sm tracking-tight shrink-0">
-            NU
+          <div className="nu-brand-badge w-9 h-9 sm:w-10 sm:h-10 rounded-xl p-0.5 flex items-center justify-center shrink-0">
+            <Image
+              src="/images/logo-lazisnu-jombang.webp"
+              alt="Logo NU Care-LAZISNU Kabupaten Jombang"
+              width={40}
+              height={40}
+              priority
+              className="w-full h-full object-contain"
+            />
           </div>
           <div className="min-w-0 flex-1">
             <h1 className="font-heading font-bold text-[12.5px] sm:text-sm leading-tight tracking-tight truncate">
