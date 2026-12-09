@@ -664,8 +664,7 @@ class PublicPortalController extends BaseApiController
             return $this->error('Akses khusus akun donatur.', 403);
         }
 
-        $donations = Donation::query()
-            ->with('campaign:id,slug,title')
+        $donorDonationsQuery = Donation::query()
             ->where(function ($q) use ($donor) {
                 $q->where('user_id', $donor->id);
 
@@ -676,7 +675,18 @@ class PublicPortalController extends BaseApiController
                         $legacy->whereNull('user_id')->where('donor_email', $donor->email);
                     });
                 }
-            })
+            });
+
+        // Stats are aggregated across every transaction; the history list is
+        // intentionally capped to the latest 50 rows for page performance.
+        $donorStats = [
+            'total_transactions' => (clone $donorDonationsQuery)->count(),
+            'verified_transactions' => (clone $donorDonationsQuery)->where('status', 'verified')->count(),
+            'total_verified_amount' => (int) (clone $donorDonationsQuery)->where('status', 'verified')->sum('amount'),
+        ];
+
+        $donations = (clone $donorDonationsQuery)
+            ->with('campaign:id,slug,title')
             ->latest('created_at')
             ->limit(50)
             ->get();
@@ -694,15 +704,9 @@ class PublicPortalController extends BaseApiController
             return $this->transformPublicDonation($d, $d->campaign, $method);
         })->values();
 
-        $verifiedDonations = $donations->where('status', 'verified');
-
         return $this->success([
             'donor' => $this->transformDonor($donor),
-            'stats' => [
-                'total_transactions' => $donations->count(),
-                'verified_transactions' => $verifiedDonations->count(),
-                'total_verified_amount' => (int) $verifiedDonations->sum('amount'),
-            ],
+            'stats' => $donorStats,
             'donations' => $formattedDonations,
         ], 'Profil donatur berhasil dimuat.');
     }
