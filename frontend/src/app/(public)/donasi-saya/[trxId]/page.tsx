@@ -140,27 +140,46 @@ function DonationDetailContent() {
 
     setSubmittingProof(true);
     try {
-      const updated = await confirmDonationPayment(record.trxId, {
+      await confirmDonationPayment(record.trxId, {
         proofFile,
         proofNote,
       });
-      if (updated) {
-        setRemoteRecord(updated);
-      } else {
-        setRemoteRecord({
-          ...record,
-          paymentProofNote: proofNote.trim() || record.paymentProofNote,
-          paymentProofUrl:
-            proofFile && !record.paymentProofUrl
-              ? `local-file:${proofFile.name}`
-              : record.paymentProofUrl,
-          paymentConfirmedAt: new Date().toISOString(),
-        });
-      }
+
+      // Reload the saved server record; never display a local-only proof as if uploaded.
+      const latest = await api.getPublicDonation(record.trxId);
+      setRemoteRecord({
+        trxId: latest.data.trx_id,
+        date: latest.data.date,
+        campaignTitle: latest.data.campaign_title,
+        campaignSlug: latest.data.campaign_slug,
+        zisType: latest.data.zis_type ?? null,
+        zisServiceName: latest.data.zis_service_name ?? null,
+        donorSalutation: latest.data.donor_salutation ?? null,
+        amount: latest.data.amount,
+        donorName: latest.data.donor_name,
+        donorEmail: latest.data.donor_email ?? null,
+        methodId: latest.data.method_id,
+        methodName: latest.data.method_name,
+        methodCode: latest.data.method_code,
+        whatsapp: latest.data.whatsapp,
+        prayer: latest.data.prayer,
+        status: latest.data.status,
+        paymentProofUrl: latest.data.payment_proof_url ?? null,
+        paymentProofNote: latest.data.payment_proof_note ?? null,
+        paymentConfirmedAt: latest.data.payment_confirmed_at ?? null,
+        verifiedByAdmin: latest.data.status === "verified",
+        cancelReason: latest.data.cancel_reason ?? null,
+        cancelledAt: latest.data.cancelled_at ?? null,
+      });
       showToast("Alhamdulillah, konfirmasi pembayaran berhasil dikirim!", "success");
       setProofFile(null);
       setProofPreview(null);
       setProofNote("");
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Konfirmasi gagal disimpan ke server.",
+        "error"
+      );
     } finally {
       setSubmittingProof(false);
     }
