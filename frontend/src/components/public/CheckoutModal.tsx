@@ -119,7 +119,10 @@ function CheckoutModalInner({
       });
 
       showToast("Transaksi ZIS berhasil dibuat. Silakan lanjutkan pembayaran.", "success");
-      router.push(`/donasi-saya/${encodeURIComponent(record.trxId)}`);
+      const accessQuery = record.accessKey
+        ? `?access_key=${encodeURIComponent(record.accessKey)}`
+        : "";
+      router.push(`/donasi-saya/${encodeURIComponent(record.trxId)}${accessQuery}`);
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Transaksi gagal disimpan. Silakan coba kembali.",
