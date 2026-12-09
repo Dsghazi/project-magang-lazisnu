@@ -405,7 +405,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (!donorAuthReady || !getStoredDonorToken()) return;
     void refreshDonorProfile();
-  }, [donorAuthReady, refreshDonorProfile]);
+  }, [donorAuthReady, donorAccount?.id, refreshDonorProfile]);
 
   const updateDonorProfile = useCallback(
     (updates: Partial<DonorProfile>): DonorProfile | null => {
