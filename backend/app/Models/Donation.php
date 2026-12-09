@@ -31,6 +31,7 @@ class Donation extends Model
         'payment_confirmed_at',
         'cancel_reason',
         'cancelled_at',
+        'access_key_hash',
     ];
 
     protected function casts(): array
