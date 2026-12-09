@@ -285,6 +285,7 @@ class PublicPortalController extends BaseApiController
             ? (str_ends_with($authUser->email, '@donatur.lazisnujombang.local') ? null : $authUser->email)
             : ($validated['donor_email'] ?? null);
 
+        $accessKey = Str::random(64);
         $invoiceNumber = 'BSZ-JBG-'.random_int(100000, 999999);
         while (Donation::query()->where('invoice_number', $invoiceNumber)->exists()) {
             $invoiceNumber = 'BSZ-JBG-'.random_int(100000, 999999);
@@ -294,6 +295,7 @@ class PublicPortalController extends BaseApiController
             'invoice_number' => $invoiceNumber,
             'campaign_id' => $campaign->id,
             'user_id' => $authUser?->id,
+            'access_key_hash' => hash('sha256', $accessKey),
             'zis_type' => $validated['zis_type'] ?? null,
             'zis_service_name' => $validated['zis_service_name'] ?? null,
             'donor_salutation' => $salutation,
@@ -323,7 +325,7 @@ class PublicPortalController extends BaseApiController
             request: $request,
         );
 
-        return $this->success($this->transformPublicDonation($donation, $campaign, $method), 'Alhamdulillah, donasi Anda telah diterima.', 201);
+        return $this->success($this->transformPublicDonation($donation, $campaign, $method, $accessKey), 'Alhamdulillah, donasi Anda telah diterima.', 201);
     }
 
     public function showDonation(Request $request, string $invoiceNumber): JsonResponse
@@ -349,13 +351,12 @@ class PublicPortalController extends BaseApiController
         if ($donor && $donor->user_type !== 'donor') {
             return $this->error('Akses hanya tersedia untuk akun donatur.', 403);
         }
-        if ($donor && $donation->user_id === null && $donation->donor_email !== $donor->email) {
-            return $this->error('Anda tidak memiliki akses untuk melihat transaksi ini.', 403);
-        }
 
         if ($donor && $donation->user_id === null && $donation->donor_email === $donor->email) {
             $donation->user_id = $donor->id;
             $donation->save();
+        } elseif ($donation->user_id === null && ! $this->hasValidGuestAccessKey($request, $donation)) {
+            return $this->error('Kunci akses transaksi tidak valid. Buka kembali tautan BSZ yang Anda terima.', 403);
         }
 
         return $this->success($this->transformPublicDonation($donation, $donation->campaign, $method));
@@ -380,13 +381,12 @@ class PublicPortalController extends BaseApiController
         if ($authUser && $authUser->user_type !== 'donor') {
             return $this->error('Akses hanya tersedia untuk akun donatur.', 403);
         }
-        if ($authUser && $donation->user_id === null && $donation->donor_email !== $authUser->email) {
-            return $this->error('Anda tidak memiliki akses untuk mengirim bukti transaksi ini.', 403);
-        }
 
         if ($authUser && $donation->user_id === null && $donation->donor_email === $authUser->email) {
             $donation->user_id = $authUser->id;
             $donation->save();
+        } elseif ($donation->user_id === null && ! $this->hasValidGuestAccessKey($request, $donation)) {
+            return $this->error('Kunci akses transaksi tidak valid. Buka kembali tautan BSZ yang Anda terima.', 403);
         }
 
         $validated = $request->validate([
@@ -449,11 +449,25 @@ class PublicPortalController extends BaseApiController
         return self::PAYMENT_METHODS;
     }
 
-    private function transformPublicDonation(Donation $donation, ?Campaign $campaign, array $method): array
+    private function hasValidGuestAccessKey(Request $request, Donation $donation): bool
     {
+        $providedKey = (string) $request->header('X-Donation-Access', '');
+
+        return $providedKey !== ''
+            && $donation->access_key_hash !== null
+            && hash_equals($donation->access_key_hash, hash('sha256', $providedKey));
+    }
+
+    private function transformPublicDonation(
+        Donation $donation,
+        ?Campaign $campaign,
+        array $method,
+        ?string $accessKey = null
+    ): array {
         return [
             'id' => $donation->id,
             'trx_id' => $donation->invoice_number,
+            'access_key' => $accessKey,
             'date' => $donation->created_at?->translatedFormat('d M Y'),
             'campaign_slug' => $campaign?->slug ?? 'zakat-fitrah-jombang',
             'campaign_title' => $donation->zis_service_name ?: ($campaign?->title ?? 'Program Kebaikan LAZISNU'),
