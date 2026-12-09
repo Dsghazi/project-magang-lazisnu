@@ -9,7 +9,6 @@ import {
   LogIn,
   LogOut,
   Receipt,
-  ShieldCheck,
   Sparkles,
   User,
   UserCog,
@@ -234,14 +233,6 @@ export function PublicNavbar() {
             )}
           </div>
 
-          <Link
-            href="/admin/login"
-            className="inline-flex items-center gap-1 bg-amber-500/95 hover:bg-amber-500 text-white text-[11px] font-bold uppercase tracking-wide px-2.5 sm:px-3 py-1.5 rounded-full shadow-xs transition shrink-0"
-            title="Masuk Panel Administrator"
-          >
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span>Admin</span>
-          </Link>
         </div>
       </div>
     </header>
