@@ -557,6 +557,136 @@ h4,
 }
 
 /* ==========================================================================
+   Pop-Up Akun Donatur (Login, Daftar, Logout & Notifikasi) — Slow & Hidup
+   ========================================================================== */
+
+@keyframes popupBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes popupCardFloatIn {
+  0% {
+    opacity: 0;
+    transform: translateY(32px) scale(0.95);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes popupAuraBreathe {
+  0%,
+  100% {
+    transform: scale(0.96);
+    opacity: 0.48;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.92;
+  }
+}
+
+@keyframes popupIconFloat {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+}
+
+@keyframes popupTimerShrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.popup-backdrop-slow {
+  animation: popupBackdropFade 0.46s var(--ease-silk) forwards;
+}
+
+.popup-card-living {
+  animation: popupCardFloatIn 0.62s var(--ease-silk) forwards;
+  box-shadow:
+    0 24px 54px -14px rgba(6, 78, 59, 0.28),
+    0 8px 20px -6px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.popup-aura-emerald,
+.popup-aura-amber,
+.popup-aura-rose {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-aura-emerald::before,
+.popup-aura-amber::before,
+.popup-aura-rose::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 9999px;
+  animation: popupAuraBreathe 3.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.popup-aura-emerald::before {
+  background: radial-gradient(
+    circle,
+    rgba(16, 185, 129, 0.34) 0%,
+    rgba(245, 158, 11, 0.16) 58%,
+    transparent 74%
+  );
+}
+
+.popup-aura-amber::before {
+  background: radial-gradient(
+    circle,
+    rgba(245, 158, 11, 0.34) 0%,
+    rgba(16, 185, 129, 0.18) 58%,
+    transparent 74%
+  );
+}
+
+.popup-aura-rose::before {
+  background: radial-gradient(
+    circle,
+    rgba(244, 63, 94, 0.28) 0%,
+    rgba(251, 146, 60, 0.14) 58%,
+    transparent 74%
+  );
+}
+
+.popup-icon-float {
+  position: relative;
+  z-index: 1;
+  animation: popupIconFloat 4s ease-in-out infinite;
+}
+
+.popup-timer-bar {
+  transform-origin: left center;
+  animation: popupTimerShrink 3.6s linear forwards;
+}
+
+/* ==========================================================================
    Aksesibilitas: Hormati preferensi pengurangan gerak pengguna
    ========================================================================== */
 
@@ -571,7 +701,14 @@ h4,
   .zis-steam,
   .progress-fill::after,
   .aamiin-btn.liked,
-  .animate-slide-up {
+  .animate-slide-up,
+  .popup-backdrop-slow,
+  .popup-card-living,
+  .popup-aura-emerald::before,
+  .popup-aura-amber::before,
+  .popup-aura-rose::before,
+  .popup-icon-float,
+  .popup-timer-bar {
     animation: none;
   }
   .zis-card,

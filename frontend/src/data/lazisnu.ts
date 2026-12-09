@@ -332,6 +332,50 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
       badge: "Transfer",
     },
   ],
+  galleries: [
+    {
+      id: 1,
+      title: "Santunan Anak Yatim PCNU Jombang",
+      type: "photo",
+      media_url:
+        "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80",
+      caption:
+        "Penyaluran santunan dan perlengkapan sekolah untuk adik-adik yatim binaan LAZISNU Jombang.",
+      category: "Yatim & Dhuafa",
+      is_active: true,
+    },
+    {
+      id: 2,
+      title: "Aksi Dapur Umum NU Peduli Kesamben",
+      type: "photo",
+      media_url:
+        "https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=800&q=80",
+      caption:
+        "Relawan NU Peduli menyiapkan ratusan paket makanan siap saji untuk warga terdampak banjir.",
+      category: "Kemanusiaan",
+      is_active: true,
+    },
+    {
+      id: 3,
+      title: "Profil NU Care-LAZISNU",
+      type: "video",
+      media_url: "https://www.youtube.com/watch?v=vNPWJ7D2JVY",
+      caption:
+        "Profil resmi NU Care-LAZISNU dalam berkhidmat mengelola zakat, infak, dan sedekah untuk kemaslahatan umat.",
+      category: "Profil Lembaga",
+      is_active: true,
+    },
+    {
+      id: 4,
+      title: "NU Care-LAZISNU Jombang, Solusi Wujudkan Kesejahteraan Sosial",
+      type: "video",
+      media_url: "https://www.youtube.com/watch?v=P0Nh06weWhE",
+      caption:
+        "Dokumentasi kiprah dan program NU Care-LAZISNU Kabupaten Jombang dalam mewujudkan kesejahteraan sosial.",
+      category: "Kelembagaan",
+      is_active: true,
+    },
+  ],
   organization_members: [
     {
       id: 1,
@@ -355,18 +399,138 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
   faqs: [
     {
       id: 1,
-      question:
-        "Apakah donasi dan zakat di NU Care-LAZISNU Jombang mendapatkan Bukti Setor Zakat (BSZ)?",
+      category: "Layanan Zakat, Infak, Sedekah & Fidyah (ZIS)",
+      question: "Layanan apa saja yang tersedia di NU Care-LAZISNU Jombang?",
       answer:
-        "Ya, setiap transaksi zakat dan donasi digital otomatis menghasilkan Nomor Bukti Setor Zakat (BSZ) resmi yang tersimpan di halaman Donasi Saya dan dapat dikonfirmasi via WhatsApp resmi.",
-      category: "Zakat & Donasi",
+        "Anda dapat menunaikan Zakat Fitrah, Zakat Maal (penghasilan, emas, perdagangan, dll.), Infak/Sedekah, serta Fidyah, termasuk berpartisipasi dalam berbagai program kampanye sosial dan kemanusiaan.",
+      cta_label: null,
+      cta_url: null,
+      sort_order: 1,
+      is_active: true,
     },
     {
       id: 2,
-      question: "Bagaimana cara menghitung kewajiban Zakat Maal dan Zakat Fitrah?",
+      category: "Layanan Zakat, Infak, Sedekah & Fidyah (ZIS)",
+      question: "Bagaimana cara menghitung besaran zakat yang harus saya keluarkan?",
       answer:
-        "Gunakan menu Kalkulator Zakat pada navigasi bawah. Sistem otomatis menghitung kewajiban 2,5% berdasarkan standar nisab emas serta ketetapan Zakat Fitrah & Fidyah PCNU Kabupaten Jombang.",
-      category: "Kalkulator ZIS",
+        "Anda dapat menggunakan fitur Kalkulator yang tersedia di menu navigasi bawah untuk menghitung kewajiban Zakat Maal atau Zakat Penghasilan secara otomatis sesuai nisab dan haul.",
+      cta_label: "Gunakan Kalkulator Zakat",
+      cta_url: "/kalkulator",
+      sort_order: 2,
+      is_active: true,
+    },
+    {
+      id: 3,
+      category: "Layanan Zakat, Infak, Sedekah & Fidyah (ZIS)",
+      question: "Apakah ada nominal minimal untuk berdonasi atau bersedekah?",
+      answer:
+        "Tidak ada batasan minimal yang memberatkan untuk sedekah/donasi umum (mengikuti batas minimal metode pembayaran yang dipilih). Khusus untuk Zakat Fitrah dan Fidyah, nominal mengikuti ketetapan standar yang berlaku di Kabupaten Jombang.",
+      cta_label: null,
+      cta_url: null,
+      sort_order: 3,
+      is_active: true,
+    },
+    {
+      id: 4,
+      category: "Proses Donasi & Akun Donatur",
+      question: "Apakah saya harus mendaftar akun untuk berdonasi?",
+      answer:
+        "Anda tetap dapat berdonasi, namun sangat disarankan untuk membuat akun melalui menu Daftar Donatur atau masuk melalui Login Donatur agar seluruh riwayat transaksi dan dokumen zakat Anda tersimpan rapi.",
+      cta_label: "Daftar Akun Donatur",
+      cta_url: "/daftar",
+      sort_order: 4,
+      is_active: true,
+    },
+    {
+      id: 5,
+      category: "Proses Donasi & Akun Donatur",
+      question: "Bagaimana cara melihat riwayat donasi yang sudah saya lakukan?",
+      answer:
+        "Masuk ke akun Anda, lalu buka menu Donasi Saya pada bilah navigasi bawah untuk memantau status pembayaran dan riwayat transaksi Anda.",
+      cta_label: null,
+      cta_url: null,
+      sort_order: 5,
+      is_active: true,
+    },
+    {
+      id: 6,
+      category: "Proses Donasi & Akun Donatur",
+      question: "Bagaimana jika donasi sudah ditransfer tetapi status belum terverifikasi?",
+      answer:
+        "Silakan hubungi layanan admin resmi kami melalui WhatsApp di +62 898-6045-000 dengan menyertakan bukti transfer agar tim kami dapat segera membantu pengecekan.",
+      cta_label: "Hubungi WhatsApp Admin",
+      cta_url: "https://wa.me/628986045000",
+      sort_order: 6,
+      is_active: true,
+    },
+    {
+      id: 7,
+      category: "Bukti Setor Zakat (BSZ) & Legalitas",
+      question: "Apakah NU Care-LAZISNU Jombang merupakan lembaga resmi?",
+      answer:
+        "Ya. NU Care-LAZISNU Kabupaten Jombang adalah lembaga amil zakat resmi yang telah terverifikasi oleh BAZNAS dan Kementerian Agama (Kemenag) RI.",
+      cta_label: null,
+      cta_url: null,
+      sort_order: 7,
+      is_active: true,
+    },
+    {
+      id: 8,
+      category: "Bukti Setor Zakat (BSZ) & Legalitas",
+      question: "Apa itu Bukti Setor Zakat (BSZ) dan apa manfaatnya?",
+      answer:
+        "BSZ adalah dokumen resmi yang diterbitkan bagi muzakki (pembayar zakat) sebagai bukti sah pembayaran zakat. Sesuai regulasi perpajakan di Indonesia, BSZ dari lembaga resmi dapat digunakan sebagai pengurang Penghasilan Kena Pajak (PKP) pada pelaporan SPT Tahunan.",
+      cta_label: null,
+      cta_url: null,
+      sort_order: 8,
+      is_active: true,
+    },
+    {
+      id: 9,
+      category: "Bukti Setor Zakat (BSZ) & Legalitas",
+      question: "Bagaimana cara mendapatkan Bukti Setor Zakat (BSZ)?",
+      answer:
+        "Setelah pembayaran zakat Anda terverifikasi, BSZ dapat diunduh langsung melalui halaman Donasi Saya atau diminta melalui admin WhatsApp resmi kami.",
+      cta_label: null,
+      cta_url: null,
+      sort_order: 9,
+      is_active: true,
+    },
+    {
+      id: 10,
+      category: "Transparansi & Kantor Layanan",
+      question: "Bagaimana saya mengetahui penyaluran dana yang telah saya titipkan?",
+      answer:
+        "Laporan penyaluran, dokumentasi kegiatan, dan perkembangan program dapat dipantau secara terbuka melalui menu Kabar dan Galeri di website ini.",
+      cta_label: "Lihat Kabar & Galeri",
+      cta_url: "/kabar",
+      sort_order: 10,
+      is_active: true,
+    },
+    {
+      id: 11,
+      category: "Transparansi & Kantor Layanan",
+      question: "Apakah saya bisa menyalurkan zakat atau berkonsultasi secara langsung ke kantor?",
+      answer:
+        "Tentu. Anda dapat mengunjungi kantor kami di Gedung PC. NU CARE (eks Kantor PCNU Jombang), Jl. Gatot Subroto, Jelakombo, Kec. Jombang, Kab. Jombang, Jawa Timur 61481, atau menghubungi WhatsApp +62 898-6045-000.",
+      cta_label: "Buka Lokasi di Google Maps",
+      cta_url:
+        "https://www.google.com/maps/search/?api=1&query=Gedung%20PC.%20NU%20CARE%20(eks%20Kantor%20PCNU%20Jombang)%2C%20Jl.%20Gatot%20Subroto%2C%20Jelakombo%2C%20Kec.%20Jombang%2C%20Kab.%20Jombang%2C%20Jawa%20Timur%2061481",
+      sort_order: 11,
+      is_active: true,
+    },
+  ],
+  contact_responses: [
+    {
+      id: 1,
+      name: "H. Abdul Ghofur",
+      subject: "Permintaan Jemput Zakat Maal",
+      message:
+        "Assalamualaikum, mohon informasi jadwal layanan jemput zakat untuk wilayah Kecamatan Diwek.",
+      admin_reply:
+        "Waalaikumsalam Bapak H. Abdul Ghofur. Layanan jemput zakat wilayah Kecamatan Diwek tersedia setiap hari Senin–Sabtu pukul 08.00–16.00 WIB. Tim amil kami siap menjemput setelah konfirmasi alamat via WhatsApp resmi di +62 898-6045-000.",
+      created_at: "2026-12-06T08:30:00.000000Z",
+      replied_at: "2026-12-06T09:15:00.000000Z",
     },
   ],
 };

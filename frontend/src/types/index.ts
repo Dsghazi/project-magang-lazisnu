@@ -393,7 +393,13 @@ export interface FaqItem {
   id: number;
   question: string;
   answer: string;
-  category: string;
+  category?: string | null;
+  cta_label?: string | null;
+  cta_url?: string | null;
+  sort_order?: number;
+  is_active?: boolean;
+  created_at?: string | null;
+  updated_at?: string | null;
 }
 
 export interface GalleryItem {
@@ -498,9 +504,21 @@ export interface ContactMessageItem {
   phone?: string | null;
   subject: string;
   message: string;
+  admin_reply?: string | null;
+  is_public?: boolean;
   status: "unread" | "read" | "replied";
   replied_at?: string | null;
   created_at?: string | null;
+}
+
+export interface PublicContactResponseItem {
+  id: number;
+  name: string;
+  subject: string;
+  message: string;
+  admin_reply: string;
+  created_at?: string | null;
+  replied_at?: string | null;
 }
 
 export interface PublicBootstrapData {
@@ -519,4 +537,5 @@ export interface PublicBootstrapData {
   organization_profiles?: Record<string, { title: string; content: string }>;
   organization_members?: OrganizationMemberItem[];
   faqs?: FaqItem[];
+  contact_responses?: PublicContactResponseItem[];
 }

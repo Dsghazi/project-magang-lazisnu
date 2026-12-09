@@ -137,8 +137,40 @@ class PublicPortalController extends BaseApiController
             'galleries' => Gallery::query()->where('is_active', true)->latest('id')->limit(24)->get(),
             'organization_profiles' => OrganizationProfile::query()->get()->keyBy('section_key'),
             'organization_members' => OrganizationMember::query()->where('is_active', true)->orderBy('sort_order')->get(),
-            'faqs' => Faq::query()->where('is_active', true)->orderBy('sort_order')->get(),
+            'faqs' => Faq::query()->where('is_active', true)->orderBy('sort_order')->orderBy('id')->get(),
+            'contact_responses' => $this->queryPublicContactResponses(),
         ], 'Data portal publik berhasil dimuat.');
+    }
+
+    public function contactResponses(): JsonResponse
+    {
+        return $this->success(
+            $this->queryPublicContactResponses(),
+            'Daftar tanggapan resmi admin berhasil dimuat.'
+        );
+    }
+
+    private function queryPublicContactResponses()
+    {
+        return ContactMessage::query()
+            ->whereNotNull('admin_reply')
+            ->where('admin_reply', '!=', '')
+            ->where('is_public', true)
+            ->orderByDesc('replied_at')
+            ->orderByDesc('id')
+            ->limit(24)
+            ->get(['id', 'name', 'subject', 'message', 'admin_reply', 'created_at', 'replied_at']);
+    }
+
+    public function faqs(): JsonResponse
+    {
+        $faqs = Faq::query()
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return $this->success($faqs, 'Daftar FAQ berhasil dimuat.');
     }
 
     public function settings(): JsonResponse

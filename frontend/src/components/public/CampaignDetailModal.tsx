@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowLeft, CheckCircle2, Share2 } from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, CheckCircle2, ExternalLink, MapPin, Share2 } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 import { calcProgress, formatRupiah } from "@/lib/format";
+import { buildLocationMapsUrl } from "@/lib/maps";
 
 export function CampaignDetailModal() {
   const { detailCampaign, closeCampaignDetail, openCheckout, data } = usePublicData();
@@ -64,9 +66,22 @@ export function CampaignDetailModal() {
 
           <div className="p-4 space-y-4">
             <div>
-              <span className="inline-block text-[10px] font-bold bg-emerald-50 text-[#006837] px-2.5 py-0.5 rounded-full">
-                {detailCampaign.badge} • {detailCampaign.location}
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-block text-[10px] font-bold bg-emerald-50 text-[#006837] px-2.5 py-0.5 rounded-full">
+                  {detailCampaign.badge}
+                </span>
+                <a
+                  href={buildLocationMapsUrl(detailCampaign.location)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Buka lokasi ${detailCampaign.location} di Google Maps`}
+                  className="inline-flex items-center gap-1 text-[10px] font-semibold bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-[#006837] px-2.5 py-0.5 rounded-full transition"
+                >
+                  <MapPin className="w-3 h-3 text-[#006837] shrink-0" />
+                  <span>{detailCampaign.location}</span>
+                  <ExternalLink className="w-2.5 h-2.5 opacity-70 shrink-0" />
+                </a>
+              </div>
               <h2 className="font-heading font-extrabold text-base text-slate-900 mt-1.5 leading-snug">
                 {detailCampaign.title}
               </h2>
@@ -99,8 +114,14 @@ export function CampaignDetailModal() {
 
             {/* Lembaga Penggalang Terverifikasi */}
             <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-100">
-              <div className="w-10 h-10 rounded-full bg-[#006837] text-white font-heading font-bold flex items-center justify-center text-xs shrink-0">
-                NU
+              <div className="w-10 h-10 rounded-xl bg-white border border-emerald-100 shadow-xs p-0.5 flex items-center justify-center overflow-hidden shrink-0">
+                <Image
+                  src="/images/logo-lazisnu-jombang.webp"
+                  alt="Logo NU Care-LAZISNU Kabupaten Jombang"
+                  width={40}
+                  height={40}
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <p className="font-bold text-xs text-slate-900 flex items-center gap-1">

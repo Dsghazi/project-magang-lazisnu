@@ -2,14 +2,18 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  Check,
   CreditCard,
+  Edit3,
+  Eye,
+  EyeOff,
   Globe,
   KeyRound,
   Mail,
   MessageSquare,
   Plus,
+  Reply,
   Save,
+  Send,
   Trash2,
   Upload,
   UserCog,
@@ -80,6 +84,10 @@ export default function AdminSettingsPage() {
   const [messages, setMessages] = useState<ContactMessageItem[]>([]);
   const [msgFilter, setMsgFilter] = useState<string>("all");
   const [loadingMsgs, setLoadingMsgs] = useState(true);
+  const [replyingId, setReplyingId] = useState<number | null>(null);
+  const [replyDraft, setReplyDraft] = useState("");
+  const [replyIsPublic, setReplyIsPublic] = useState(true);
+  const [sendingReply, setSendingReply] = useState(false);
 
   // Website Settings & Payment Methods
   const [groups, setGroups] = useState<WebsiteSettingGroup[]>([]);
@@ -168,13 +176,67 @@ export default function AdminSettingsPage() {
   ) => {
     try {
       const res = await api.updateAdminContactMessageStatus(id, status);
-      setMessages((prev) => prev.map((m) => (m.id === id ? res.data : m)));
+      setMessages((prev) => {
+        const updated = prev.map((m) => (m.id === id ? res.data : m));
+        if (msgFilter !== "all" && msgFilter !== status) {
+          return updated.filter((m) => m.status === msgFilter);
+        }
+        return updated;
+      });
       showToast("Status pesan diperbarui.", "success");
     } catch (err) {
       showToast(
         err instanceof Error ? err.message : "Gagal mengubah status pesan.",
         "error"
       );
+    }
+  };
+
+  const openReplyBox = (msg: ContactMessageItem) => {
+    setReplyingId(msg.id);
+    setReplyDraft(msg.admin_reply || "");
+    setReplyIsPublic(msg.is_public !== false);
+  };
+
+  const closeReplyBox = () => {
+    setReplyingId(null);
+    setReplyDraft("");
+    setReplyIsPublic(true);
+  };
+
+  const handleSendReply = async (e: React.FormEvent, id: number) => {
+    e.preventDefault();
+    if (!replyDraft.trim()) {
+      showToast("Mohon tulis isi balasan terlebih dahulu.", "error");
+      return;
+    }
+    setSendingReply(true);
+    try {
+      const res = await api.replyAdminContactMessage(id, {
+        admin_reply: replyDraft.trim(),
+        is_public: replyIsPublic,
+      });
+      setMessages((prev) => {
+        const updated = prev.map((m) => (m.id === id ? res.data : m));
+        if (msgFilter === "unread" || msgFilter === "read") {
+          return updated.filter((m) => m.status === msgFilter);
+        }
+        return updated;
+      });
+      showToast(
+        replyIsPublic
+          ? "Balasan terkirim dan dipublikasikan ke Kontak & Tanggapan!"
+          : "Balasan internal berhasil disimpan.",
+        "success"
+      );
+      closeReplyBox();
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Gagal mengirim balasan pesan.",
+        "error"
+      );
+    } finally {
+      setSendingReply(false);
     }
   };
 
@@ -360,71 +422,185 @@ export default function AdminSettingsPage() {
             </Card>
           ) : (
             <div className="space-y-3">
-              {messages.map((m) => (
-                <Card key={m.id}>
-                  <CardContent className="p-4 space-y-2.5 text-xs">
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <strong className="text-sm text-slate-900">{m.subject}</strong>
-                          <Badge
-                            variant={
-                              m.status === "replied"
-                                ? "emerald"
+              {messages.map((m) => {
+                const isReplying = replyingId === m.id;
+                return (
+                  <Card key={m.id}>
+                    <CardContent className="p-4 space-y-3 text-xs">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <strong className="text-sm text-slate-900">{m.subject}</strong>
+                            <Badge
+                              variant={
+                                m.status === "replied"
+                                  ? "emerald"
+                                  : m.status === "read"
+                                  ? "sky"
+                                  : "amber"
+                              }
+                            >
+                              {m.status === "replied"
+                                ? "Sudah Dibalas"
                                 : m.status === "read"
-                                ? "sky"
-                                : "amber"
-                            }
-                          >
-                            {m.status === "replied"
-                              ? "Dibalas"
-                              : m.status === "read"
-                              ? "Dibaca"
-                              : "Baru"}
-                          </Badge>
+                                ? "Dibaca"
+                                : "Baru"}
+                            </Badge>
+                          </div>
+                          <p className="text-[11px] text-slate-500 mt-0.5">
+                            Dari: <strong>{m.name}</strong> • {m.phone || "-"} •{" "}
+                            {m.email || "-"} • {formatDateTime(m.created_at)}
+                          </p>
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
-                          Dari: <strong>{m.name}</strong> • {m.phone || "-"} •{" "}
-                          {m.email || "-"} • {formatDateTime(m.created_at)}
-                        </p>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {m.status === "unread" && (
+                            <Button
+                              size="xs"
+                              variant="outline"
+                              onClick={() => handleMessageStatus(m.id, "read")}
+                            >
+                              Tandai Dibaca
+                            </Button>
+                          )}
+                          {!isReplying && (
+                            <Button
+                              size="xs"
+                              variant={m.admin_reply ? "outline" : "primary"}
+                              onClick={() => openReplyBox(m)}
+                            >
+                              {m.admin_reply ? (
+                                <>
+                                  <Edit3 className="w-3.5 h-3.5" />
+                                  Edit Balasan
+                                </>
+                              ) : (
+                                <>
+                                  <Reply className="w-3.5 h-3.5" />
+                                  Balas Pesan
+                                </>
+                              )}
+                            </Button>
+                          )}
+                          <Button
+                            size="xs"
+                            variant="ghost"
+                            className="text-rose-600 hover:bg-rose-50"
+                            onClick={() => handleDeleteMessage(m.id)}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5">
-                        {m.status === "unread" && (
-                          <Button
-                            size="xs"
-                            variant="outline"
-                            onClick={() => handleMessageStatus(m.id, "read")}
-                          >
-                            Tandai Dibaca
-                          </Button>
-                        )}
-                        {m.status !== "replied" && (
-                          <Button
-                            size="xs"
-                            onClick={() => handleMessageStatus(m.id, "replied")}
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                            Sudah Dibalas
-                          </Button>
-                        )}
-                        <Button
-                          size="xs"
-                          variant="ghost"
-                          className="text-rose-600 hover:bg-rose-50"
-                          onClick={() => handleDeleteMessage(m.id)}
+                      <p className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-700 leading-relaxed">
+                        {m.message}
+                      </p>
+
+                      {/* Tampilan Balasan Tersimpan */}
+                      {m.admin_reply && !isReplying && (
+                        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-heading font-bold text-xs text-[#006837]">
+                                Tanggapan Admin
+                              </span>
+                              <span
+                                className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                                  m.is_public !== false
+                                    ? "bg-white text-[#006837] border border-emerald-200"
+                                    : "bg-slate-100 text-slate-600 border border-slate-200"
+                                }`}
+                              >
+                                {m.is_public !== false ? (
+                                  <>
+                                    <Eye className="w-3 h-3" />
+                                    Tampil di Publik
+                                  </>
+                                ) : (
+                                  <>
+                                    <EyeOff className="w-3 h-3" />
+                                    Hanya Internal
+                                  </>
+                                )}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {m.replied_at && (
+                                <span className="text-[10.5px] text-emerald-700">
+                                  {formatDateTime(m.replied_at)}
+                                </span>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => openReplyBox(m)}
+                                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#006837] hover:underline cursor-pointer"
+                              >
+                                <Edit3 className="w-3 h-3" />
+                                Edit Balasan
+                              </button>
+                            </div>
+                          </div>
+                          <p className="text-slate-700 leading-relaxed whitespace-pre-line">
+                            {m.admin_reply}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Form Balas Pesan Interaktif */}
+                      {isReplying && (
+                        <form
+                          onSubmit={(e) => handleSendReply(e, m.id)}
+                          className="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-3"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
-                      </div>
-                    </div>
+                          <Textarea
+                            label={m.admin_reply ? "Perbarui Tanggapan Admin" : "Tulis Balasan Admin"}
+                            rows={3}
+                            required
+                            placeholder="Tulis tanggapan resmi Admin NU Care-LAZISNU Jombang..."
+                            value={replyDraft}
+                            onChange={(e) => setReplyDraft(e.target.value)}
+                          />
 
-                    <p className="p-3 rounded-xl bg-slate-50 border border-slate-100 text-slate-700 leading-relaxed">
-                      {m.message}
-                    </p>
-                  </CardContent>
-                </Card>
-              ))}
+                          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={replyIsPublic}
+                              onChange={(e) => setReplyIsPublic(e.target.checked)}
+                              className="w-4 h-4 accent-[#006837] rounded cursor-pointer"
+                            />
+                            <span>
+                              Tampilkan tanggapan ini di halaman publik{" "}
+                              <strong>Kontak &amp; Tanggapan</strong>
+                            </span>
+                          </label>
+
+                          <div className="flex flex-wrap items-center justify-end gap-2">
+                            <Button
+                              type="button"
+                              size="xs"
+                              variant="outline"
+                              disabled={sendingReply}
+                              onClick={closeReplyBox}
+                            >
+                              Batal
+                            </Button>
+                            <Button
+                              type="submit"
+                              size="xs"
+                              variant="primary"
+                              loading={sendingReply}
+                            >
+                              <Send className="w-3.5 h-3.5" />
+                              Kirim &amp; Publikasikan Balasan
+                            </Button>
+                          </div>
+                        </form>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           )}
         </div>

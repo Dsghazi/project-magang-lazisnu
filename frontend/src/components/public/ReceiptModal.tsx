@@ -19,11 +19,11 @@ export function ReceiptModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+      className="popup-backdrop-slow fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-center justify-center p-4"
       onClick={closeReceipt}
     >
       <div
-        className="w-full max-w-[420px] bg-white rounded-3xl p-5 shadow-2xl space-y-4 animate-slide-up"
+        className="popup-card-living w-full max-w-[420px] bg-white rounded-3xl p-5 space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="text-center">

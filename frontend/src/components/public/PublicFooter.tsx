@@ -1,13 +1,18 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { MapPin, MessageCircle } from "lucide-react";
+import { MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
+import { buildOfficeMapsUrl, DEFAULT_OFFICE_ADDRESS } from "@/lib/maps";
 
 export function PublicFooter() {
   const { data, isApiConnected } = usePublicData();
   const s = data.settings;
+
+  const officeAddress = s.office_address || DEFAULT_OFFICE_ADDRESS;
+  const officeMapsHref = buildOfficeMapsUrl(officeAddress, s.office_maps_url);
 
   const waHref = `https://wa.me/${s.whatsapp_number || "628986045000"}?text=${encodeURIComponent(
     "Assalamualaikum Admin LAZISNU Jombang, saya ingin konsultasi layanan ZIS"
@@ -17,8 +22,14 @@ export function PublicFooter() {
     <footer className="mt-auto bg-white border-t border-slate-200/80 px-4 pt-5 pb-6 text-xs text-slate-600">
       {/* Brand Summary */}
       <div className="flex items-start gap-2.5">
-        <div className="w-9 h-9 rounded-xl bg-[#006837] text-white flex items-center justify-center font-heading font-extrabold text-xs shrink-0">
-          NU
+        <div className="w-10 h-10 rounded-xl bg-white border border-emerald-100 shadow-xs p-0.5 flex items-center justify-center overflow-hidden shrink-0">
+          <Image
+            src="/images/logo-lazisnu-jombang.webp"
+            alt="Logo NU Care-LAZISNU Kabupaten Jombang"
+            width={40}
+            height={40}
+            className="w-full h-full object-contain"
+          />
         </div>
         <div className="min-w-0">
           <p className="font-heading font-bold text-sm text-slate-900 leading-tight">
@@ -30,14 +41,20 @@ export function PublicFooter() {
         </div>
       </div>
 
-      {/* Address */}
-      <p className="mt-3 text-[11px] text-slate-500 leading-relaxed flex items-start gap-1.5">
-        <MapPin className="w-3.5 h-3.5 text-[#006837] shrink-0 mt-0.5" />
-        <span>
-          {s.office_address ||
-            "Gedung PC. NU CARE, Jl. Gatot Subroto, Jelakombo, Kec. Jombang, Kab. Jombang, Jawa Timur 61481"}
+      {/* Address (Klik langsung menuju Google Maps) */}
+      <a
+        href={officeMapsHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Buka lokasi kantor di Google Maps"
+        className="group mt-3 text-[11px] text-slate-500 hover:text-[#006837] leading-relaxed flex items-start gap-1.5 transition"
+      >
+        <MapPin className="w-3.5 h-3.5 text-[#006837] shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+        <span className="group-hover:underline">
+          {officeAddress}
+          <ExternalLink className="w-3 h-3 inline-block ml-1 opacity-60 group-hover:opacity-100 align-text-top" />
         </span>
-      </p>
+      </a>
 
       {/* Quick Links Grid (All 4 Team Modules Connected) */}
       <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100 text-[11px]">
@@ -65,7 +82,7 @@ export function PublicFooter() {
             <li><Link href="/profil" className="hover:text-[#006837]">Profil & Visi</Link></li>
             <li><Link href="/galeri" className="hover:text-[#006837]">Galeri</Link></li>
             <li><Link href="/faq" className="hover:text-[#006837]">FAQ</Link></li>
-            <li><Link href="/kontak" className="hover:text-[#006837]">Kontak</Link></li>
+            <li><Link href="/kontak" className="hover:text-[#006837]">Kontak &amp; Tanggapan</Link></li>
           </ul>
         </div>
       </div>

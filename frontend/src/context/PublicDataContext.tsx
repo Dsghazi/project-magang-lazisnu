@@ -30,11 +30,15 @@ export interface CheckoutOptions {
   note?: string;
 }
 
+export interface DonorAuthPopupNotice {
+  id: number;
+  type: "login" | "register" | "logout";
+  donorName?: string;
+}
+
 interface PublicDataContextValue {
   data: PublicBootstrapData;
   isApiConnected: boolean;
-  searchQuery: string;
-  setSearchQuery: (q: string) => void;
   selectedCategory: string;
   setSelectedCategory: (cat: string) => void;
   // Campaign detail & Checkout modals (Kitabisa-style flow)
@@ -52,14 +56,25 @@ interface PublicDataContextValue {
   closeCheckout: () => void;
   receiptRecord: LocalDonationRecord | null;
   closeReceipt: () => void;
-  // Donor Account & Login Modal
+  // Donor Account & Pop-Up Modals (Login, Register, Logout, Feedback)
   donorAccount: DonorProfile | null;
   donorAuthReady: boolean;
   isLoggingOut: boolean;
   donorLoginOpen: boolean;
   openDonorLogin: () => void;
   closeDonorLogin: () => void;
-  setDonorSession: (donor: DonorProfile) => void;
+  donorRegisterOpen: boolean;
+  openDonorRegister: () => void;
+  closeDonorRegister: () => void;
+  donorLogoutConfirmOpen: boolean;
+  closeDonorLogoutConfirm: () => void;
+  confirmDonorLogout: () => void;
+  authPopupNotice: DonorAuthPopupNotice | null;
+  closeAuthPopupNotice: () => void;
+  setDonorSession: (
+    donor: DonorProfile,
+    authMode?: "login" | "register" | "silent"
+  ) => void;
   updateDonorProfile: (updates: Partial<DonorProfile>) => DonorProfile | null;
   logoutDonor: () => void;
   // Interactive actions
@@ -103,7 +118,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const pathname = usePathname();
   const [data, setData] = useState<PublicBootstrapData>(LAZISNU_FALLBACK_DATA);
   const [isApiConnected, setIsApiConnected] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Semua");
 
   const [detailCampaign, setDetailCampaign] = useState<CampaignItem | null>(null);
@@ -118,6 +132,10 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const [donorAuthReady, setDonorAuthReady] = useState<boolean>(false);
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
   const [donorLoginOpen, setDonorLoginOpen] = useState<boolean>(false);
+  const [donorRegisterOpen, setDonorRegisterOpen] = useState<boolean>(false);
+  const [donorLogoutConfirmOpen, setDonorLogoutConfirmOpen] = useState<boolean>(false);
+  const [authPopupNotice, setAuthPopupNotice] =
+    useState<DonorAuthPopupNotice | null>(null);
   const optimisticContributionsRef = useRef<
     Record<string, { campaignSlug: string; amount: number }>
   >({});
@@ -263,18 +281,45 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     setCheckoutOptions(null);
   }, []);
   const closeReceipt = useCallback(() => setReceiptRecord(null), []);
-  const openDonorLogin = useCallback(() => setDonorLoginOpen(true), []);
-  const closeDonorLogin = useCallback(() => setDonorLoginOpen(false), []);
-  const setDonorSession = useCallback((donor: DonorProfile) => {
-    setIsLoggingOut(false);
-    setDonorAccount(donor);
-    setDonorAuthReady(true);
-    try {
-      window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(donor));
-    } catch {
-      // ignore
-    }
+  const openDonorLogin = useCallback(() => {
+    setDonorRegisterOpen(false);
+    setDonorLoginOpen(true);
   }, []);
+  const closeDonorLogin = useCallback(() => setDonorLoginOpen(false), []);
+  const openDonorRegister = useCallback(() => {
+    setDonorLoginOpen(false);
+    setDonorRegisterOpen(true);
+  }, []);
+  const closeDonorRegister = useCallback(() => setDonorRegisterOpen(false), []);
+  const closeDonorLogoutConfirm = useCallback(
+    () => setDonorLogoutConfirmOpen(false),
+    []
+  );
+  const closeAuthPopupNotice = useCallback(() => setAuthPopupNotice(null), []);
+
+  const setDonorSession = useCallback(
+    (
+      donor: DonorProfile,
+      authMode: "login" | "register" | "silent" = "login"
+    ) => {
+      setIsLoggingOut(false);
+      setDonorAccount(donor);
+      setDonorAuthReady(true);
+      try {
+        window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(donor));
+      } catch {
+        // ignore
+      }
+      if (authMode !== "silent") {
+        setAuthPopupNotice({
+          id: Date.now(),
+          type: authMode,
+          donorName: donor.name,
+        });
+      }
+    },
+    []
+  );
   const updateDonorProfile = useCallback(
     (updates: Partial<DonorProfile>): DonorProfile | null => {
       if (!donorAccount) return null;
@@ -290,6 +335,12 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     [donorAccount]
   );
   const logoutDonor = useCallback(() => {
+    setDonorLogoutConfirmOpen(true);
+  }, []);
+
+  const confirmDonorLogout = useCallback(() => {
+    const prevName = donorAccount?.name;
+    setDonorLogoutConfirmOpen(false);
     const onProtectedPage = Boolean(
       pathname?.startsWith("/donasi-saya") || pathname?.startsWith("/akun")
     );
@@ -303,11 +354,15 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     } catch {
       // ignore
     }
-    showToast("Anda telah keluar dari akun donatur.", "info");
+    setAuthPopupNotice({
+      id: Date.now(),
+      type: "logout",
+      donorName: prevName,
+    });
     if (onProtectedPage) {
       router.replace("/");
     }
-  }, [pathname, router, showToast]);
+  }, [donorAccount?.name, pathname, router]);
 
   const toggleAamiin = useCallback(
     async (prayerId: string) => {
@@ -602,8 +657,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       value={{
         data,
         isApiConnected,
-        searchQuery,
-        setSearchQuery,
         selectedCategory,
         setSelectedCategory,
         detailCampaign,
@@ -622,6 +675,14 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         donorLoginOpen,
         openDonorLogin,
         closeDonorLogin,
+        donorRegisterOpen,
+        openDonorRegister,
+        closeDonorRegister,
+        donorLogoutConfirmOpen,
+        closeDonorLogoutConfirm,
+        confirmDonorLogout,
+        authPopupNotice,
+        closeAuthPopupNotice,
         setDonorSession,
         updateDonorProfile,
         logoutDonor,

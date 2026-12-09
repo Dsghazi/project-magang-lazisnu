@@ -7,7 +7,10 @@ import { PublicFooter } from "@/components/public/PublicFooter";
 import { BottomNav } from "@/components/public/BottomNav";
 import { CampaignDetailModal } from "@/components/public/CampaignDetailModal";
 import { CheckoutModal } from "@/components/public/CheckoutModal";
+import { DonorAuthFeedbackModal } from "@/components/public/DonorAuthFeedbackModal";
 import { DonorLoginModal } from "@/components/public/DonorLoginModal";
+import { DonorLogoutModal } from "@/components/public/DonorLogoutModal";
+import { DonorRegisterModal } from "@/components/public/DonorRegisterModal";
 import { ReceiptModal } from "@/components/public/ReceiptModal";
 
 /**
@@ -27,6 +30,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           <CampaignDetailModal />
           <CheckoutModal />
           <DonorLoginModal />
+          <DonorRegisterModal />
+          <DonorLogoutModal />
+          <DonorAuthFeedbackModal />
           <ReceiptModal />
         </div>
       </div>

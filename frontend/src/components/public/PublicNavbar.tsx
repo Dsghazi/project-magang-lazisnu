@@ -3,33 +3,27 @@
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
   ChevronRight,
   LogIn,
   LogOut,
   Receipt,
-  Search,
   ShieldCheck,
   Sparkles,
   User,
   UserCog,
   UserPlus,
-  X,
 } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 
 export function PublicNavbar() {
-  const pathname = usePathname();
-  const router = useRouter();
   const {
     data,
-    searchQuery,
-    setSearchQuery,
     donorAccount,
     donorAuthReady,
     openDonorLogin,
+    openDonorRegister,
     logoutDonor,
   } = usePublicData();
 
@@ -60,13 +54,6 @@ export function PublicNavbar() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-
-  const handleSearchChange = (value: string) => {
-    setSearchQuery(value);
-    if (pathname !== "/" && pathname !== "/kampanye" && value.trim().length > 0) {
-      router.push("/");
-    }
-  };
 
   return (
     <header className="sticky top-0 z-30 living-emerald-surface text-white px-3 sm:px-4 py-3 shadow-md">
@@ -122,7 +109,7 @@ export function PublicNavbar() {
             {akunOpen && (
               <div
                 role="menu"
-                className="absolute right-0 mt-2.5 w-[276px] sm:w-[296px] max-w-[calc(100vw-24px)] bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden text-slate-800 z-50 animate-slide-up"
+                className="popup-card-living absolute right-0 mt-2.5 w-[276px] sm:w-[296px] max-w-[calc(100vw-24px)] bg-white rounded-2xl border border-slate-100 overflow-hidden text-slate-800 z-50"
               >
                 {!isAuthenticated ? (
                   <>
@@ -160,11 +147,14 @@ export function PublicNavbar() {
                         <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#006837] shrink-0" />
                       </button>
 
-                      <Link
-                        href="/daftar"
+                      <button
+                        type="button"
                         role="menuitem"
-                        onClick={() => setAkunOpen(false)}
-                        className="w-full p-2.5 rounded-xl border border-slate-100 hover:border-amber-200 hover:bg-amber-50/60 flex items-center gap-3 transition group"
+                        onClick={() => {
+                          setAkunOpen(false);
+                          openDonorRegister();
+                        }}
+                        className="w-full text-left p-2.5 rounded-xl border border-slate-100 hover:border-amber-200 hover:bg-amber-50/60 flex items-center gap-3 cursor-pointer transition group"
                       >
                         <div className="w-9 h-9 rounded-xl bg-amber-100 text-[#D97706] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                           <UserPlus className="w-4 h-4" />
@@ -178,7 +168,7 @@ export function PublicNavbar() {
                           </p>
                         </div>
                         <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#D97706] shrink-0" />
-                      </Link>
+                      </button>
                     </div>
                   </>
                 ) : (
@@ -253,29 +243,6 @@ export function PublicNavbar() {
             <span>Admin</span>
           </Link>
         </div>
-      </div>
-
-      {/* Search Bar */}
-      <div className="mt-2.5 relative">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none transition-colors" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => handleSearchChange(e.target.value)}
-          placeholder="Cari program zakat, infak, sedekah, atau fidyah..."
-          aria-label="Cari program donasi"
-          className="w-full bg-white/95 backdrop-blur-sm text-slate-800 placeholder-slate-400 text-xs rounded-full pl-9 pr-9 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-400/90 shadow-inner transition-all duration-300"
-        />
-        {searchQuery && (
-          <button
-            type="button"
-            onClick={() => setSearchQuery("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-            aria-label="Hapus pencarian"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        )}
       </div>
     </header>
   );

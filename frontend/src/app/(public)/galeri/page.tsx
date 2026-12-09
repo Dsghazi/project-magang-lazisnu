@@ -15,6 +15,10 @@ function toYoutubeEmbedUrl(url: string): string | null {
       const v = parsed.searchParams.get("v");
       if (v) return `https://www.youtube.com/embed/${v}`;
       if (parsed.pathname.startsWith("/embed/")) return url;
+      if (parsed.pathname.startsWith("/shorts/")) {
+        const id = parsed.pathname.replace("/shorts/", "").split("/")[0];
+        return id ? `https://www.youtube.com/embed/${id}` : null;
+      }
     }
   } catch {
     return null;
@@ -47,7 +51,7 @@ export default function GaleriPage() {
   const videos = galleryItems.filter((g) => g.type === "video");
 
   return (
-    <div className="flex-1 p-4 space-y-4">
+    <div className="flex-1 p-4 pb-24 space-y-4">
       <div>
         <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
           Publikasi NU Care-LAZISNU Jombang
@@ -125,6 +129,8 @@ export default function GaleriPage() {
                     <iframe
                       src={embedUrl}
                       title={v.title}
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       className="w-full h-full"
                       allowFullScreen
                     />
