@@ -164,6 +164,7 @@ export const api = {
     request<{
       id: number;
       trx_id: string;
+      access_key: string;
       date: string;
       campaign_slug: string;
       campaign_title: string;
@@ -190,7 +191,7 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  getPublicDonation: (trxId: string) =>
+  getPublicDonation: (trxId: string, accessKey?: string) =>
     request<{
       id: number;
       trx_id: string;
@@ -214,11 +215,14 @@ export const api = {
       payment_confirmed_at?: string | null;
       cancel_reason?: string | null;
       cancelled_at?: string | null;
-    }>(`/public/donations/${encodeURIComponent(trxId)}`, { donorAuth: true }),
+    }>(`/public/donations/${encodeURIComponent(trxId)}`, {
+      donorAuth: true,
+      headers: accessKey ? { "X-Donation-Access": accessKey } : {},
+    }),
 
   confirmPublicPayment: (
     trxId: string,
-    payload: { proofFile?: File | null; proofNote?: string }
+    payload: { proofFile?: File | null; proofNote?: string; accessKey?: string | null }
   ) => {
     const formData = new FormData();
     if (payload.proofFile) {
@@ -235,6 +239,7 @@ export const api = {
     }>(`/public/donations/${encodeURIComponent(trxId)}/confirm-payment`, {
       method: "POST",
       donorAuth: true,
+      headers: payload.accessKey ? { "X-Donation-Access": payload.accessKey } : {},
       body: formData,
       timeoutMs: 60000,
     });
