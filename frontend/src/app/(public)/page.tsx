@@ -429,9 +429,18 @@ export default function HomePage() {
             {data.banners.map((b) => (
               <div
                 key={b.id}
-                className={`w-full shrink-0 bg-gradient-to-r ${b.bg_gradient} text-white p-4 flex flex-col justify-between min-h-[156px]`}
+                className={`relative isolate w-full shrink-0 overflow-hidden bg-gradient-to-r ${b.bg_gradient} text-white p-4 flex flex-col justify-between min-h-[156px]`}
               >
-                <div>
+                {b.image_url && (
+                  <img
+                    src={b.image_url}
+                    alt=""
+                    aria-hidden="true"
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/35 to-black/20" />
+                <div className="relative z-10">
                   <span className="inline-block text-[10px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-xs px-2.5 py-0.5 rounded-full mb-1.5">
                     {b.tag}
                   </span>
@@ -442,7 +451,7 @@ export default function HomePage() {
                     {b.subtitle}
                   </p>
                 </div>
-                <div className="mt-3">
+                <div className="relative z-10 mt-3">
                   <button
                     type="button"
                     onClick={() => handleBannerAction(b.action_type, b.campaign_slug)}
