@@ -18,7 +18,6 @@ import {
   XCircle,
 } from "lucide-react";
 import { CancelDonationModal } from "@/components/public/CancelDonationModal";
-import { DonorAuthGuard } from "@/components/public/DonorAuthGuard";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
 import { api } from "@/lib/api";
