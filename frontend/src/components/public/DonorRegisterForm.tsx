@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 import { api, ApiError } from "@/lib/api";
-import { saveLocalDonor } from "@/lib/donorAuth";
 import { formatNominalInput, parseNominalInput } from "@/lib/format";
 import type { DonorSalutation } from "@/types";
 
@@ -107,37 +106,16 @@ export function DonorRegisterForm({
         ...res.data.donor,
         salutation,
       };
-      saveLocalDonor({
-        ...donorProfile,
-        password,
-      });
       onSuccess?.();
-      setDonorSession(donorProfile, "register");
+      setDonorSession(donorProfile, res.data.token || null, "register");
     } catch (err) {
       if (err instanceof ApiError && err.status === 422) {
         setErrorMsg(err.message);
       } else {
-        const localDonor = {
-          salutation,
-          name: trimmedName,
-          phone: trimmedPhone,
-          address: address.trim() || null,
-          monthly_donation_amount: monthlyAmount,
-          email: trimmedEmail,
-          password,
-        };
-        saveLocalDonor(localDonor);
-        onSuccess?.();
-        setDonorSession(
-          {
-            salutation: localDonor.salutation,
-            name: localDonor.name,
-            phone: localDonor.phone,
-            address: localDonor.address,
-            monthly_donation_amount: localDonor.monthly_donation_amount,
-            email: localDonor.email,
-          },
-          "register"
+        setErrorMsg(
+          err instanceof Error
+            ? err.message
+            : "Pendaftaran gagal terhubung ke server. Periksa koneksi dan coba kembali."
         );
       }
     } finally {
