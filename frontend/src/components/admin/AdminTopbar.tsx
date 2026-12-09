@@ -15,8 +15,8 @@ const PAGE_TITLES: Record<string, string> = {
   "/admin/donors": "Data Donatur Terdaftar",
   "/admin/publications": "Publikasi: Berita, Galeri Foto & Video",
   "/admin/content": "Tentang Kami, Banner & Statistik Dampak",
+  "/admin/faqs": "Kelola FAQ (Pertanyaan Umum)",
   "/admin/settings": "Pesan Masuk & Pengaturan Website",
-  "/admin/design-system": "Design System & UI Kit",
 };
 
 export function AdminTopbar({ onOpenMobile }: { onOpenMobile: () => void }) {

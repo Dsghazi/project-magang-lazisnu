@@ -12,7 +12,6 @@ import {
   HelpCircle,
   LayoutDashboard,
   Newspaper,
-  Palette,
   ReceiptText,
   Settings,
   Users,
@@ -73,11 +72,6 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     href: "/admin/settings",
     label: "Pesan & Pengaturan",
     icon: Settings,
-  },
-  {
-    href: "/admin/design-system",
-    label: "Design System",
-    icon: Palette,
   },
 ];
 
