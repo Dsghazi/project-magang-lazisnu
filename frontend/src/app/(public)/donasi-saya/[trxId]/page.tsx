@@ -330,17 +330,19 @@ function DonationDetailContent() {
             >
               Buat Donasi Baru
             </Link>
-            <button
-              type="button"
-              onClick={() => {
-                removeDonationHistory(record.trxId);
-                router.replace("/donasi-saya");
-              }}
-              className="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-700 font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              Hapus Riwayat
-            </button>
+            {donorAccount && (
+              <button
+                type="button"
+                onClick={() => {
+                  removeDonationHistory(record.trxId);
+                  router.replace("/donasi-saya");
+                }}
+                className="w-full py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-slate-700 font-bold text-xs inline-flex items-center justify-center gap-1.5 cursor-pointer transition"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Hapus Riwayat
+              </button>
+            )}
           </div>
         </div>
       ) : (
