@@ -326,7 +326,7 @@ class PublicPortalController extends BaseApiController
         return $this->success($this->transformPublicDonation($donation, $campaign, $method), 'Alhamdulillah, donasi Anda telah diterima.', 201);
     }
 
-    public function showDonation(string $invoiceNumber): JsonResponse
+    public function showDonation(Request $request, string $invoiceNumber): JsonResponse
     {
         $donation = Donation::query()->with('campaign')->where('invoice_number', $invoiceNumber)->first();
         if (! $donation) {
