@@ -492,7 +492,15 @@ export default function AdminContentPage() {
                       key={b.id}
                       className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3 text-xs"
                     >
-                      <div className="space-y-1">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {b.image_url && (
+                          <img
+                            src={b.image_url}
+                            alt=""
+                            className="h-16 w-24 rounded-lg object-cover border border-slate-200 shrink-0"
+                          />
+                        )}
+                        <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <Badge variant="emerald">{b.tag}</Badge>
                           <Badge variant={b.is_active ? "sky" : "slate"}>
@@ -503,6 +511,7 @@ export default function AdminContentPage() {
                           {b.title}
                         </p>
                         <p className="text-slate-500">{b.subtitle}</p>
+                        </div>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Button
