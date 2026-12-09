@@ -543,6 +543,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
 
       const record: LocalDonationRecord = {
         trxId: res.data.trx_id,
+        accessKey: res.data.access_key,
         date: res.data.date,
         campaignTitle: res.data.campaign_title,
         campaignSlug: res.data.campaign_slug,
@@ -577,7 +578,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const confirmDonationPayment = useCallback(
     async (
       trxId: string,
-      payload: { proofFile?: File | null; proofNote?: string }
+      payload: { proofFile?: File | null; proofNote?: string; accessKey?: string | null }
     ): Promise<LocalDonationRecord | null> => {
       // Guest transactions may still submit a proof. Account-owned records
       // are protected by the backend and require the matching donor token.
