@@ -610,10 +610,15 @@ class PublicPortalController extends BaseApiController
 
         $identifier = trim($validated['identifier']);
         /** @var User|null $user */
-        $user = User::query()
-            ->where('email', $identifier)
-            ->orWhere('phone', $identifier)
-            ->first();
+        $user = User::query()->where('email', $identifier)->first();
+
+        if (! $user) {
+            $phoneMatches = User::query()->where('phone', $identifier)->limit(2)->get();
+            if ($phoneMatches->count() > 1) {
+                return $this->error('Nomor WhatsApp digunakan oleh lebih dari satu akun. Silakan masuk menggunakan email.', 422);
+            }
+            $user = $phoneMatches->first();
+        }
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
             return $this->error('Email/nomor WhatsApp atau kata sandi tidak valid.', 401);
