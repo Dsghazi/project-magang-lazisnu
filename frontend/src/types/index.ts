@@ -326,6 +326,7 @@ export type DonorSalutation = "Bapak" | "Ibu" | "Saudara" | "Saudari";
 
 export interface LocalDonationRecord {
   trxId: string;
+  accessKey?: string;
   date: string;
   campaignTitle: string;
   campaignSlug: string;
