@@ -19,6 +19,7 @@ function DonasiSayaContent() {
   const {
     myDonations,
     donorAccount,
+    donorStats,
     logoutDonor,
     cancelDonation,
     removeDonationHistory,
@@ -26,7 +27,11 @@ function DonasiSayaContent() {
   const [cancelTarget, setCancelTarget] = useState<LocalDonationRecord | null>(null);
 
   const activeDonations = myDonations.filter(isDonationActiveForTotals);
-  const totalAmount = activeDonations.reduce((acc, item) => acc + item.amount, 0);
+  const totalAmount =
+    donorStats?.total_verified_amount ??
+    activeDonations.reduce((acc, item) => acc + item.amount, 0);
+  const verifiedTransactionCount =
+    donorStats?.verified_transactions ?? activeDonations.length;
 
   if (!donorAccount) return null;
 
@@ -42,7 +47,7 @@ function DonasiSayaContent() {
         <div className="flex items-center gap-4 mt-3 pt-3 border-t border-white/15 text-xs">
           <div>
             <span className="text-emerald-200">Transaksi:</span>
-            <strong className="ml-1">{activeDonations.length} kali</strong>
+            <strong className="ml-1">{verifiedTransactionCount} kali</strong>
           </div>
           <div>
             <span className="text-emerald-200">Status:</span>
