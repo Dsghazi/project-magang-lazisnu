@@ -647,9 +647,7 @@ function DonationDetailContent() {
 }
 
 export default function DonationDetailPage() {
-  return (
-    <DonorAuthGuard>
-      <DonationDetailContent />
-    </DonorAuthGuard>
-  );
+  // One-time transaction detail remains available to guest donors.
+  // Account-owned transactions are protected by the API owner check.
+  return <DonationDetailContent />;
 }
