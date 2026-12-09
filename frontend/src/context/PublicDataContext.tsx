@@ -566,24 +566,25 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       // Guest transactions may still submit a proof. Account-owned records
       // are protected by the backend and require the matching donor token.
       const res = await api.confirmPublicPayment(trxId, payload);
-      let updatedRecord: LocalDonationRecord | null = null;
+      const currentRecord = myDonations.find((item) => item.trxId === trxId) ?? null;
+      const updatedRecord = currentRecord
+        ? {
+            ...currentRecord,
+            paymentProofUrl: res.data.payment_proof_url ?? currentRecord.paymentProofUrl ?? null,
+            paymentProofNote: res.data.payment_proof_note ?? currentRecord.paymentProofNote ?? null,
+            paymentConfirmedAt: res.data.payment_confirmed_at ?? currentRecord.paymentConfirmedAt ?? null,
+          }
+        : null;
 
-      setMyDonations((prev) =>
-        prev.map((item) => {
-          if (item.trxId !== trxId) return item;
-          updatedRecord = {
-            ...item,
-            paymentProofUrl: res.data.payment_proof_url ?? item.paymentProofUrl ?? null,
-            paymentProofNote: res.data.payment_proof_note ?? item.paymentProofNote ?? null,
-            paymentConfirmedAt: res.data.payment_confirmed_at ?? item.paymentConfirmedAt ?? null,
-          };
-          return updatedRecord;
-        })
-      );
+      if (updatedRecord) {
+        setMyDonations((prev) =>
+          prev.map((item) => item.trxId === trxId ? updatedRecord : item)
+        );
+      }
 
       return updatedRecord;
     },
-    []
+    [myDonations]
   );
 
   const cancelDonation = useCallback(
@@ -601,18 +602,14 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         cleanReason ? { reason: cleanReason } : undefined
       );
 
-      let updatedRecord: LocalDonationRecord | null = null;
+      const updatedRecord: LocalDonationRecord = {
+        ...target,
+        status: res.data.status,
+        cancelReason: res.data.cancel_reason ?? cleanReason ?? null,
+        cancelledAt: res.data.cancelled_at ?? null,
+      };
       setMyDonations((prev) =>
-        prev.map((item) => {
-          if (item.trxId !== trxId) return item;
-          updatedRecord = {
-            ...item,
-            status: res.data.status,
-            cancelReason: res.data.cancel_reason ?? cleanReason ?? null,
-            cancelledAt: res.data.cancelled_at ?? null,
-          };
-          return updatedRecord;
-        })
+        prev.map((item) => item.trxId === trxId ? updatedRecord : item)
       );
 
       showToast("Transaksi donasi berhasil dibatalkan.", "success");
@@ -677,48 +674,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       {children}
     </PublicDataContext.Provider>
   );
-}
-
-function buildLocalRecord(
-  payload: {
-    campaign: CampaignItem;
-    amount: number;
-    whatsapp: string;
-    donorSalutation?: DonorSalutation;
-    donorEmail?: string;
-    isAnonymous?: boolean;
-    prayer?: string;
-    zisType?: ZisServiceType;
-    zisServiceName?: string;
-  },
-  finalName: string,
-  methodId: string,
-  methodName: string,
-  methodCode: string
-): LocalDonationRecord {
-  const trxId = "BSZ-JBG-" + Math.floor(100000 + Math.random() * 900000);
-  return {
-    trxId,
-    date: new Date().toLocaleDateString("id-ID", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    }),
-    campaignTitle: payload.zisServiceName || payload.campaign.title,
-    campaignSlug: payload.campaign.slug,
-    zisType: payload.zisType ?? null,
-    zisServiceName: payload.zisServiceName ?? null,
-    donorSalutation: payload.isAnonymous ? null : payload.donorSalutation ?? null,
-    amount: payload.amount,
-    donorName: finalName,
-    donorEmail: payload.donorEmail || null,
-    methodId,
-    methodName,
-    methodCode,
-    whatsapp: payload.whatsapp || "-",
-    prayer: payload.prayer || null,
-    status: "pending",
-  };
 }
 
 export function usePublicData() {
