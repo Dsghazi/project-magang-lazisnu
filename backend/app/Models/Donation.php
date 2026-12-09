@@ -29,6 +29,9 @@ class Donation extends Model
         'verified_by',
         'verified_at',
         'payment_confirmed_at',
+        'cancel_reason',
+        'cancelled_at',
+        'access_key_hash',
     ];
 
     protected function casts(): array
@@ -39,6 +42,7 @@ class Donation extends Model
             'aamiin_count' => 'integer',
             'verified_at' => 'datetime',
             'payment_confirmed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
         ];
     }
 

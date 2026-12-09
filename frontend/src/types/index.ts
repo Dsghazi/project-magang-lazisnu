@@ -244,6 +244,7 @@ export interface BannerItem {
   campaign_slug?: string | null;
   cta_link?: string | null;
   bg_gradient: string;
+  image_url?: string | null;
 }
 
 export interface ImpactStatisticItem {
@@ -325,6 +326,7 @@ export type DonorSalutation = "Bapak" | "Ibu" | "Saudara" | "Saudari";
 
 export interface LocalDonationRecord {
   trxId: string;
+  accessKey?: string;
   date: string;
   campaignTitle: string;
   campaignSlug: string;

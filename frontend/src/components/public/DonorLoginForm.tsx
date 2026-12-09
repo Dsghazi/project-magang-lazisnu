@@ -4,8 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, LogIn, Mail } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
-import { api, ApiError } from "@/lib/api";
-import { authenticateLocalDonor } from "@/lib/donorAuth";
+import { api } from "@/lib/api";
 
 interface DonorLoginFormProps {
   onSuccess?: () => void;
@@ -44,47 +43,16 @@ export function DonorLoginForm({
     setSubmitting(true);
 
     try {
-      if (trimmed.includes("@")) {
-        try {
-          const res = await api.loginDonor({ email: trimmed, password });
-          setIdentifier("");
-          setPassword("");
-          onSuccess?.();
-          setDonorSession(res.data.donor, "login");
-          return;
-        } catch (err) {
-          if (
-            err instanceof ApiError &&
-            (err.status === 401 || err.status === 403 || err.status === 422)
-          ) {
-            const localMatch = authenticateLocalDonor(trimmed, password);
-            if (localMatch) {
-              setIdentifier("");
-              setPassword("");
-              onSuccess?.();
-              setDonorSession(localMatch, "login");
-              return;
-            }
-            setErrorMsg(
-              err.message ||
-                "Email atau kata sandi yang Anda masukkan tidak sesuai."
-            );
-            return;
-          }
-        }
-      }
-
-      const localFound = authenticateLocalDonor(trimmed, password);
-      if (localFound) {
-        setIdentifier("");
-        setPassword("");
-        onSuccess?.();
-        setDonorSession(localFound, "login");
-        return;
-      }
-
+      const res = await api.loginDonor({ identifier: trimmed, password });
+      setIdentifier("");
+      setPassword("");
+      onSuccess?.();
+      setDonorSession(res.data.donor, res.data.token, "login");
+    } catch (err) {
       setErrorMsg(
-        "Email/WhatsApp atau kata sandi belum sesuai. Periksa kembali atau daftar akun baru."
+        err instanceof Error
+          ? err.message
+          : "Login gagal. Periksa kembali email/nomor WhatsApp dan kata sandi Anda."
       );
     } finally {
       setSubmitting(false);

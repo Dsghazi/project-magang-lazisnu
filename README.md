@@ -13,7 +13,7 @@ Repository monorepo ini menggabungkan **Frontend (`frontend/`)** dan **Backend R
 | **Ghazi** | **Project Leader & System Architect** | Setup monorepo, fondasi Frontend & Backend, Design System, autentikasi, RBAC, integrasi & manajemen GitHub |
 | **Rafi** | **Frontend Developer** | Antarmuka Website Publik & Dashboard Admin, integrasi REST API ke UI, validasi form & responsivitas layar |
 | **Rahmat** | **Backend Developer** | Endpoint REST API CRUD, logika bisnis, upload media, validasi server & integrasi database MySQL |
-| **Rangga** | **Quality Control (QC / QA)** | Pengujian fungsional, responsivitas (HP/Tablet/Desktop), pengujian API & RBAC, bug report & sign-off rilis |
+| **Rangga** | **Quality Control (QC / QA)** | Pengujian fungsional, responsivitas (HP/Tablet/Desktop), pengujian API, bug report & sign-off rilis |
 
 ---
 
@@ -76,8 +76,11 @@ cp .env.example .env
 composer install
 php artisan key:generate
 php artisan migrate --seed
+php artisan storage:link
 php artisan serve --port=8000
 ```
+
+Untuk database yang sudah berisi data, setelah menarik perubahan terbaru cukup jalankan `php artisan migrate` (jangan gunakan `migrate:fresh` karena akan menghapus tabel dan data). Jalankan `php artisan storage:link` agar foto kampanye, banner, galeri, berita, dan bukti pembayaran yang tersimpan pada disk publik dapat diakses melalui web.
 
 API aktif di `http://localhost:8000/api/v1/health`.
 

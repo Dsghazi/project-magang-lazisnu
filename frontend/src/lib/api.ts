@@ -75,9 +75,9 @@ export function setStoredDonorToken(token: string | null): void {
 
 async function request<T>(
   path: string,
-  options: RequestInit & { auth?: boolean; donorAuth?: boolean } = {}
+  options: RequestInit & { auth?: boolean; donorAuth?: boolean; timeoutMs?: number } = {}
 ): Promise<ApiResponse<T>> {
-  const { auth = false, donorAuth = false, headers = {}, ...rest } = options;
+  const { auth = false, donorAuth = false, timeoutMs = 30000, headers = {}, ...rest } = options;
   const reqHeaders = new Headers(headers);
   reqHeaders.set("Accept", "application/json");
 
@@ -98,7 +98,7 @@ async function request<T>(
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   let res: Response;
   try {
@@ -110,7 +110,7 @@ async function request<T>(
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
       throw new ApiError(
-        "Waktu koneksi ke server habis (timeout). Pastikan backend Laravel dan database MySQL aktif.",
+        "Server tidak merespons dalam batas waktu permintaan. Sesi akun Anda tidak diakhiri; silakan coba kembali.",
         408
       );
     }
@@ -164,6 +164,7 @@ export const api = {
     request<{
       id: number;
       trx_id: string;
+      access_key: string;
       date: string;
       campaign_slug: string;
       campaign_title: string;
@@ -182,13 +183,15 @@ export const api = {
       payment_proof_url?: string | null;
       payment_proof_note?: string | null;
       payment_confirmed_at?: string | null;
+      cancel_reason?: string | null;
+      cancelled_at?: string | null;
     }>("/public/donations", {
       method: "POST",
       donorAuth: true,
       body: JSON.stringify(body),
     }),
 
-  getPublicDonation: (trxId: string) =>
+  getPublicDonation: (trxId: string, accessKey?: string) =>
     request<{
       id: number;
       trx_id: string;
@@ -210,11 +213,16 @@ export const api = {
       payment_proof_url?: string | null;
       payment_proof_note?: string | null;
       payment_confirmed_at?: string | null;
-    }>(`/public/donations/${encodeURIComponent(trxId)}`),
+      cancel_reason?: string | null;
+      cancelled_at?: string | null;
+    }>(`/public/donations/${encodeURIComponent(trxId)}`, {
+      donorAuth: true,
+      headers: accessKey ? { "X-Donation-Access": accessKey } : {},
+    }),
 
   confirmPublicPayment: (
     trxId: string,
-    payload: { proofFile?: File | null; proofNote?: string }
+    payload: { proofFile?: File | null; proofNote?: string; accessKey?: string | null }
   ) => {
     const formData = new FormData();
     if (payload.proofFile) {
@@ -230,7 +238,10 @@ export const api = {
       payment_confirmed_at?: string | null;
     }>(`/public/donations/${encodeURIComponent(trxId)}/confirm-payment`, {
       method: "POST",
+      donorAuth: true,
+      headers: payload.accessKey ? { "X-Donation-Access": payload.accessKey } : {},
       body: formData,
+      timeoutMs: 60000,
     });
   },
 
@@ -242,6 +253,7 @@ export const api = {
       cancelled_at?: string | null;
     }>(`/public/donations/${encodeURIComponent(trxId)}/cancel`, {
       method: "POST",
+      donorAuth: true,
       body: JSON.stringify(body || {}),
     }),
 
@@ -286,7 +298,7 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  loginDonor: (body: { email: string; password: string }) =>
+  loginDonor: (body: { identifier: string; password: string }) =>
     request<{
       token: string;
       user_type: string;
@@ -321,6 +333,8 @@ export const api = {
         payment_proof_url?: string | null;
         payment_proof_note?: string | null;
         payment_confirmed_at?: string | null;
+        cancel_reason?: string | null;
+        cancelled_at?: string | null;
       }>;
     }>("/public/donors/me", { donorAuth: true }),
 
@@ -656,6 +670,7 @@ export const api = {
       method: "POST",
       auth: true,
       body: fd,
+      timeoutMs: 90000,
     });
   },
 
@@ -777,6 +792,7 @@ export const api = {
       method: "POST",
       auth: true,
       body: fd,
+      timeoutMs: 90000,
     });
   },
 
@@ -833,6 +849,7 @@ export const api = {
     campaign_slug?: string;
     cta_link?: string;
     bg_gradient: string;
+    image_url?: string | null;
     sort_order: number;
     is_active?: boolean;
   }) =>
@@ -853,6 +870,7 @@ export const api = {
       campaign_slug?: string;
       cta_link?: string;
       bg_gradient: string;
+      image_url?: string | null;
       sort_order: number;
       is_active?: boolean;
     }
@@ -865,6 +883,17 @@ export const api = {
 
   deleteAdminBanner: (id: number | string) =>
     request<null>(`/admin/content/banners/${id}`, { method: "DELETE", auth: true }),
+
+  uploadAdminBannerImage: (file: File) => {
+    const formData = new FormData();
+    formData.append("image", file);
+    return request<{ url: string }>("/admin/content/upload-image", {
+      method: "POST",
+      auth: true,
+      body: formData,
+      timeoutMs: 90000,
+    });
+  },
 
   createAdminStatistic: (body: {
     label: string;

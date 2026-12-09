@@ -269,29 +269,40 @@ class PublicPortalController extends BaseApiController
         $method = collect($paymentMethods)->firstWhere('id', $validated['payment_method'])
             ?? $paymentMethods[0];
 
+        $authUser = $request->user('sanctum');
+        if ($authUser && $authUser->user_type !== 'donor') {
+            return $this->error('Hanya akun donatur yang dapat membuat donasi dari sesi login.', 403);
+        }
+
         $isAnon = (bool) ($validated['is_anonymous'] ?? false);
         $rawName = trim((string) ($validated['donor_name'] ?? ''));
-        $finalName = ($isAnon || $rawName === '') ? 'Hamba Allah' : $rawName;
+        $finalName = $isAnon
+            ? 'Hamba Allah'
+            : ($authUser?->name ?? ($rawName !== '' ? $rawName : 'Hamba Allah'));
         $salutation = $isAnon ? null : ($validated['donor_salutation'] ?? null);
+        $donorPhone = $authUser?->phone ?? ($validated['donor_whatsapp'] ?? null);
+        $donorEmail = $authUser
+            ? (str_ends_with($authUser->email, '@donatur.lazisnujombang.local') ? null : $authUser->email)
+            : ($validated['donor_email'] ?? null);
 
+        $accessKey = Str::random(64);
         $invoiceNumber = 'BSZ-JBG-'.random_int(100000, 999999);
         while (Donation::query()->where('invoice_number', $invoiceNumber)->exists()) {
             $invoiceNumber = 'BSZ-JBG-'.random_int(100000, 999999);
         }
 
-        $authUser = $request->user('sanctum');
-
         $donation = Donation::query()->create([
             'invoice_number' => $invoiceNumber,
             'campaign_id' => $campaign->id,
             'user_id' => $authUser?->id,
+            'access_key_hash' => hash('sha256', $accessKey),
             'zis_type' => $validated['zis_type'] ?? null,
             'zis_service_name' => $validated['zis_service_name'] ?? null,
             'donor_salutation' => $salutation,
             'donor_name' => $finalName,
             'is_anonymous' => $isAnon,
-            'donor_whatsapp' => $validated['donor_whatsapp'] ?? null,
-            'donor_email' => $validated['donor_email'] ?? null,
+            'donor_whatsapp' => $donorPhone,
+            'donor_email' => $donorEmail,
             'amount' => $validated['amount'],
             'payment_method' => $method['id'],
             'payment_method_name' => $method['name'],
@@ -314,10 +325,10 @@ class PublicPortalController extends BaseApiController
             request: $request,
         );
 
-        return $this->success($this->transformPublicDonation($donation, $campaign, $method), 'Alhamdulillah, donasi Anda telah diterima.', 201);
+        return $this->success($this->transformPublicDonation($donation, $campaign, $method, $accessKey), 'Alhamdulillah, donasi Anda telah diterima.', 201);
     }
 
-    public function showDonation(string $invoiceNumber): JsonResponse
+    public function showDonation(Request $request, string $invoiceNumber): JsonResponse
     {
         $donation = Donation::query()->with('campaign')->where('invoice_number', $invoiceNumber)->first();
         if (! $donation) {
@@ -328,6 +339,26 @@ class PublicPortalController extends BaseApiController
         $method = collect($paymentMethods)->firstWhere('id', $donation->payment_method)
             ?? $paymentMethods[0];
 
+        $donor = $request->user('sanctum');
+        if ($donation->user_id !== null && (
+            ! $donor
+            || $donor->user_type !== 'donor'
+            || $donation->user_id !== $donor->id
+        )) {
+            return $this->error('Anda tidak memiliki akses untuk melihat transaksi ini.', 403);
+        }
+
+        if ($donor && $donor->user_type !== 'donor') {
+            return $this->error('Akses hanya tersedia untuk akun donatur.', 403);
+        }
+
+        if ($donor && $donation->user_id === null && $donation->donor_email === $donor->email) {
+            $donation->user_id = $donor->id;
+            $donation->save();
+        } elseif ($donation->user_id === null && ! $this->hasValidGuestAccessKey($request, $donation)) {
+            return $this->error('Kunci akses transaksi tidak valid. Buka kembali tautan BSZ yang Anda terima.', 403);
+        }
+
         return $this->success($this->transformPublicDonation($donation, $donation->campaign, $method));
     }
 
@@ -336,6 +367,26 @@ class PublicPortalController extends BaseApiController
         $donation = Donation::query()->with('campaign')->where('invoice_number', $invoiceNumber)->first();
         if (! $donation) {
             return $this->error('Transaksi donasi tidak ditemukan.', 404);
+        }
+
+        $authUser = $request->user('sanctum');
+        if ($donation->user_id !== null && (
+            ! $authUser
+            || $authUser->user_type !== 'donor'
+            || $donation->user_id !== $authUser->id
+        )) {
+            return $this->error('Anda tidak memiliki akses untuk mengirim bukti transaksi ini.', 403);
+        }
+
+        if ($authUser && $authUser->user_type !== 'donor') {
+            return $this->error('Akses hanya tersedia untuk akun donatur.', 403);
+        }
+
+        if ($authUser && $donation->user_id === null && $donation->donor_email === $authUser->email) {
+            $donation->user_id = $authUser->id;
+            $donation->save();
+        } elseif ($donation->user_id === null && ! $this->hasValidGuestAccessKey($request, $donation)) {
+            return $this->error('Kunci akses transaksi tidak valid. Buka kembali tautan BSZ yang Anda terima.', 403);
         }
 
         $validated = $request->validate([
@@ -398,11 +449,25 @@ class PublicPortalController extends BaseApiController
         return self::PAYMENT_METHODS;
     }
 
-    private function transformPublicDonation(Donation $donation, ?Campaign $campaign, array $method): array
+    private function hasValidGuestAccessKey(Request $request, Donation $donation): bool
     {
+        $providedKey = (string) $request->header('X-Donation-Access', '');
+
+        return $providedKey !== ''
+            && $donation->access_key_hash !== null
+            && hash_equals($donation->access_key_hash, hash('sha256', $providedKey));
+    }
+
+    private function transformPublicDonation(
+        Donation $donation,
+        ?Campaign $campaign,
+        array $method,
+        ?string $accessKey = null
+    ): array {
         return [
             'id' => $donation->id,
             'trx_id' => $donation->invoice_number,
+            'access_key' => $accessKey,
             'date' => $donation->created_at?->translatedFormat('d M Y'),
             'campaign_slug' => $campaign?->slug ?? 'zakat-fitrah-jombang',
             'campaign_title' => $donation->zis_service_name ?: ($campaign?->title ?? 'Program Kebaikan LAZISNU'),
@@ -423,6 +488,8 @@ class PublicPortalController extends BaseApiController
             'payment_proof_url' => $donation->payment_proof_url,
             'payment_proof_note' => $donation->payment_proof_note,
             'payment_confirmed_at' => $donation->payment_confirmed_at?->toISOString(),
+            'cancel_reason' => $donation->cancel_reason,
+            'cancelled_at' => $donation->cancelled_at?->toISOString(),
         ];
     }
 
@@ -551,15 +618,24 @@ class PublicPortalController extends BaseApiController
     public function loginDonor(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'email' => ['required', 'email'],
+            'identifier' => ['required', 'string', 'max:150'],
             'password' => ['required', 'string'],
         ]);
 
+        $identifier = trim($validated['identifier']);
         /** @var User|null $user */
-        $user = User::query()->where('email', $validated['email'])->first();
+        $user = User::query()->where('email', $identifier)->first();
+
+        if (! $user) {
+            $phoneMatches = User::query()->where('phone', $identifier)->limit(2)->get();
+            if ($phoneMatches->count() > 1) {
+                return $this->error('Nomor WhatsApp digunakan oleh lebih dari satu akun. Silakan masuk menggunakan email.', 422);
+            }
+            $user = $phoneMatches->first();
+        }
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
-            return $this->error('Email atau kata sandi tidak valid.', 401);
+            return $this->error('Email/nomor WhatsApp atau kata sandi tidak valid.', 401);
         }
 
         if ($user->user_type !== 'donor') {
@@ -588,34 +664,49 @@ class PublicPortalController extends BaseApiController
             return $this->error('Akses khusus akun donatur.', 403);
         }
 
-        $donations = Donation::query()
-            ->with('campaign:id,slug,title')
+        $donorDonationsQuery = Donation::query()
             ->where(function ($q) use ($donor) {
                 $q->where('user_id', $donor->id);
+
+                // Claim legacy guest transactions only when they have no owner
+                // and the logged-in account uses the same unique email address.
                 if ($donor->email && ! str_ends_with($donor->email, '@donatur.lazisnujombang.local')) {
-                    $q->orWhere('donor_email', $donor->email);
+                    $q->orWhere(function ($legacy) use ($donor) {
+                        $legacy->whereNull('user_id')->where('donor_email', $donor->email);
+                    });
                 }
-            })
+            });
+
+        // Stats are aggregated across every transaction; the history list is
+        // intentionally capped to the latest 50 rows for page performance.
+        $donorStats = [
+            'total_transactions' => (clone $donorDonationsQuery)->count(),
+            'verified_transactions' => (clone $donorDonationsQuery)->where('status', 'verified')->count(),
+            'total_verified_amount' => (int) (clone $donorDonationsQuery)->where('status', 'verified')->sum('amount'),
+        ];
+
+        $donations = (clone $donorDonationsQuery)
+            ->with('campaign:id,slug,title')
             ->latest('created_at')
             ->limit(50)
             ->get();
 
         $paymentMethods = $this->resolvePaymentMethods();
 
+        // Link eligible legacy donations to this account after the email match above.
+        Donation::query()
+            ->whereNull('user_id')
+            ->whereIn('id', $donations->pluck('id'))
+            ->update(['user_id' => $donor->id]);
+
         $formattedDonations = $donations->map(function (Donation $d) use ($paymentMethods) {
             $method = collect($paymentMethods)->firstWhere('id', $d->payment_method) ?? $paymentMethods[0];
             return $this->transformPublicDonation($d, $d->campaign, $method);
         })->values();
 
-        $verifiedDonations = $donations->where('status', 'verified');
-
         return $this->success([
             'donor' => $this->transformDonor($donor),
-            'stats' => [
-                'total_transactions' => $donations->count(),
-                'verified_transactions' => $verifiedDonations->count(),
-                'total_verified_amount' => (int) $verifiedDonations->sum('amount'),
-            ],
+            'stats' => $donorStats,
             'donations' => $formattedDonations,
         ], 'Profil donatur berhasil dimuat.');
     }
@@ -687,6 +778,57 @@ class PublicPortalController extends BaseApiController
         $request->user()?->currentAccessToken()?->delete();
 
         return $this->success(null, 'Berhasil keluar dari akun donatur.');
+    }
+
+    public function cancelDonation(Request $request, string $invoiceNumber): JsonResponse
+    {
+        /** @var User|null $donor */
+        $donor = $request->user('sanctum');
+        if (! $donor || $donor->user_type !== 'donor') {
+            return $this->error('Silakan masuk menggunakan akun donatur untuk membatalkan transaksi.', 401);
+        }
+
+        $donation = Donation::query()->where('invoice_number', $invoiceNumber)->first();
+        if (! $donation) {
+            return $this->error('Transaksi donasi tidak ditemukan.', 404);
+        }
+
+        if ($donation->user_id !== $donor->id) {
+            if ($donation->user_id !== null || $donation->donor_email !== $donor->email) {
+                return $this->error('Anda tidak memiliki akses untuk membatalkan transaksi ini.', 403);
+            }
+
+            $donation->user_id = $donor->id;
+        }
+
+        if ($donation->status !== 'pending') {
+            return $this->error('Hanya transaksi yang masih menunggu pembayaran yang dapat dibatalkan.', 422);
+        }
+
+        $validated = $request->validate([
+            'reason' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        $donation->status = 'cancelled';
+        $donation->cancel_reason = $validated['reason'] ?? null;
+        $donation->cancelled_at = now();
+        $donation->save();
+
+        ActivityLogger::record(
+            action: 'cancel_donation',
+            module: 'donations',
+            description: "Donatur {$donor->name} membatalkan transaksi {$invoiceNumber}.",
+            user: $donor,
+            subject: $donation,
+            request: $request,
+        );
+
+        return $this->success([
+            'trx_id' => $donation->invoice_number,
+            'status' => $donation->status,
+            'cancel_reason' => $donation->cancel_reason,
+            'cancelled_at' => $donation->cancelled_at?->toISOString(),
+        ], 'Transaksi donasi berhasil dibatalkan.');
     }
 
     private function transformDonor(User $donor): array

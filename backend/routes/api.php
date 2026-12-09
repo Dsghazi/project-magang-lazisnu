@@ -37,6 +37,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/campaigns', [PublicPortalController::class, 'campaigns']);
         Route::get('/campaigns/{slug}', [PublicPortalController::class, 'campaignDetail']);
         Route::post('/donations', [PublicPortalController::class, 'storeDonation']);
+        Route::post('/donations/{invoiceNumber}/cancel', [PublicPortalController::class, 'cancelDonation'])->middleware('auth:sanctum');
         Route::get('/donations/{invoiceNumber}', [PublicPortalController::class, 'showDonation']);
         Route::post('/donations/{invoiceNumber}/confirm-payment', [PublicPortalController::class, 'confirmPayment']);
         Route::post('/prayers/{donation}/aamiin', [PublicPortalController::class, 'incrementAamiin']);
@@ -200,6 +201,8 @@ Route::prefix('v1')->group(function () {
             Route::post('/content/banners', [ContentController::class, 'storeBanner'])
                 ->middleware('permission:banners.manage');
             Route::put('/content/banners/{banner}', [ContentController::class, 'updateBanner'])
+                ->middleware('permission:banners.manage');
+            Route::post('/content/upload-image', [ContentController::class, 'uploadBannerImage'])
                 ->middleware('permission:banners.manage');
             Route::delete('/content/banners/{banner}', [ContentController::class, 'destroyBanner'])
                 ->middleware('permission:banners.manage');

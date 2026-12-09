@@ -78,10 +78,12 @@ export default function AdminContentPage() {
     campaign_slug: "idul-yatama-1448",
     cta_link: "",
     bg_gradient: "from-[#0A4D2E] via-[#006837] to-emerald-600",
+    image_url: "",
     sort_order: 1,
     is_active: true,
   });
   const [savingBanner, setSavingBanner] = useState(false);
+  const [uploadingBannerImage, setUploadingBannerImage] = useState(false);
 
   // Statistic modal state
   const [statModalOpen, setStatModalOpen] = useState(false);
@@ -198,6 +200,34 @@ export default function AdminContentPage() {
       );
     } finally {
       setSavingBanner(false);
+    }
+  };
+
+  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      showToast("Format foto harus JPG, PNG, atau WEBP.", "error");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Ukuran foto maksimal 5 MB.", "error");
+      e.target.value = "";
+      return;
+    }
+
+    setUploadingBannerImage(true);
+    try {
+      const res = await api.uploadAdminBannerImage(file);
+      setBannerForm((prev) => ({ ...prev, image_url: res.data.url }));
+      showToast("Foto banner berhasil diunggah.", "success");
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Gagal mengunggah foto banner.", "error");
+    } finally {
+      setUploadingBannerImage(false);
+      e.target.value = "";
     }
   };
 
@@ -445,6 +475,7 @@ export default function AdminContentPage() {
                         campaign_slug: "idul-yatama-1448",
                         cta_link: "",
                         bg_gradient: "from-[#0A4D2E] via-[#006837] to-emerald-600",
+                        image_url: "",
                         sort_order: bundle.banners.length + 1,
                         is_active: true,
                       });
@@ -461,7 +492,15 @@ export default function AdminContentPage() {
                       key={b.id}
                       className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3 text-xs"
                     >
-                      <div className="space-y-1">
+                      <div className="flex items-center gap-3 min-w-0">
+                        {b.image_url && (
+                          <img
+                            src={b.image_url}
+                            alt=""
+                            className="h-16 w-24 rounded-lg object-cover border border-slate-200 shrink-0"
+                          />
+                        )}
+                        <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <Badge variant="emerald">{b.tag}</Badge>
                           <Badge variant={b.is_active ? "sky" : "slate"}>
@@ -472,6 +511,7 @@ export default function AdminContentPage() {
                           {b.title}
                         </p>
                         <p className="text-slate-500">{b.subtitle}</p>
+                        </div>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <Button
@@ -488,6 +528,7 @@ export default function AdminContentPage() {
                               campaign_slug: b.campaign_slug || "",
                               cta_link: b.cta_link || "",
                               bg_gradient: b.bg_gradient,
+                              image_url: b.image_url || "",
                               sort_order: b.sort_order,
                               is_active: b.is_active,
                             });
@@ -666,6 +707,29 @@ export default function AdminContentPage() {
             value={bannerForm.subtitle}
             onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })}
           />
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold text-slate-700">Foto Banner (JPG/PNG/WEBP, maks. 5 MB)</label>
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={handleBannerUpload}
+              disabled={uploadingBannerImage}
+              className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#006837] hover:file:bg-emerald-100"
+            />
+            {uploadingBannerImage && <p className="text-xs text-slate-500">Mengunggah foto...</p>}
+            {bannerForm.image_url && (
+              <div className="space-y-1">
+                <img src={bannerForm.image_url} alt="Pratinjau banner" className="h-28 w-full rounded-xl object-cover border border-slate-200" />
+                <button
+                  type="button"
+                  onClick={() => setBannerForm((prev) => ({ ...prev, image_url: "" }))}
+                  className="text-xs font-semibold text-rose-600"
+                >
+                  Hapus foto
+                </button>
+              </div>
+            )}
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="block text-xs font-semibold text-slate-700">
