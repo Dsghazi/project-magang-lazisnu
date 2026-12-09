@@ -337,6 +337,19 @@ class PublicPortalController extends BaseApiController
         $method = collect($paymentMethods)->firstWhere('id', $donation->payment_method)
             ?? $paymentMethods[0];
 
+        $donor = $request->user('sanctum');
+        if ($donor && (
+            $donor->user_type !== 'donor'
+            || ($donation->user_id !== $donor->id && $donation->donor_email !== $donor->email)
+        )) {
+            return $this->error('Anda tidak memiliki akses untuk melihat transaksi ini.', 403);
+        }
+
+        if ($donor && $donation->user_id === null && $donation->donor_email === $donor->email) {
+            $donation->user_id = $donor->id;
+            $donation->save();
+        }
+
         return $this->success($this->transformPublicDonation($donation, $donation->campaign, $method));
     }
 
@@ -575,15 +588,19 @@ class PublicPortalController extends BaseApiController
     public function loginDonor(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'email' => ['required', 'email'],
+            'identifier' => ['required', 'string', 'max:150'],
             'password' => ['required', 'string'],
         ]);
 
+        $identifier = trim($validated['identifier']);
         /** @var User|null $user */
-        $user = User::query()->where('email', $validated['email'])->first();
+        $user = User::query()
+            ->where('email', $identifier)
+            ->orWhere('phone', $identifier)
+            ->first();
 
         if (! $user || ! Hash::check($validated['password'], $user->password)) {
-            return $this->error('Email atau kata sandi tidak valid.', 401);
+            return $this->error('Email/nomor WhatsApp atau kata sandi tidak valid.', 401);
         }
 
         if ($user->user_type !== 'donor') {
