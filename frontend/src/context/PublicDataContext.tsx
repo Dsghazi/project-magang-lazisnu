@@ -561,10 +561,8 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       trxId: string,
       payload: { proofFile?: File | null; proofNote?: string }
     ): Promise<LocalDonationRecord | null> => {
-      if (!getStoredDonorToken()) {
-        throw new Error("Silakan login kembali sebelum mengirim konfirmasi pembayaran.");
-      }
-
+      // Guest transactions may still submit a proof. Account-owned records
+      // are protected by the backend and require the matching donor token.
       const res = await api.confirmPublicPayment(trxId, payload);
       let updatedRecord: LocalDonationRecord | null = null;
 
