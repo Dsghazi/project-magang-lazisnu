@@ -10,6 +10,7 @@ use App\Models\OrganizationProfile;
 use App\Services\ActivityLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ContentController extends BaseApiController
 {
@@ -94,6 +95,7 @@ class ContentController extends BaseApiController
             'campaign_slug' => ['nullable', 'string', 'max:160'],
             'cta_link' => ['nullable', 'string', 'max:255'],
             'bg_gradient' => ['required', 'string', 'max:180'],
+            'image_url' => ['nullable', 'string', 'max:500'],
             'sort_order' => ['integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
@@ -114,6 +116,7 @@ class ContentController extends BaseApiController
             'campaign_slug' => ['nullable', 'string', 'max:160'],
             'cta_link' => ['nullable', 'string', 'max:255'],
             'bg_gradient' => ['required', 'string', 'max:180'],
+            'image_url' => ['nullable', 'string', 'max:500'],
             'sort_order' => ['integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
@@ -128,6 +131,19 @@ class ContentController extends BaseApiController
         $banner->delete();
 
         return $this->success(null, 'Banner beranda berhasil dihapus.');
+    }
+
+    public function uploadBannerImage(Request $request): JsonResponse
+    {
+        $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ]);
+
+        $path = $request->file('image')->store('banners', 'public');
+
+        return $this->success([
+            'url' => Storage::disk('public')->url($path),
+        ], 'Foto banner berhasil diunggah.', 201);
     }
 
     public function storeStatistic(Request $request): JsonResponse
