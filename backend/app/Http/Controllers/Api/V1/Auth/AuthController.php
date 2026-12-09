@@ -44,7 +44,8 @@ class AuthController extends BaseApiController
         }
 
         $tokenName = $validated['device_name'] ?? 'admin-web';
-        $token = $user->createToken($tokenName, ['*'], now()->addHours(8))->plainTextToken;
+        // Sanctum expiration is disabled for this project; tokens are revoked on logout.
+        $token = $user->createToken($tokenName)->plainTextToken;
 
         $user->forceFill(['last_login_at' => now()])->save();
 
