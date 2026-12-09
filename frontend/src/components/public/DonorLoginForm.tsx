@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, LogIn, Mail } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
-import { api, ApiError } from "@/lib/api";
+import { api } from "@/lib/api";
 
 interface DonorLoginFormProps {
   onSuccess?: () => void;
@@ -48,6 +48,12 @@ export function DonorLoginForm({
       setPassword("");
       onSuccess?.();
       setDonorSession(res.data.donor, res.data.token, "login");
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Login gagal. Periksa kembali email/nomor WhatsApp dan kata sandi Anda."
+      );
     } finally {
       setSubmitting(false);
     }
