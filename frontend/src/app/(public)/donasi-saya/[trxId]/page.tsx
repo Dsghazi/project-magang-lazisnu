@@ -80,6 +80,8 @@ function DonationDetailContent() {
             paymentProofNote: res.data.payment_proof_note ?? null,
             paymentConfirmedAt: res.data.payment_confirmed_at ?? null,
             verifiedByAdmin: res.data.status === "verified",
+            cancelReason: res.data.cancel_reason ?? null,
+            cancelledAt: res.data.cancelled_at ?? null,
           });
         }
       })
