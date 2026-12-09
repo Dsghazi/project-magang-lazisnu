@@ -76,8 +76,11 @@ cp .env.example .env
 composer install
 php artisan key:generate
 php artisan migrate --seed
+php artisan storage:link
 php artisan serve --port=8000
 ```
+
+Untuk database yang sudah berisi data, setelah menarik perubahan terbaru cukup jalankan `php artisan migrate` (jangan gunakan `migrate:fresh` karena akan menghapus tabel dan data). Jalankan `php artisan storage:link` agar foto kampanye, banner, galeri, berita, dan bukti pembayaran yang tersimpan pada disk publik dapat diakses melalui web.
 
 API aktif di `http://localhost:8000/api/v1/health`.
 
