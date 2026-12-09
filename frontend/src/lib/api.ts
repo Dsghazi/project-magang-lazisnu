@@ -77,7 +77,7 @@ async function request<T>(
   path: string,
   options: RequestInit & { auth?: boolean; donorAuth?: boolean; timeoutMs?: number } = {}
 ): Promise<ApiResponse<T>> {
-  const { auth = false, donorAuth = false, timeoutMs = 12000, headers = {}, ...rest } = options;
+  const { auth = false, donorAuth = false, timeoutMs = 30000, headers = {}, ...rest } = options;
   const reqHeaders = new Headers(headers);
   reqHeaders.set("Accept", "application/json");
 
