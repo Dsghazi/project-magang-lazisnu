@@ -202,6 +202,8 @@ Route::prefix('v1')->group(function () {
                 ->middleware('permission:banners.manage');
             Route::put('/content/banners/{banner}', [ContentController::class, 'updateBanner'])
                 ->middleware('permission:banners.manage');
+            Route::post('/content/upload-image', [ContentController::class, 'uploadBannerImage'])
+                ->middleware('permission:banners.manage');
             Route::delete('/content/banners/{banner}', [ContentController::class, 'destroyBanner'])
                 ->middleware('permission:banners.manage');
             Route::post('/content/statistics', [ContentController::class, 'storeStatistic'])
