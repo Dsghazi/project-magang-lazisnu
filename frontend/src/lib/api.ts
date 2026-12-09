@@ -182,6 +182,8 @@ export const api = {
       payment_proof_url?: string | null;
       payment_proof_note?: string | null;
       payment_confirmed_at?: string | null;
+      cancel_reason?: string | null;
+      cancelled_at?: string | null;
     }>("/public/donations", {
       method: "POST",
       donorAuth: true,
@@ -286,7 +288,7 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  loginDonor: (body: { email: string; password: string }) =>
+  loginDonor: (body: { identifier: string; password: string }) =>
     request<{
       token: string;
       user_type: string;
@@ -321,6 +323,8 @@ export const api = {
         payment_proof_url?: string | null;
         payment_proof_note?: string | null;
         payment_confirmed_at?: string | null;
+        cancel_reason?: string | null;
+        cancelled_at?: string | null;
       }>;
     }>("/public/donors/me", { donorAuth: true }),
 
