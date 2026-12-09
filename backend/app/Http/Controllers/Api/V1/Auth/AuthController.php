@@ -44,7 +44,7 @@ class AuthController extends BaseApiController
         }
 
         $tokenName = $validated['device_name'] ?? 'admin-web';
-        $token = $user->createToken($tokenName)->plainTextToken;
+        $token = $user->createToken($tokenName, ['*'], now()->addHours(8))->plainTextToken;
 
         $user->forceFill(['last_login_at' => now()])->save();
 
