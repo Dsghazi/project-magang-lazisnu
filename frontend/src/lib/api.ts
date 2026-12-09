@@ -77,7 +77,7 @@ async function request<T>(
   path: string,
   options: RequestInit & { auth?: boolean; donorAuth?: boolean } = {}
 ): Promise<ApiResponse<T>> {
-  const { auth = false, donorAuth = false, headers = {}, ...rest } = options;
+  const { auth = false, donorAuth = false, timeoutMs = 12000, headers = {}, ...rest } = options;
   const reqHeaders = new Headers(headers);
   reqHeaders.set("Accept", "application/json");
 
@@ -98,7 +98,7 @@ async function request<T>(
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   let res: Response;
   try {
@@ -110,7 +110,7 @@ async function request<T>(
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") {
       throw new ApiError(
-        "Waktu koneksi ke server habis (timeout). Pastikan backend Laravel dan database MySQL aktif.",
+        "Server tidak merespons dalam batas waktu permintaan. Sesi akun Anda tidak diakhiri; silakan coba kembali.",
         408
       );
     }
@@ -236,6 +236,7 @@ export const api = {
       method: "POST",
       donorAuth: true,
       body: formData,
+      timeoutMs: 60000,
     });
   },
 
@@ -664,6 +665,7 @@ export const api = {
       method: "POST",
       auth: true,
       body: fd,
+      timeoutMs: 90000,
     });
   },
 
@@ -785,6 +787,7 @@ export const api = {
       method: "POST",
       auth: true,
       body: fd,
+      timeoutMs: 90000,
     });
   },
 
@@ -883,6 +886,7 @@ export const api = {
       method: "POST",
       auth: true,
       body: formData,
+      timeoutMs: 90000,
     });
   },
 
