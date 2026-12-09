@@ -244,6 +244,7 @@ export interface BannerItem {
   campaign_slug?: string | null;
   cta_link?: string | null;
   bg_gradient: string;
+  image_url?: string | null;
 }
 
 export interface ImpactStatisticItem {
