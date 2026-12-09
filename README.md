@@ -13,7 +13,7 @@ Repository monorepo ini menggabungkan **Frontend (`frontend/`)** dan **Backend R
 | **Ghazi** | **Project Leader & System Architect** | Setup monorepo, fondasi Frontend & Backend, Design System, autentikasi, RBAC, integrasi & manajemen GitHub |
 | **Rafi** | **Frontend Developer** | Antarmuka Website Publik & Dashboard Admin, integrasi REST API ke UI, validasi form & responsivitas layar |
 | **Rahmat** | **Backend Developer** | Endpoint REST API CRUD, logika bisnis, upload media, validasi server & integrasi database MySQL |
-| **Rangga** | **Quality Control (QC / QA)** | Pengujian fungsional, responsivitas (HP/Tablet/Desktop), pengujian API & RBAC, bug report & sign-off rilis |
+| **Rangga** | **Quality Control (QC / QA)** | Pengujian fungsional, responsivitas (HP/Tablet/Desktop), pengujian API, bug report & sign-off rilis |
 
 ---
 
