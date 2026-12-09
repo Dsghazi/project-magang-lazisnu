@@ -75,7 +75,7 @@ export function setStoredDonorToken(token: string | null): void {
 
 async function request<T>(
   path: string,
-  options: RequestInit & { auth?: boolean; donorAuth?: boolean } = {}
+  options: RequestInit & { auth?: boolean; donorAuth?: boolean; timeoutMs?: number } = {}
 ): Promise<ApiResponse<T>> {
   const { auth = false, donorAuth = false, timeoutMs = 12000, headers = {}, ...rest } = options;
   const reqHeaders = new Headers(headers);
