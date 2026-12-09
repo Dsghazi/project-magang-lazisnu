@@ -212,7 +212,9 @@ export const api = {
       payment_proof_url?: string | null;
       payment_proof_note?: string | null;
       payment_confirmed_at?: string | null;
-    }>(`/public/donations/${encodeURIComponent(trxId)}`),
+      cancel_reason?: string | null;
+      cancelled_at?: string | null;
+    }>(`/public/donations/${encodeURIComponent(trxId)}`, { donorAuth: true }),
 
   confirmPublicPayment: (
     trxId: string,
@@ -232,6 +234,7 @@ export const api = {
       payment_confirmed_at?: string | null;
     }>(`/public/donations/${encodeURIComponent(trxId)}/confirm-payment`, {
       method: "POST",
+      donorAuth: true,
       body: formData,
     });
   },
@@ -244,6 +247,7 @@ export const api = {
       cancelled_at?: string | null;
     }>(`/public/donations/${encodeURIComponent(trxId)}/cancel`, {
       method: "POST",
+      donorAuth: true,
       body: JSON.stringify(body || {}),
     }),
 
@@ -837,6 +841,7 @@ export const api = {
     campaign_slug?: string;
     cta_link?: string;
     bg_gradient: string;
+    image_url?: string | null;
     sort_order: number;
     is_active?: boolean;
   }) =>
@@ -857,6 +862,7 @@ export const api = {
       campaign_slug?: string;
       cta_link?: string;
       bg_gradient: string;
+      image_url?: string | null;
       sort_order: number;
       is_active?: boolean;
     }
@@ -869,6 +875,16 @@ export const api = {
 
   deleteAdminBanner: (id: number | string) =>
     request<null>(`/admin/content/banners/${id}`, { method: "DELETE", auth: true }),
+
+  uploadAdminBannerImage: (file: File) => {
+    const formData = new FormData();
+    formData.append("image", file);
+    return request<{ url: string }>("/admin/content/upload-image", {
+      method: "POST",
+      auth: true,
+      body: formData,
+    });
+  },
 
   createAdminStatistic: (body: {
     label: string;
