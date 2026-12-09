@@ -100,7 +100,7 @@ interface PublicDataContextValue {
   }) => Promise<LocalDonationRecord>;
   confirmDonationPayment: (
     trxId: string,
-    payload: { proofFile?: File | null; proofNote?: string }
+    payload: { proofFile?: File | null; proofNote?: string; accessKey?: string | null }
   ) => Promise<LocalDonationRecord | null>;
   cancelDonation: (
     trxId: string,
