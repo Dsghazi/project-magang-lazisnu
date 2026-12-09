@@ -10,7 +10,7 @@ import React, {
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LAZISNU_FALLBACK_DATA } from "@/data/lazisnu";
-import { api } from "@/lib/api";
+import { api, getStoredDonorToken, setStoredDonorToken } from "@/lib/api";
 import { isDonationPending } from "@/lib/donationStatus";
 import { updateLocalDonorProfile } from "@/lib/donorAuth";
 import { useToast } from "@/context/ToastContext";
@@ -58,6 +58,7 @@ interface PublicDataContextValue {
   closeReceipt: () => void;
   // Donor Account & Pop-Up Modals (Login, Register, Logout, Feedback)
   donorAccount: DonorProfile | null;
+  donorStats: DonorAccountStats | null;
   donorAuthReady: boolean;
   isLoggingOut: boolean;
   donorLoginOpen: boolean;
@@ -73,8 +74,9 @@ interface PublicDataContextValue {
   closeAuthPopupNotice: () => void;
   setDonorSession: (
     donor: DonorProfile,
-    authMode?: "login" | "register" | "silent"
+    authModeOrToken?: "login" | "register" | "silent" | (string & {}) | null
   ) => void;
+  refreshDonorProfile: () => Promise<void>;
   updateDonorProfile: (updates: Partial<DonorProfile>) => DonorProfile | null;
   logoutDonor: () => void;
   // Interactive actions
@@ -129,6 +131,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const [myDonations, setMyDonations] = useState<LocalDonationRecord[]>([]);
   const [aamiinLiked, setAamiinLiked] = useState<Record<string, boolean>>({});
   const [donorAccount, setDonorAccount] = useState<DonorProfile | null>(null);
+  const [donorStats, setDonorStats] = useState<DonorAccountStats | null>(null);
   const [donorAuthReady, setDonorAuthReady] = useState<boolean>(false);
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
   const [donorLoginOpen, setDonorLoginOpen] = useState<boolean>(false);
@@ -300,7 +303,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const setDonorSession = useCallback(
     (
       donor: DonorProfile,
-      authMode: "login" | "register" | "silent" = "login"
+      authModeOrToken?: "login" | "register" | "silent" | (string & {}) | null
     ) => {
       setIsLoggingOut(false);
       setDonorAccount(donor);
@@ -310,16 +313,51 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       } catch {
         // ignore
       }
-      if (authMode !== "silent") {
+      if (
+        typeof authModeOrToken === "string" &&
+        authModeOrToken !== "login" &&
+        authModeOrToken !== "register" &&
+        authModeOrToken !== "silent"
+      ) {
+        setStoredDonorToken(authModeOrToken);
+      }
+      const mode: "login" | "register" | "silent" =
+        authModeOrToken === "register"
+          ? "register"
+          : authModeOrToken === "silent"
+          ? "silent"
+          : "login";
+      if (mode !== "silent") {
         setAuthPopupNotice({
           id: Date.now(),
-          type: authMode,
+          type: mode,
           donorName: donor.name,
         });
       }
     },
     []
   );
+
+  const refreshDonorProfile = useCallback(async () => {
+    if (!getStoredDonorToken()) return;
+    try {
+      const res = await api.getDonorProfile();
+      if (res.success && res.data) {
+        setDonorAccount(res.data.donor);
+        setDonorStats(res.data.stats);
+        try {
+          window.localStorage.setItem(
+            DONOR_SESSION_KEY,
+            JSON.stringify(res.data.donor)
+          );
+        } catch {
+          // ignore
+        }
+      }
+    } catch {
+      // keep existing local session when offline
+    }
+  }, []);
   const updateDonorProfile = useCallback(
     (updates: Partial<DonorProfile>): DonorProfile | null => {
       if (!donorAccount) return null;
@@ -349,6 +387,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     }
     setDonorAccount(null);
     setDonorStats(null);
+    setStoredDonorToken(null);
     try {
       window.localStorage.removeItem(DONOR_SESSION_KEY);
     } catch {
@@ -670,6 +709,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         receiptRecord,
         closeReceipt,
         donorAccount,
+        donorStats,
         donorAuthReady,
         isLoggingOut,
         donorLoginOpen,
@@ -684,6 +724,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         authPopupNotice,
         closeAuthPopupNotice,
         setDonorSession,
+        refreshDonorProfile,
         updateDonorProfile,
         logoutDonor,
         myDonations,

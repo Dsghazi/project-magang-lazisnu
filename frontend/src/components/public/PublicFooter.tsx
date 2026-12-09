@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { ExternalLink, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 import { buildOfficeMapsUrl, DEFAULT_OFFICE_ADDRESS } from "@/lib/maps";
 
