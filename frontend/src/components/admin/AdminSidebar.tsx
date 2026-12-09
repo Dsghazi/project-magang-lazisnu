@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -8,6 +9,7 @@ import {
   Calculator,
   ExternalLink,
   HeartHandshake,
+  HelpCircle,
   LayoutDashboard,
   Newspaper,
   Palette,
@@ -63,6 +65,11 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     icon: Building2,
   },
   {
+    href: "/admin/faqs",
+    label: "Kelola FAQ",
+    icon: HelpCircle,
+  },
+  {
     href: "/admin/settings",
     label: "Pesan & Pengaturan",
     icon: Settings,
@@ -88,8 +95,14 @@ export function AdminSidebar({
       {/* Brand Header */}
       <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
         <Link href="/admin" className="flex items-center gap-2.5" onClick={onCloseMobile}>
-          <div className="w-10 h-10 rounded-xl bg-white/15 border border-amber-400/50 flex items-center justify-center font-heading font-extrabold text-sm text-white shadow-xs">
-            NU
+          <div className="w-10 h-10 rounded-xl bg-white border border-amber-400/60 p-0.5 flex items-center justify-center overflow-hidden shadow-xs shrink-0">
+            <Image
+              src="/images/logo-lazisnu-jombang.webp"
+              alt="Logo NU Care-LAZISNU Kabupaten Jombang"
+              width={40}
+              height={40}
+              className="w-full h-full object-contain"
+            />
           </div>
           <div>
             <p className="font-heading font-extrabold text-sm leading-tight">

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -18,30 +19,16 @@ import { Button } from "@/components/ui";
 
 function LazisnuEmblem() {
   return (
-    <svg
-      viewBox="0 0 64 64"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="w-12 h-12 shrink-0"
-      aria-hidden="true"
-    >
-      <rect width="64" height="64" rx="16" fill="#006837" />
-      <circle cx="32" cy="32" r="24" stroke="#D97706" strokeWidth="1.8" strokeOpacity="0.85" />
-      <circle cx="32" cy="32" r="19" stroke="#FFFFFF" strokeWidth="1" strokeOpacity="0.35" strokeDasharray="3 3" />
-      <text
-        x="32"
-        y="37"
-        textAnchor="middle"
-        fill="#FFFFFF"
-        fontSize="16"
-        fontWeight="800"
-        fontFamily="sans-serif"
-        letterSpacing="0.5"
-      >
-        NU
-      </text>
-      <circle cx="32" cy="12" r="2.2" fill="#F59E0B" />
-    </svg>
+    <div className="w-12 h-12 rounded-2xl bg-white border border-emerald-100 shadow-sm p-1 flex items-center justify-center overflow-hidden shrink-0">
+      <Image
+        src="/images/logo-lazisnu-jombang.webp"
+        alt="Logo NU Care-LAZISNU Kabupaten Jombang"
+        width={48}
+        height={48}
+        priority
+        className="w-full h-full object-contain"
+      />
+    </div>
   );
 }
 

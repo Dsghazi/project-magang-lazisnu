@@ -1,28 +1,22 @@
 "use client";
 
 import React from "react";
+import { MapPin } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 import { calcProgress, formatRupiah } from "@/lib/format";
+import { buildLocationMapsUrl } from "@/lib/maps";
 
 export default function KampanyePage() {
   const {
     data,
-    searchQuery,
     selectedCategory,
     setSelectedCategory,
     openCampaignDetail,
   } = usePublicData();
 
-  const q = searchQuery.toLowerCase().trim();
-  const list = data.campaigns.filter((c) => {
-    const matchCat = selectedCategory === "Semua" || c.category === selectedCategory;
-    const matchQ =
-      !q ||
-      c.title.toLowerCase().includes(q) ||
-      c.location.toLowerCase().includes(q) ||
-      c.category.toLowerCase().includes(q);
-    return matchCat && matchQ;
-  });
+  const list = data.campaigns.filter(
+    (c) => selectedCategory === "Semua" || c.category === selectedCategory
+  );
 
   return (
     <div className="flex-1 p-4 space-y-4">
@@ -69,11 +63,21 @@ export default function KampanyePage() {
                 />
               </div>
               <div className="p-3.5 space-y-2">
-                <div className="flex items-center justify-between text-[10px]">
-                  <span className="font-bold bg-emerald-50 text-[#006837] px-2 py-0.5 rounded-full">
+                <div className="flex items-center justify-between gap-2 text-[10px]">
+                  <span className="font-bold bg-emerald-50 text-[#006837] px-2 py-0.5 rounded-full shrink-0">
                     {c.category}
                   </span>
-                  <span className="text-slate-400">{c.location}</span>
+                  <a
+                    href={buildLocationMapsUrl(c.location)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    title={`Buka lokasi ${c.location} di Google Maps`}
+                    className="inline-flex items-center gap-1 text-slate-500 hover:text-[#006837] hover:underline truncate transition"
+                  >
+                    <MapPin className="w-3 h-3 text-[#006837] shrink-0" />
+                    <span className="truncate">{c.location}</span>
+                  </a>
                 </div>
                 <h3 className="font-heading font-bold text-sm text-slate-900 leading-snug">
                   {c.title}

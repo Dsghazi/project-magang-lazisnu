@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Admin\ContentController;
 use App\Http\Controllers\Api\V1\Admin\DashboardController;
 use App\Http\Controllers\Api\V1\Admin\DonationController;
 use App\Http\Controllers\Api\V1\Admin\DonorController;
+use App\Http\Controllers\Api\V1\Admin\FaqController;
 use App\Http\Controllers\Api\V1\Admin\PublicationController;
 use App\Http\Controllers\Api\V1\Admin\RoleController;
 use App\Http\Controllers\Api\V1\Admin\SettingController;
@@ -41,6 +42,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/prayers/{donation}/aamiin', [PublicPortalController::class, 'incrementAamiin']);
         Route::get('/news', [PublicPortalController::class, 'news']);
         Route::get('/news/{slug}', [PublicPortalController::class, 'newsDetail']);
+        Route::get('/faqs', [PublicPortalController::class, 'faqs']);
+        Route::get('/contact-responses', [PublicPortalController::class, 'contactResponses']);
         Route::post('/contact', [PublicPortalController::class, 'storeContactMessage']);
         Route::post('/donors/register', [PublicPortalController::class, 'registerDonor']);
         Route::post('/donors/login', [PublicPortalController::class, 'loginDonor'])->middleware('throttle:15,1');
@@ -210,9 +213,21 @@ Route::prefix('v1')->group(function () {
             // Pesan Kontak Masuk (Modul 7)
             Route::get('/contact-messages', [ContactMessageController::class, 'index'])
                 ->middleware('permission:content.manage');
+            Route::post('/contact-messages/{contactMessage}/reply', [ContactMessageController::class, 'reply'])
+                ->middleware('permission:content.manage');
             Route::patch('/contact-messages/{contactMessage}/status', [ContactMessageController::class, 'updateStatus'])
                 ->middleware('permission:content.manage');
             Route::delete('/contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])
+                ->middleware('permission:content.manage');
+
+            // Manajemen FAQ
+            Route::get('/faqs', [FaqController::class, 'index'])
+                ->middleware('permission:content.manage');
+            Route::post('/faqs', [FaqController::class, 'store'])
+                ->middleware('permission:content.manage');
+            Route::put('/faqs/{faq}', [FaqController::class, 'update'])
+                ->middleware('permission:content.manage');
+            Route::delete('/faqs/{faq}', [FaqController::class, 'destroy'])
                 ->middleware('permission:content.manage');
         });
 });

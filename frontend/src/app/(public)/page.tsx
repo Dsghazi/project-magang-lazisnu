@@ -1,36 +1,79 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  Calculator,
+  HelpCircle,
+  MapPin,
+  Newspaper,
+  Search,
+  X,
+} from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 import { ZisBagIcon, type ZisBagVariant } from "@/components/public/ZisBagIcon";
 import { calcProgress, formatRupiah } from "@/lib/format";
+import { buildLocationMapsUrl } from "@/lib/maps";
 
 const HOME_ZIS_MENU: {
   slug: ZisBagVariant;
   label: string;
+  subtitle: string;
+  keywords: string;
   href: string;
 }[] = [
-  { slug: "zakat-fitrah", label: "ZAKAT FITRAH", href: "/form-sedekah?jenis=zakat%20fitrah" },
-  { slug: "zakat-maal", label: "ZAKAT MAAL", href: "/form-sedekah?jenis=zakat%20maal" },
-  { slug: "sedekah", label: "SEDEKAH", href: "/form-sedekah?jenis=sedekah" },
-  { slug: "fidyah", label: "FIDYAH", href: "/form-sedekah?jenis=fidyah" },
+  {
+    slug: "zakat-fitrah",
+    label: "ZAKAT FITRAH",
+    subtitle: "Tunaikan kewajiban zakat fitrah Ramadhan per jiwa",
+    keywords: "zakat fitrah beras ramadhan jiwa makanan pokok",
+    href: "/form-sedekah?jenis=zakat%20fitrah",
+  },
+  {
+    slug: "zakat-maal",
+    label: "ZAKAT MAAL",
+    subtitle: "Zakat harta, penghasilan, emas & perdagangan 2,5%",
+    keywords: "zakat maal mal harta penghasilan profesi emas tabungan perdagangan 2.5% nisab",
+    href: "/form-sedekah?jenis=zakat%20maal",
+  },
+  {
+    slug: "sedekah",
+    label: "SEDEKAH",
+    subtitle: "Berbagi infak & sedekah kebaikan kapan saja",
+    keywords: "sedekah infak infaq shodaqoh shadaqah amal jariyah donasi umum",
+    href: "/form-sedekah?jenis=sedekah",
+  },
+  {
+    slug: "fidyah",
+    label: "FIDYAH",
+    subtitle: "Tunaikan fidyah pengganti puasa untuk kaum dhuafa",
+    keywords: "fidyah puasa pengganti makan dhuafa fakir miskin",
+    href: "/form-sedekah?jenis=fidyah",
+  },
+];
+
+const QUICK_SEARCH_SUGGESTIONS = [
+  "Zakat Fitrah",
+  "Zakat Maal",
+  "Sedekah",
+  "Fidyah",
+  "Kalkulator",
+  "UMKM",
 ];
 
 export default function HomePage() {
   const router = useRouter();
   const {
     data,
-    searchQuery,
     selectedCategory,
     setSelectedCategory,
     openCampaignDetail,
-    aamiinLiked,
-    toggleAamiin,
   } = usePublicData();
 
   const [carouselIdx, setCarouselIdx] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Auto-slide banner tiap 5 detik (sama seperti prototipe tim)
   useEffect(() => {
@@ -41,19 +84,68 @@ export default function HomePage() {
     return () => clearInterval(timer);
   }, [data.banners.length]);
 
+  const trimmedQuery = searchQuery.trim();
+  const normalizedQuery = trimmedQuery.toLowerCase();
+  const isSearching = normalizedQuery.length > 0;
+
+  const searchResults = useMemo(() => {
+    if (!normalizedQuery) {
+      return {
+        zis: [],
+        showCalculator: false,
+        campaigns: [],
+        news: [],
+        faqs: [],
+        total: 0,
+      };
+    }
+
+    const terms = normalizedQuery.split(/\s+/).filter(Boolean);
+    const matchesText = (haystack: string) => {
+      const lower = haystack.toLowerCase();
+      return terms.every((term) => lower.includes(term));
+    };
+
+    const zis = HOME_ZIS_MENU.filter((item) =>
+      matchesText(`${item.label} ${item.subtitle} ${item.keywords}`)
+    );
+
+    const showCalculator = matchesText(
+      "kalkulator zakat hitung nisab haul penghasilan emas maal fitrah fidyah"
+    );
+
+    const campaigns = data.campaigns.filter((c) =>
+      matchesText(
+        `${c.title} ${c.category} ${c.location} ${c.badge || ""} ${c.story || ""}`
+      )
+    );
+
+    const news = (data.news || []).filter((n) =>
+      matchesText(`${n.title} ${n.category} ${n.summary}`)
+    );
+
+    const faqs = (data.faqs || [])
+      .filter((f) => f.is_active !== false)
+      .filter((f) =>
+        matchesText(`${f.question} ${f.answer} ${f.category || ""}`)
+      )
+      .slice(0, 4);
+
+    const total =
+      zis.length +
+      (showCalculator ? 1 : 0) +
+      campaigns.length +
+      news.length +
+      faqs.length;
+
+    return { zis, showCalculator, campaigns, news, faqs, total };
+  }, [normalizedQuery, data.campaigns, data.news, data.faqs]);
+
   const urgentCampaigns = data.campaigns.filter((c) => c.urgent);
 
-  const q = searchQuery.toLowerCase().trim();
-  const filteredCampaigns = data.campaigns.filter((c) => {
-    const matchCat =
-      selectedCategory === "Semua" || c.category === selectedCategory;
-    const matchQuery =
-      !q ||
-      c.title.toLowerCase().includes(q) ||
-      c.location.toLowerCase().includes(q) ||
-      c.category.toLowerCase().includes(q);
-    return matchCat && matchQuery;
-  });
+  const filteredCampaigns = data.campaigns.filter(
+    (c) => selectedCategory === "Semua" || c.category === selectedCategory
+  );
 
   const handleBannerAction = (actionType: string, campaignSlug?: string | null) => {
     if (actionType === "kalkulator") {
@@ -65,8 +157,270 @@ export default function HomePage() {
 
   return (
     <div className="flex-1">
-      {/* Hero Carousel Banner */}
-      <section className="bg-gradient-to-b from-[#006837] to-slate-50 pt-1 pb-3 px-4">
+      {/* Pencarian Beranda Awal */}
+      <section className="living-emerald-surface px-3 sm:px-4 pt-0.5 pb-3">
+        <form
+          role="search"
+          onSubmit={(e) => e.preventDefault()}
+          className="relative"
+        >
+          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setSearchQuery("");
+            }}
+            placeholder="Cari program zakat, infak, sedekah, atau fidyah..."
+            aria-label="Cari program zakat, infak, sedekah, atau fidyah"
+            className="w-full bg-white/95 backdrop-blur-sm text-slate-800 placeholder-slate-400 text-xs rounded-full pl-9 pr-9 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-400/90 shadow-inner transition-all duration-300"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer transition"
+              aria-label="Hapus pencarian"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
+        </form>
+      </section>
+
+      {isSearching ? (
+        /* Panel Hasil Pencarian Langsung */
+        <section className="px-4 py-4 space-y-4 bg-slate-50 min-h-[60vh]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[11px] text-slate-500">
+                Hasil pencarian untuk{" "}
+                <strong className="text-slate-900">&ldquo;{trimmedQuery}&rdquo;</strong>
+              </p>
+              <p className="text-[11px] font-semibold text-[#006837]">
+                {searchResults.total} hasil ditemukan
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:border-emerald-300 hover:text-[#006837] px-3 py-1.5 rounded-xl cursor-pointer transition shrink-0"
+            >
+              Reset
+            </button>
+          </div>
+
+          {searchResults.total === 0 ? (
+            <div className="bg-white rounded-2xl p-6 text-center border border-dashed border-slate-200 space-y-3">
+              <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 mx-auto flex items-center justify-center">
+                <Search className="w-5 h-5" />
+              </div>
+              <div>
+                <p className="font-heading font-bold text-sm text-slate-800">
+                  Program atau layanan tidak ditemukan
+                </p>
+                <p className="text-xs text-slate-500 mt-1">
+                  Coba kata kunci lain seperti zakat, sedekah, fidyah, atau pilih saran di bawah:
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center gap-1.5 pt-1">
+                {QUICK_SEARCH_SUGGESTIONS.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => setSearchQuery(term)}
+                    className="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#006837] hover:bg-emerald-100 border border-emerald-200/70 cursor-pointer transition"
+                  >
+                    {term}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {/* Hasil Layanan ZIS & Kalkulator */}
+              {(searchResults.zis.length > 0 || searchResults.showCalculator) && (
+                <div className="space-y-2">
+                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#006837]">
+                    Layanan ZIS &amp; Fitur
+                  </h3>
+                  <div className="space-y-2">
+                    {searchResults.zis.map((item) => (
+                      <Link
+                        key={item.slug}
+                        href={item.href}
+                        className="zis-card flex items-center gap-3 p-3 rounded-2xl"
+                      >
+                        <div className="zis-icon-wrap shrink-0 relative z-10">
+                          <ZisBagIcon variant={item.slug} className="w-10 h-10 relative z-10" />
+                        </div>
+                        <div className="flex-1 min-w-0 relative z-10">
+                          <p className="font-heading font-extrabold text-xs text-[#006837]">
+                            {item.label}
+                          </p>
+                          <p className="text-[11px] text-slate-600 line-clamp-1 mt-0.5">
+                            {item.subtitle}
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-[#006837] shrink-0 relative z-10" />
+                      </Link>
+                    ))}
+                    {searchResults.showCalculator && (
+                      <Link
+                        href="/kalkulator"
+                        className="bg-white flex items-center gap-3 p-3 rounded-2xl border border-emerald-100 hover:border-emerald-300 shadow-sm transition"
+                      >
+                        <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0">
+                          <Calculator className="w-5 h-5" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-heading font-extrabold text-xs text-slate-900">
+                            Kalkulator Zakat Maal &amp; Penghasilan
+                          </p>
+                          <p className="text-[11px] text-slate-500 mt-0.5">
+                            Hitung kewajiban zakat 2,5% otomatis sesuai nisab emas
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-[#006837] shrink-0" />
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Hasil Program / Kampanye Donasi */}
+              {searchResults.campaigns.length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#006837]">
+                    Program &amp; Kampanye Donasi ({searchResults.campaigns.length})
+                  </h3>
+                  <div className="space-y-2.5">
+                    {searchResults.campaigns.map((c) => {
+                      const pct = calcProgress(c.collected, c.target);
+                      return (
+                        <div
+                          key={c.slug}
+                          onClick={() => openCampaignDetail(c)}
+                          className="campaign-card group flex gap-3 bg-white p-2.5 rounded-2xl border border-slate-100 shadow-sm cursor-pointer"
+                        >
+                          <div className="w-24 h-22 rounded-xl overflow-hidden bg-slate-200 shrink-0 relative">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={c.image}
+                              alt={c.title}
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                              loading="lazy"
+                            />
+                            <span className="absolute bottom-1 left-1 bg-black/65 text-white text-[9px] px-1.5 py-0.5 rounded">
+                              {c.category}
+                            </span>
+                          </div>
+                          <div className="flex-1 flex flex-col justify-between min-w-0">
+                            <div>
+                              <a
+                                href={buildLocationMapsUrl(c.location)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                onClick={(e) => e.stopPropagation()}
+                                className="inline-flex items-center gap-1 max-w-full text-[10px] text-slate-500 hover:text-[#006837] hover:underline"
+                              >
+                                <MapPin className="w-3 h-3 text-[#006837] shrink-0" />
+                                <span className="truncate">{c.location}</span>
+                              </a>
+                              <h4 className="font-heading font-bold text-xs text-slate-900 line-clamp-2 leading-snug mt-0.5">
+                                {c.title}
+                              </h4>
+                            </div>
+                            <div>
+                              <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                                <div
+                                  className="progress-fill bg-[#006837] h-full rounded-full"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                              <div className="flex items-center justify-between mt-1 text-[11px]">
+                                <strong className="text-[#006837]">
+                                  {formatRupiah(c.collected)}
+                                </strong>
+                                <span className="text-slate-400 text-[10px]">
+                                  {c.days_left} hari lagi
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Hasil Kabar & Berita */}
+              {searchResults.news.length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#006837]">
+                    Kabar &amp; Berita ({searchResults.news.length})
+                  </h3>
+                  <div className="space-y-2">
+                    {searchResults.news.map((n) => (
+                      <Link
+                        key={n.slug}
+                        href={`/berita/${n.slug}`}
+                        className="flex items-center gap-3 bg-white p-3 rounded-2xl border border-slate-100 hover:border-emerald-200 shadow-sm transition"
+                      >
+                        <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0">
+                          <Newspaper className="w-4 h-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-heading font-bold text-xs text-slate-900 line-clamp-1">
+                            {n.title}
+                          </p>
+                          <p className="text-[11px] text-slate-500 line-clamp-1 mt-0.5">
+                            {n.category} • {n.date}
+                          </p>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Hasil FAQ / Bantuan */}
+              {searchResults.faqs.length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#006837]">
+                    Pertanyaan Umum (FAQ)
+                  </h3>
+                  <div className="space-y-2">
+                    {searchResults.faqs.map((faq) => (
+                      <Link
+                        key={faq.id}
+                        href="/faq"
+                        className="flex items-start gap-2.5 bg-white p-3 rounded-2xl border border-slate-100 hover:border-emerald-200 shadow-sm transition"
+                      >
+                        <HelpCircle className="w-4 h-4 text-[#006837] shrink-0 mt-0.5" />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-heading font-bold text-xs text-slate-900 leading-snug">
+                            {faq.question}
+                          </p>
+                          <p className="text-[11px] text-slate-500 line-clamp-2 mt-0.5">
+                            {faq.answer}
+                          </p>
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      ) : (
+        <>
+          {/* Hero Carousel Banner */}
+          <section className="bg-gradient-to-b from-[#006837] to-slate-50 pt-1 pb-3 px-4">
         <div className="relative overflow-hidden rounded-2xl shadow-lg bg-emerald-900 ring-1 ring-white/15">
           <div
             className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -274,7 +628,7 @@ export default function HomePage() {
                 Program tidak ditemukan
               </p>
               <p className="text-xs text-slate-400 mt-1">
-                Coba kata kunci atau kategori lainnya
+                Coba pilih kategori lainnya
               </p>
             </div>
           ) : (
@@ -300,7 +654,17 @@ export default function HomePage() {
                   </div>
                   <div className="flex-1 flex flex-col justify-between min-w-0">
                     <div>
-                      <p className="text-[10px] text-slate-500 truncate">{c.location}</p>
+                      <a
+                        href={buildLocationMapsUrl(c.location)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        title={`Buka lokasi ${c.location} di Google Maps`}
+                        className="inline-flex items-center gap-1 max-w-full text-[10px] text-slate-500 hover:text-[#006837] hover:underline transition"
+                      >
+                        <MapPin className="w-3 h-3 text-[#006837] shrink-0" />
+                        <span className="truncate">{c.location}</span>
+                      </a>
                       <h3 className="font-heading font-bold text-xs text-slate-900 line-clamp-2 leading-snug mt-0.5">
                         {c.title}
                       </h3>
@@ -331,61 +695,8 @@ export default function HomePage() {
           )}
         </div>
       </section>
-
-      {/* Doa-Doa #OrangBaik (Interaktif Aamiin) */}
-      <section className="py-4 px-4 bg-slate-50 border-t border-slate-200/70">
-        <div className="mb-3">
-          <h2 className="font-heading font-bold text-base text-slate-900">
-            Doa-Doa #OrangBaik Jombang
-          </h2>
-          <p className="text-xs text-slate-500">
-            Klik Aamiin untuk mengaminkan doa sesama donatur
-          </p>
-        </div>
-        <div className="space-y-2.5">
-          {data.prayers.map((p) => {
-            const liked = Boolean(aamiinLiked[p.id]);
-            const count = p.aamiin_count + (liked ? 1 : 0);
-            return (
-              <div
-                key={p.id}
-                className="prayer-card bg-white p-3.5 rounded-2xl border border-slate-100 shadow-sm"
-              >
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-emerald-100 text-[#006837] font-bold text-xs flex items-center justify-center shrink-0">
-                    {p.name.charAt(0)}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-bold text-xs text-slate-800 truncate">{p.name}</p>
-                    <p className="text-[10px] text-slate-400 truncate">
-                      {p.time} • {p.campaign_title}
-                    </p>
-                  </div>
-                </div>
-                <p className="text-xs text-slate-600 mt-2 leading-relaxed">
-                  &ldquo;{p.message}&rdquo;
-                </p>
-                <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400">
-                    {count} orang mengaminkan
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => toggleAamiin(p.id)}
-                    className={`aamiin-btn inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer ${
-                      liked
-                        ? "liked bg-[#006837] text-white"
-                        : "bg-emerald-50 text-[#006837] hover:bg-emerald-100"
-                    }`}
-                  >
-                    <span>🤲 Aamiin</span>
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+        </>
+      )}
     </div>
   );
 }

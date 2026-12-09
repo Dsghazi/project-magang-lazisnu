@@ -1,10 +1,12 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   Building2,
   ChevronRight,
+  ExternalLink,
   HelpCircle,
   Mail,
   MapPin,
@@ -13,10 +15,14 @@ import {
   Smartphone,
 } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
+import { buildOfficeMapsUrl, DEFAULT_OFFICE_ADDRESS } from "@/lib/maps";
 
 export default function TentangPage() {
   const { data } = usePublicData();
   const s = data.settings;
+
+  const officeAddress = s.office_address || DEFAULT_OFFICE_ADDRESS;
+  const officeMapsHref = buildOfficeMapsUrl(officeAddress, s.office_maps_url);
 
   const waHref = `https://wa.me/${s.whatsapp_number || "628986045000"}?text=${encodeURIComponent(
     "Assalamualaikum Admin LAZISNU Jombang, saya ingin konsultasi ZIS"
@@ -26,8 +32,14 @@ export default function TentangPage() {
     <div className="flex-1 p-4 space-y-4">
       <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#006837] text-white flex items-center justify-center font-heading font-extrabold text-lg shrink-0">
-            NU
+          <div className="w-12 h-12 rounded-2xl bg-white border border-emerald-100 shadow-xs p-1 flex items-center justify-center overflow-hidden shrink-0">
+            <Image
+              src="/images/logo-lazisnu-jombang.webp"
+              alt="Logo NU Care-LAZISNU Kabupaten Jombang"
+              width={48}
+              height={48}
+              className="w-full h-full object-contain"
+            />
           </div>
           <div>
             <h2 className="font-heading font-bold text-base text-slate-900">
@@ -46,13 +58,19 @@ export default function TentangPage() {
         </p>
 
         <div className="pt-2 border-t border-slate-100 space-y-2.5 text-xs">
-          <div className="flex items-start gap-2.5">
-            <MapPin className="w-4 h-4 text-[#006837] shrink-0 mt-0.5" />
-            <span className="text-slate-700">
-              {s.office_address ||
-                "Gedung PC. NU CARE (eks Kantor PCNU Jombang), Jl. Gatot Subroto, Jelakombo, Kec. Jombang, Kab. Jombang, Jawa Timur 61481"}
+          <a
+            href={officeMapsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Buka lokasi kantor di Google Maps"
+            className="group flex items-start gap-2.5 text-slate-700 hover:text-[#006837] transition"
+          >
+            <MapPin className="w-4 h-4 text-[#006837] shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+            <span className="group-hover:underline leading-relaxed">
+              {officeAddress}
+              <ExternalLink className="w-3 h-3 inline-block ml-1 opacity-60 group-hover:opacity-100 align-text-top" />
             </span>
-          </div>
+          </a>
           <div className="flex items-center gap-2.5">
             <Phone className="w-4 h-4 text-[#006837] shrink-0" />
             <span className="text-slate-700">
@@ -124,10 +142,10 @@ export default function TentangPage() {
             </div>
             <div>
               <p className="font-bold text-xs text-slate-900">
-                Kontak &amp; Formulir Pesan
+                Kontak &amp; Tanggapan
               </p>
               <p className="text-[11px] text-slate-500">
-                Kirim pesan atau jadwalkan jemput zakat
+                Kirim pesan, jadwalkan jemput zakat &amp; lihat tanggapan admin
               </p>
             </div>
           </div>

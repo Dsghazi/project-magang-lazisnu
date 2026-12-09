@@ -4,23 +4,23 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, LogIn, Mail } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
-import { useToast } from "@/context/ToastContext";
 import { api, ApiError } from "@/lib/api";
 import { authenticateLocalDonor } from "@/lib/donorAuth";
 
 interface DonorLoginFormProps {
   onSuccess?: () => void;
   onNavigateRegister?: () => void;
+  onSwitchToRegister?: () => void;
   registerHref?: string;
 }
 
 export function DonorLoginForm({
   onSuccess,
   onNavigateRegister,
+  onSwitchToRegister,
   registerHref = "/daftar",
 }: DonorLoginFormProps) {
   const { setDonorSession } = usePublicData();
-  const { showToast } = useToast();
 
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -47,11 +47,10 @@ export function DonorLoginForm({
       if (trimmed.includes("@")) {
         try {
           const res = await api.loginDonor({ email: trimmed, password });
-          setDonorSession(res.data.donor);
-          showToast(`Selamat datang kembali, ${res.data.donor.name}!`, "success");
           setIdentifier("");
           setPassword("");
           onSuccess?.();
+          setDonorSession(res.data.donor, "login");
           return;
         } catch (err) {
           if (
@@ -60,11 +59,10 @@ export function DonorLoginForm({
           ) {
             const localMatch = authenticateLocalDonor(trimmed, password);
             if (localMatch) {
-              setDonorSession(localMatch);
-              showToast(`Selamat datang kembali, ${localMatch.name}!`, "success");
               setIdentifier("");
               setPassword("");
               onSuccess?.();
+              setDonorSession(localMatch, "login");
               return;
             }
             setErrorMsg(
@@ -78,11 +76,10 @@ export function DonorLoginForm({
 
       const localFound = authenticateLocalDonor(trimmed, password);
       if (localFound) {
-        setDonorSession(localFound);
-        showToast(`Selamat datang kembali, ${localFound.name}!`, "success");
         setIdentifier("");
         setPassword("");
         onSuccess?.();
+        setDonorSession(localFound, "login");
         return;
       }
 
@@ -164,7 +161,7 @@ export function DonorLoginForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full py-3.5 rounded-xl bg-[#006837] hover:bg-[#0A4D2E] disabled:opacity-60 text-white font-bold text-sm shadow-md shadow-emerald-900/15 inline-flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
+        className="cta-glow-btn w-full py-3.5 rounded-xl bg-[#006837] hover:bg-[#0A4D2E] disabled:opacity-60 text-white font-bold text-sm shadow-md shadow-emerald-900/15 inline-flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
       >
         {submitting ? (
           <>
@@ -182,13 +179,23 @@ export function DonorLoginForm({
       <div className="pt-2 border-t border-slate-100 text-center">
         <p className="text-xs text-slate-500">
           Belum punya akun?{" "}
-          <Link
-            href={registerHref}
-            onClick={onNavigateRegister}
-            className="font-bold text-[#006837] hover:underline"
-          >
-            Daftar di sini
-          </Link>
+          {onSwitchToRegister ? (
+            <button
+              type="button"
+              onClick={onSwitchToRegister}
+              className="font-bold text-[#006837] hover:underline cursor-pointer"
+            >
+              Daftar di sini
+            </button>
+          ) : (
+            <Link
+              href={registerHref}
+              onClick={onNavigateRegister}
+              className="font-bold text-[#006837] hover:underline"
+            >
+              Daftar di sini
+            </Link>
+          )}
         </p>
       </div>
     </form>

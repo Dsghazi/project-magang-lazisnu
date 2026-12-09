@@ -32,7 +32,7 @@ class ContactMessageController extends BaseApiController
 
         $contactMessage->update([
             'status' => $validated['status'],
-            'replied_at' => $validated['status'] === 'replied' ? now() : $contactMessage->replied_at,
+            'replied_at' => $validated['status'] === 'replied' ? ($contactMessage->replied_at ?? now()) : $contactMessage->replied_at,
         ]);
 
         ActivityLogger::record(
@@ -44,6 +44,35 @@ class ContactMessageController extends BaseApiController
         );
 
         return $this->success($contactMessage->fresh(), 'Status pesan berhasil diperbarui.');
+    }
+
+    public function reply(Request $request, ContactMessage $contactMessage): JsonResponse
+    {
+        $validated = $request->validate([
+            'admin_reply' => ['required', 'string', 'max:3000'],
+            'is_public' => ['sometimes', 'boolean'],
+        ]);
+
+        $isPublic = array_key_exists('is_public', $validated)
+            ? (bool) $validated['is_public']
+            : true;
+
+        $contactMessage->update([
+            'admin_reply' => trim($validated['admin_reply']),
+            'is_public' => $isPublic,
+            'status' => 'replied',
+            'replied_at' => now(),
+        ]);
+
+        ActivityLogger::record(
+            action: 'reply',
+            module: 'content',
+            description: "Membalas pesan kontak dari {$contactMessage->name} ({$contactMessage->subject}).",
+            subject: $contactMessage,
+            request: $request,
+        );
+
+        return $this->success($contactMessage->fresh(), 'Balasan pesan kontak berhasil disimpan.');
     }
 
     public function destroy(ContactMessage $contactMessage): JsonResponse

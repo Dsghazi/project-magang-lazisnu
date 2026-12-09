@@ -13,6 +13,7 @@ import type {
   DashboardSummary,
   DonorAccountStats,
   DonorProfile,
+  FaqItem,
   GalleryItem,
   ImpactStatisticItem,
   NewsCategoryItem,
@@ -20,6 +21,7 @@ import type {
   PermissionGroup,
   PermissionItem,
   PublicBootstrapData,
+  PublicContactResponseItem,
   RoleDetail,
   WebsiteSettingGroup,
   ZisServiceItem,
@@ -140,6 +142,11 @@ export const api = {
     request<{ app: string; status: string; database: string; api_version: string }>("/health"),
 
   getPublicBootstrap: () => request<PublicBootstrapData>("/public/bootstrap"),
+
+  getPublicFaqs: () => request<FaqItem[]>("/public/faqs"),
+
+  getPublicContactResponses: () =>
+    request<PublicContactResponseItem[]>("/public/contact-responses"),
 
   submitPublicDonation: (body: {
     campaign_slug?: string;
@@ -907,6 +914,65 @@ export const api = {
       body: JSON.stringify({ status }),
     }),
 
+  replyAdminContactMessage: (
+    id: number,
+    body: { admin_reply: string; is_public?: boolean }
+  ) =>
+    request<ContactMessageItem>(`/admin/contact-messages/${id}/reply`, {
+      method: "POST",
+      auth: true,
+      body: JSON.stringify(body),
+    }),
+
   deleteAdminContactMessage: (id: number) =>
     request<null>(`/admin/contact-messages/${id}`, { method: "DELETE", auth: true }),
+
+  // ==================== ADMIN FAQ ====================
+  getAdminFaqs: (params?: { category?: string; search?: string }) => {
+    const query = new URLSearchParams();
+    if (params?.category && params.category !== "Semua") {
+      query.set("category", params.category);
+    }
+    if (params?.search?.trim()) {
+      query.set("search", params.search.trim());
+    }
+    const qs = query.toString();
+    return request<FaqItem[]>(`/admin/faqs${qs ? `?${qs}` : ""}`, { auth: true });
+  },
+
+  createAdminFaq: (body: {
+    category?: string | null;
+    question: string;
+    answer: string;
+    cta_label?: string | null;
+    cta_url?: string | null;
+    sort_order?: number;
+    is_active?: boolean;
+  }) =>
+    request<FaqItem>("/admin/faqs", {
+      method: "POST",
+      auth: true,
+      body: JSON.stringify(body),
+    }),
+
+  updateAdminFaq: (
+    id: number,
+    body: {
+      category?: string | null;
+      question?: string;
+      answer?: string;
+      cta_label?: string | null;
+      cta_url?: string | null;
+      sort_order?: number;
+      is_active?: boolean;
+    }
+  ) =>
+    request<FaqItem>(`/admin/faqs/${id}`, {
+      method: "PUT",
+      auth: true,
+      body: JSON.stringify(body),
+    }),
+
+  deleteAdminFaq: (id: number) =>
+    request<null>(`/admin/faqs/${id}`, { method: "DELETE", auth: true }),
 };

@@ -157,17 +157,20 @@ function DonaturProfilInner({
           address: address.trim() || null,
           monthly_donation_amount: monthlyAmount,
         });
-        setDonorSession(res.data.donor);
+        setDonorSession(res.data.donor, "silent");
         void refreshDonorProfile();
       } else {
-        setDonorSession({
-          ...donorAccount,
-          name: name.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          address: address.trim() || null,
-          monthly_donation_amount: monthlyAmount,
-        });
+        setDonorSession(
+          {
+            ...donorAccount,
+            name: name.trim(),
+            email: email.trim(),
+            phone: phone.trim(),
+            address: address.trim() || null,
+            monthly_donation_amount: monthlyAmount,
+          },
+          "silent"
+        );
       }
       showToast("Profil donatur berhasil diperbarui.", "success");
     } catch (err) {
