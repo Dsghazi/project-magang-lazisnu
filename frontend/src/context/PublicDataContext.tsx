@@ -133,6 +133,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const [donorAccount, setDonorAccount] = useState<DonorProfile | null>(null);
   const [donorStats, setDonorStats] = useState<DonorAccountStats | null>(null);
   const [donorAuthReady, setDonorAuthReady] = useState<boolean>(false);
+  const [donorRefreshKey, setDonorRefreshKey] = useState(0);
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
   const [donorLoginOpen, setDonorLoginOpen] = useState<boolean>(false);
   const [donorRegisterOpen, setDonorRegisterOpen] = useState<boolean>(false);
@@ -328,6 +329,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       setIsLoggingOut(false);
       setDonorAccount(donor);
       setDonorAuthReady(true);
+      setDonorRefreshKey((value) => value + 1);
       setMyDonations([]);
       try {
         window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(donor));
@@ -405,7 +407,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     if (!donorAuthReady || !getStoredDonorToken()) return;
     void refreshDonorProfile();
-  }, [donorAuthReady, donorAccount?.id, refreshDonorProfile]);
+  }, [donorAuthReady, donorRefreshKey, refreshDonorProfile]);
 
   const updateDonorProfile = useCallback(
     (updates: Partial<DonorProfile>): DonorProfile | null => {
