@@ -38,8 +38,8 @@ Route::prefix('v1')->group(function () {
         Route::get('/campaigns/{slug}', [PublicPortalController::class, 'campaignDetail']);
         Route::post('/donations', [PublicPortalController::class, 'storeDonation']);
         Route::post('/donations/{invoiceNumber}/cancel', [PublicPortalController::class, 'cancelDonation'])->middleware('auth:sanctum');
-        Route::get('/donations/{invoiceNumber}', [PublicPortalController::class, 'showDonation']);
-        Route::post('/donations/{invoiceNumber}/confirm-payment', [PublicPortalController::class, 'confirmPayment']);
+        Route::get('/donations/{invoiceNumber}', [PublicPortalController::class, 'showDonation'])->middleware('auth:sanctum');
+        Route::post('/donations/{invoiceNumber}/confirm-payment', [PublicPortalController::class, 'confirmPayment'])->middleware('auth:sanctum');
         Route::post('/prayers/{donation}/aamiin', [PublicPortalController::class, 'incrementAamiin']);
         Route::get('/news', [PublicPortalController::class, 'news']);
         Route::get('/news/{slug}', [PublicPortalController::class, 'newsDetail']);
