@@ -33,7 +33,13 @@ export function isDonationPending(record: LocalDonationRecord): boolean {
 }
 
 export function isDonationActiveForTotals(record: LocalDonationRecord): boolean {
-  return !isDonationCancelled(record) && !isDonationRejected(record);
+  // Only transactions confirmed by the administrator or a trusted gateway
+  // represent collected funds. Pending proof submissions are not donations yet.
+  return (
+    record.status === "verified" ||
+    record.status === "paid" ||
+    record.status === "lunas"
+  );
 }
 
 export function getDonationUiStatus(record: LocalDonationRecord): DonationUiStatus {
