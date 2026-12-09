@@ -32,6 +32,7 @@ function DonationDetailContent() {
 
   const {
     data,
+    donorAccount,
     myDonations,
     confirmDonationPayment,
     cancelDonation,
@@ -41,6 +42,7 @@ function DonationDetailContent() {
 
   const localRecord = myDonations.find((d) => d.trxId === trxId) || null;
   const [remoteRecord, setRemoteRecord] = useState<LocalDonationRecord | null>(null);
+  const [donationAccessKey, setDonationAccessKey] = useState<string | null>(null);
   const [resolvedTrxId, setResolvedTrxId] = useState<string | null>(null);
   const loadingRemote = Boolean(trxId) && !localRecord && resolvedTrxId !== trxId;
 
@@ -54,8 +56,10 @@ function DonationDetailContent() {
   useEffect(() => {
     if (!trxId) return;
     let cancelled = false;
+    const accessKey = new URLSearchParams(window.location.search).get("access_key");
+    setDonationAccessKey(accessKey);
     api
-      .getPublicDonation(trxId)
+      .getPublicDonation(trxId, accessKey || undefined)
       .then((res) => {
         if (!cancelled && res.success && res.data) {
           setRemoteRecord({
@@ -144,10 +148,11 @@ function DonationDetailContent() {
       await confirmDonationPayment(record.trxId, {
         proofFile,
         proofNote,
+        accessKey: donationAccessKey,
       });
 
       // Reload the saved server record; never display a local-only proof as if uploaded.
-      const latest = await api.getPublicDonation(record.trxId);
+      const latest = await api.getPublicDonation(record.trxId, donationAccessKey || undefined);
       setRemoteRecord({
         trxId: latest.data.trx_id,
         date: latest.data.date,
@@ -442,7 +447,7 @@ function DonationDetailContent() {
               Hubungi Layanan Konfirmasi WhatsApp
             </a>
 
-            {isPending && (
+            {isPending && donorAccount && (
               <button
                 type="button"
                 onClick={() => setCancelModalOpen(true)}
@@ -625,7 +630,7 @@ function DonationDetailContent() {
       </div>
 
       <CancelDonationModal
-        record={cancelModalOpen ? record : null}
+        record={cancelModalOpen && donorAccount ? record : null}
         onClose={() => setCancelModalOpen(false)}
         onConfirm={async (rec, reason) => {
           const updated = await cancelDonation(rec.trxId, reason);
