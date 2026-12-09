@@ -180,13 +180,29 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     });
 
     const handleStorageSync = (e: StorageEvent) => {
+      // Keep separate tabs in sync when the donor token is revoked on logout.
+      if (e.key === "lazisnu_donor_token" && !e.newValue) {
+        setDonorAccount(null);
+        setDonorStats(null);
+        setMyDonations([]);
+        try {
+          window.localStorage.removeItem(DONOR_SESSION_KEY);
+        } catch {
+          // Ignore storage failures.
+        }
+        return;
+      }
+
       if (e.key !== DONOR_SESSION_KEY) return;
       try {
         if (!e.newValue) {
           setDonorAccount(null);
+          setDonorStats(null);
+          setMyDonations([]);
         } else {
           const parsed = JSON.parse(e.newValue);
           setDonorAccount(parsed && typeof parsed === "object" ? parsed : null);
+          setDonorRefreshKey((value) => value + 1);
         }
       } catch {
         setDonorAccount(null);
