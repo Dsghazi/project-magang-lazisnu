@@ -338,10 +338,18 @@ class PublicPortalController extends BaseApiController
             ?? $paymentMethods[0];
 
         $donor = $request->user('sanctum');
-        if ($donor && (
-            $donor->user_type !== 'donor'
-            || ($donation->user_id !== $donor->id && $donation->donor_email !== $donor->email)
+        if ($donation->user_id !== null && (
+            ! $donor
+            || $donor->user_type !== 'donor'
+            || $donation->user_id !== $donor->id
         )) {
+            return $this->error('Anda tidak memiliki akses untuk melihat transaksi ini.', 403);
+        }
+
+        if ($donor && $donor->user_type !== 'donor') {
+            return $this->error('Akses hanya tersedia untuk akun donatur.', 403);
+        }
+        if ($donor && $donation->user_id === null && $donation->donor_email !== $donor->email) {
             return $this->error('Anda tidak memiliki akses untuk melihat transaksi ini.', 403);
         }
 
@@ -361,10 +369,18 @@ class PublicPortalController extends BaseApiController
         }
 
         $authUser = $request->user('sanctum');
-        if ($authUser && (
-            $authUser->user_type !== 'donor'
-            || ($donation->user_id !== $authUser->id && $donation->donor_email !== $authUser->email)
+        if ($donation->user_id !== null && (
+            ! $authUser
+            || $authUser->user_type !== 'donor'
+            || $donation->user_id !== $authUser->id
         )) {
+            return $this->error('Anda tidak memiliki akses untuk mengirim bukti transaksi ini.', 403);
+        }
+
+        if ($authUser && $authUser->user_type !== 'donor') {
+            return $this->error('Akses hanya tersedia untuk akun donatur.', 403);
+        }
+        if ($authUser && $donation->user_id === null && $donation->donor_email !== $authUser->email) {
             return $this->error('Anda tidak memiliki akses untuk mengirim bukti transaksi ini.', 403);
         }
 
