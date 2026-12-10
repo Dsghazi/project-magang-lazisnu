@@ -10,48 +10,47 @@ Repository monorepo ini menggabungkan **Frontend (`frontend/`)** dan **Backend R
 
 | Anggota | Peran | Fokus Utama |
 |---|---|---|
-| **Ghazi** | **Project Leader & System Architect** | Setup monorepo, fondasi Frontend & Backend, Design System, autentikasi, RBAC, integrasi & manajemen GitHub |
+| **Ghazi** | **Project Leader & System Architect** | Setup monorepo, fondasi Frontend & Backend, Design System, autentikasi, RBAC, integrasi, dokumentasi & manajemen GitHub |
 | **Rafi** | **Frontend Developer** | Antarmuka Website Publik & Dashboard Admin, integrasi REST API ke UI, validasi form & responsivitas layar |
-| **Rahmat** | **Backend Developer** | Endpoint REST API CRUD, logika bisnis, upload media, validasi server & integrasi database MySQL |
-| **Rangga** | **Quality Control (QC / QA)** | Pengujian fungsional, responsivitas (HP/Tablet/Desktop), pengujian API, bug report & sign-off rilis |
+| **Rahmat** | **Backend Developer** | Endpoint REST API CRUD, logika bisnis, upload media, validasi server, pengamanan transaksi & integrasi database MySQL |
+| **Rangga** | **Quality Control (QC / QA)** | Pengujian fungsional, responsivitas (HP/Tablet/Desktop), pengujian API & RBAC, bug report & sign-off rilis |
 
 ---
 
 ### 1. Ghazi — Project Leader & System Architect (Setup Frontend & Backend)
-- **Setup & Fondasi Monorepo:** Menyiapkan struktur `frontend/` (Next.js + TypeScript + Tailwind) dan `backend/` (Laravel + Sanctum + MySQL/SQLite), proxy `/api/v1`, serta konfigurasi CORS & jaringan LAN.
-- **Design System & Layout Inti:** Menyediakan token warna & tipografi (`frontend/src/app/globals.css`), komponen UI bersama (`frontend/src/components/ui/`), halaman `/design-system`, shell Website Publik (`PublicShell.tsx`), dan shell Dashboard Admin (`AdminLayout.tsx`).
-- **Sistem Inti, RBAC & Audit:** Autentikasi Laravel Sanctum, Role & Permission (`/admin/roles`), manajemen akun admin (`/admin/users`), pengaturan website (`/admin/settings`), log aktivitas (`/admin/activity-logs`), serta skema database & API contract.
-- **Manajemen GitHub:** Menjaga branch `main`, mereview Pull Request dari tim, menyelesaikan *merge conflict*, dan memastikan integrasi akhir berjalan lancar.
+- **Setup & Fondasi Monorepo:** Menyiapkan struktur `frontend/` (Next.js + TypeScript + Tailwind) dan `backend/` (Laravel + Sanctum + MySQL/SQLite), proxy `/api/v1`, serta konfigurasi CORS & akses jaringan LAN.
+- **Design System & Layout Inti:** Menyediakan token warna & tipografi (`frontend/src/app/globals.css`), komponen UI bersama (`frontend/src/components/ui/`), shell Website Publik (`PublicShell.tsx`), dan shell Dashboard Admin (`AdminLayout.tsx`).
+- **Sistem Inti, RBAC & Audit:** Autentikasi Laravel Sanctum, Role & Permission (`/admin/roles`), manajemen akun admin (`/admin/users`), pengaturan website (`/admin/settings`), log aktivitas (`/admin/activity-logs`), serta dokumentasi skema ERD & API Contract.
+- **Manajemen GitHub:** Menjaga branch `main`, mereview Pull Request dari tim, menyelesaikan *merge conflict*, dan mengawal integrasi akhir.
 
 ### 2. Rafi — Frontend Developer
 - **Website Publik (`frontend/src/app/(public)/`):**
-  - Menyempurnakan tampilan Homepage, Kalkulator ZIS (`/kalkulator`), detail layanan ZIS (`/zis/[slug]`), form sedekah (`/form-sedekah`), dan halaman program (`/program`).
-  - Menghubungkan daftar kampanye (`/kampanye`), login/registrasi donatur (`/daftar`, `/donatur/login`, `/donatur/register`), form konfirmasi pembayaran, dan riwayat `/donasi-saya` ke REST API.
-  - Melengkapi halaman berita (`/kabar`, `/berita/[slug]`), galeri foto & video (`/galeri`), profil & visi-misi (`/profil`), FAQ (`/faq`), serta kontak (`/kontak`).
+  - Halaman Beranda (`/`), Layanan ZIS (`/zis`, `/zis/[slug]`), Kalkulator ZIS (`/kalkulator`), Form Sedekah (`/form-sedekah`), dan Program (`/program`).
+  - Daftar Kampanye (`/kampanye`), Riwayat & Detail Transaksi (`/donasi-saya`, `/donasi-saya/[trxId]`), dan Portal Donatur (`/daftar`, `/akun`, `/donatur/login`, `/donatur/register`, `/donatur/profil`).
+  - Berita (`/kabar`, `/berita/[slug]`), Galeri (`/galeri`), Profil & Tentang (`/tentang`, `/profil`), FAQ (`/faq`), serta Kontak (`/kontak`).
 - **Dashboard Admin (`frontend/src/app/admin/(protected)/`):**
-  - Melengkapi antarmuka CRUD pada modul ZIS (`/admin/zis`), Kampanye (`/admin/campaigns`), Transaksi & Verifikasi (`/admin/donations`), Publikasi (`/admin/publications`), serta Konten & Dampak (`/admin/content`).
-- **Standar Frontend:** Menggunakan komponen dari `@/components/ui`, menangani *loading state* & pesan error API, serta memastikan tampilan rapi di **Smartphone, Tablet, dan Desktop**.
+  - Modul ZIS (`/admin/zis`), Kampanye (`/admin/campaigns`), Transaksi & Verifikasi (`/admin/donations`), Data Donatur (`/admin/donors`), Publikasi Berita & Galeri (`/admin/publications`), Tentang/Banner/Dampak (`/admin/content`), FAQ (`/admin/faqs`), serta Pesan & Pengaturan (`/admin/settings`).
+  - *(Rute lama `/admin/donasi` dan `/admin/konten` dipertahankan sebagai redirect otomatis ke `/admin/donations` dan `/admin/publications`.)*
 
 ### 3. Rahmat — Backend Developer
-- **API Layanan ZIS & Homepage:** Membuat & menyempurnakan Controller CRUD untuk `zis_services`, `banners`, dan `impact_statistics` (`backend/app/Http/Controllers/Api/V1/Admin/`).
+- **API Layanan ZIS & Homepage:** Controller CRUD & konfigurasi untuk `zis_services`, `banners`, dan `impact_statistics` (`backend/app/Http/Controllers/Api/V1/Admin/`).
 - **API Donasi & Donatur:**
-  - Endpoint autentikasi donatur (`/donor/register`, `/donor/login`, `/donor/logout`, `/donor/me`, `/donor/donations`).
-  - Endpoint CRUD kampanye (`campaigns`, `campaign_updates`), konfirmasi pembayaran & upload bukti transfer, verifikasi/tolak transaksi, serta rekap laporan donasi.
-- **API Konten & Publikasi:** Membuat & menyempurnakan Controller CRUD untuk `news_categories`, `news`, `galleries`, `organization_profiles`, `organization_members`, `faqs`, dan status `contact_messages`.
-- **Standar Backend:** Mengikuti kontrak di [docs/API_CONTRACT.md](docs/API_CONTRACT.md), validasi request Laravel, format response `BaseApiController`, dan pencatatan `ActivityLogger` pada aksi admin.
+  - Endpoint autentikasi & profil donatur (`/public/donors/*`), transaksi tamu dengan `X-Donation-Access`, pembatalan transaksi pending, dan upload bukti pembayaran.
+  - Endpoint CRUD kampanye (`CampaignController`), verifikasi/penolakan transaksi (`DonationController`), serta pengelolaan data donatur (`DonorController`).
+- **API Konten, Publikasi, FAQ & Kontak:** Controller CRUD `PublicationController`, `ContentController`, `FaqController`, dan `ContactMessageController` lengkap dengan validasi Laravel, upload disk publik, dan `ActivityLogger`.
 
 ### 4. Rangga — Quality Control (QC / QA)
-- **Pengujian Fungsional (End-to-End):** Menguji alur donasi publik (checkout → BSZ → *Donasi Saya* → *Doa #OrangBaik*), kalkulator zakat, akun donatur, dan seluruh fitur CRUD di Dashboard Admin.
-- **Pengujian Responsivitas (Cross-Device):** Menguji Website Publik dan Dashboard Admin pada ukuran layar **Smartphone** (termasuk lewat HP via IP Wi-Fi lokal), **Tablet**, dan **Desktop**.
-- **Pengujian API & Keamanan RBAC:** Menguji endpoint REST API (status `200`, `201`, `401`, `403`, `422`) dan memastikan akun non-Super Admin dibatasi sesuai hak aksesnya.
-- **Automated Test & Bug Reporting:** Menjalankan `php artisan test` serta `npm run build && npm run lint`, mencatat temuan bug di GitHub Issues, dan melakukan *re-test* sebelum Pull Request di-merge ke `main`.
+- **Pengujian Fungsional (End-to-End):** Menguji alur donasi publik (guest & donatur, konfirmasi bukti transfer, BSZ, pembatalan, *Doa #OrangBaik*), kalkulator zakat, dan seluruh fitur CRUD di Dashboard Admin.
+- **Pengujian Responsivitas (Cross-Device):** Menguji Website Publik dan Dashboard Admin pada ukuran layar **Smartphone** (termasuk via IP Wi-Fi lokal), **Tablet**, dan **Desktop**.
+- **Pengujian API & Keamanan RBAC:** Menguji endpoint REST API (status `200`, `201`, `401`, `403`, `422`) dan pembatasan hak akses antar role.
+- **Automated Test & Bug Reporting:** Menjalankan `php artisan test` serta `npm run build && npm run lint`, mencatat temuan bug, dan melakukan *re-test* sebelum Pull Request di-merge ke `main`.
 
 ---
 
 ## Alur Kerja Kolaborasi GitHub (Penting: Jangan `git push -f` ke `main`)
 
 1. **Ghazi** menjaga branch `main` sebagai kode stabil. **Dilarang menggunakan `git push --force` (`-f`) langsung ke `main`** agar pekerjaan rekan tim tidak tertimpa.
-2. **Rahmat**, **Rafi**, dan **Rangga** membuat branch masing-masing sebelum bekerja (contoh: `feat/backend-api`, `feat/frontend-ui`, `test/qc-report`).
+2. **Rahmat**, **Rafi**, dan **Rangga** membuat branch masing-masing sebelum bekerja (contoh: `feat/rahmat-backend`, `feat/rafi-frontend`, `test/rangga-qc`).
 3. Selalu jalankan `git pull origin main` sebelum mulai bekerja dan sebelum melakukan push.
 4. Setelah selesai dan diuji oleh **Rangga (QC)**, buka **Pull Request** ke `main` untuk direview dan di-merge oleh **Ghazi**.
 
@@ -80,7 +79,7 @@ php artisan storage:link
 php artisan serve --port=8000
 ```
 
-Untuk database yang sudah berisi data, setelah menarik perubahan terbaru cukup jalankan `php artisan migrate` (jangan gunakan `migrate:fresh` karena akan menghapus tabel dan data). Jalankan `php artisan storage:link` agar foto kampanye, banner, galeri, berita, dan bukti pembayaran yang tersimpan pada disk publik dapat diakses melalui web.
+> Untuk database yang sudah berisi data, setelah menarik perubahan terbaru cukup jalankan `php artisan migrate` (jangan gunakan `migrate:fresh` karena akan menghapus data). Jalankan `php artisan storage:link` agar foto kampanye, banner, galeri, berita, dan bukti pembayaran pada disk publik dapat diakses melalui web.
 
 API aktif di `http://localhost:8000/api/v1/health`.
 
@@ -95,7 +94,6 @@ npm run dev
 
 Buka browser:
 - **Website Publik:** `http://localhost:3000`
-- **Design System:** `http://localhost:3000/design-system`
 - **Login Admin:** `http://localhost:3000/admin/login`
 - **Dashboard Admin:** `http://localhost:3000/admin`
 
@@ -114,6 +112,6 @@ Buka browser:
 
 ## Dokumentasi Lanjutan
 
-- [Diagram Sistem, Use Case & ERD](docs/DIAGRAMS.md)
-- [Kontrak REST API v1](docs/API_CONTRACT.md)
+- [Diagram Sistem, Use Case & ERD (16 Migrasi)](docs/DIAGRAMS.md)
+- [Kontrak REST API v1 Lengkap](docs/API_CONTRACT.md)
 - [Panduan Kolaborasi Tim](docs/TEAM_GUIDE.md)
