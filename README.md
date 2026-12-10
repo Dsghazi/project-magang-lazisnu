@@ -99,14 +99,16 @@ Buka browser:
 
 ---
 
-## Akun Demo Dashboard Admin
+## Peran Pengguna & Akun Demo
 
-| Role | Email | Password |
-|---|---|---|
-| Super Admin | `superadmin@lazisnujombang.org` | `Lazisnu2026!` |
-| Admin ZIS | `zis@lazisnujombang.org` | `Lazisnu2026!` |
-| Admin Donasi | `donasi@lazisnujombang.org` | `Lazisnu2026!` |
-| Admin Konten | `konten@lazisnujombang.org` | `Lazisnu2026!` |
+Aplikasi menggunakan **2 peran pengguna utama** sesuai kesepakatan tim:
+
+1. **Admin (`user_type = admin`)** — Mengelola seluruh 9 menu Dashboard Admin (`/admin/login`):
+   - **Email:** `superadmin@lazisnujombang.org`
+   - **Password:** `Lazisnu2026!`
+2. **User / Donatur (`user_type = donor`)** — Mendaftar mandiri melalui halaman `/daftar` atau `/donatur/register`, lalu login melalui form login donatur untuk berdonasi, konfirmasi pembayaran, dan melihat riwayat transaksi.
+
+*(Catatan: Struktur tabel RBAC di backend tetap dipertahankan untuk keamanan middleware dan automated testing `php artisan test`, namun pada alur operasional aplikasi hanya digunakan 2 peran utama: **Admin** dan **User/Donatur**.)*
 
 ---
 

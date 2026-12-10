@@ -103,11 +103,13 @@ lazisnu-mobile-web/
 
 ---
 
-## 4. Akun Demo Dashboard Admin (Setelah Seeding)
+## 4. Peran Pengguna & Akun Demo
 
-| Role | Email | Password | Hak Akses |
+Sesuai kesepakatan tim, aplikasi hanya menggunakan **2 peran aktif**:
+
+| Peran | Tipe (`user_type`) | Akses Login | Kredensial / Cara Masuk |
 |---|---|---|---|
-| Super Admin | `superadmin@lazisnujombang.org` | `Lazisnu2026!` | Akses penuh seluruh sistem |
-| Admin ZIS | `zis@lazisnujombang.org` | `Lazisnu2026!` | Dashboard + Modul ZIS, Banner, Statistik |
-| Admin Donasi | `donasi@lazisnujombang.org` | `Lazisnu2026!` | Dashboard + Kampanye, Transaksi, Verifikasi, Donatur, Laporan |
-| Admin Konten | `konten@lazisnujombang.org` | `Lazisnu2026!` | Dashboard + Berita, Galeri, Profil, FAQ, Pesan |
+| **Admin** | `admin` | `/admin/login` | `superadmin@lazisnujombang.org` / `Lazisnu2026!` (akses penuh seluruh 9 menu Dashboard Admin) |
+| **User / Donatur** | `donor` | `/donatur/login` atau modal login donatur | Mendaftar mandiri melalui `/daftar` atau `/donatur/register` |
+
+> *Catatan teknis:* Menu sidebar admin sengaja difokuskan pada 9 menu operasional portal tanpa sub-role terpisah (`Admin ZIS`, `Admin Donasi`, `Admin Konten` sudah tidak digunakan di operasional UI; tabel RBAC tetap dipertahankan di backend untuk kompatibilitas middleware & pengujian otomatis).
