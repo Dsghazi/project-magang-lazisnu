@@ -1,6 +1,7 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { cn } from "@/lib/format";
 
 const BASE_INPUT_CLASS =
@@ -10,10 +11,23 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   label?: string;
   hint?: string;
   error?: string;
+  showPasswordToggle?: boolean;
 }
 
-export function Input({ label, hint, error, className, id, ...props }: InputProps) {
+export function Input({
+  label,
+  hint,
+  error,
+  showPasswordToggle = true,
+  className,
+  id,
+  type,
+  ...props
+}: InputProps) {
   const inputId = id || props.name;
+  const isPassword = type === "password" && showPasswordToggle;
+  const [visible, setVisible] = useState(false);
+
   return (
     <div className="space-y-1">
       {label && (
@@ -21,15 +35,34 @@ export function Input({ label, hint, error, className, id, ...props }: InputProp
           {label}
         </label>
       )}
-      <input
-        id={inputId}
-        className={cn(
-          BASE_INPUT_CLASS,
-          error && "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15",
-          className
+      <div className="relative">
+        <input
+          id={inputId}
+          type={isPassword ? (visible ? "text" : "password") : type}
+          className={cn(
+            BASE_INPUT_CLASS,
+            isPassword && "pr-11",
+            error && "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15",
+            className
+          )}
+          {...props}
+        />
+        {isPassword && (
+          <button
+            type="button"
+            onClick={() => setVisible((prev) => !prev)}
+            aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+            title={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+          >
+            {visible ? (
+              <EyeOff className="w-4 h-4" />
+            ) : (
+              <Eye className="w-4 h-4" />
+            )}
+          </button>
         )}
-        {...props}
-      />
+      </div>
       {error ? (
         <p className="text-[11px] font-medium text-rose-600">{error}</p>
       ) : hint ? (

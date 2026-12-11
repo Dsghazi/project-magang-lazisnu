@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CalendarClock,
   Download,
@@ -23,6 +23,7 @@ import {
   CardContent,
   Modal,
 } from "@/components/ui";
+import { downloadCsvFile, formatPercentForCsv, formatPhoneForCsv } from "@/lib/csv";
 import { formatCompactRupiah, formatDateTime, formatRupiah } from "@/lib/format";
 import type { AdminDonationItem, AdminDonorItem, ApiMeta } from "@/types";
 
@@ -141,57 +142,232 @@ function AdminDonorsContent() {
     }
   };
 
+  const summary = meta.summary || {};
+
+  const pageRecap = useMemo(() => {
+    let activeCount = 0;
+    let inactiveCount = 0;
+    let routineCount = 0;
+    let nonRoutineCount = 0;
+    let totalCommitment = 0;
+    let totalDonationsCount = 0;
+    let totalVerifiedDonationsCount = 0;
+    let totalDonated = 0;
+
+    for (const d of donors) {
+      if (d.is_active) activeCount += 1;
+      else inactiveCount += 1;
+
+      const commitment = d.monthly_donation_amount ?? 0;
+      if (commitment > 0) {
+        routineCount += 1;
+        totalCommitment += commitment;
+      } else {
+        nonRoutineCount += 1;
+      }
+
+      totalDonationsCount += d.donations_count ?? 0;
+      totalVerifiedDonationsCount += d.verified_donations_count ?? 0;
+      totalDonated += d.total_donated ?? 0;
+    }
+
+    return {
+      totalCount: donors.length,
+      activeCount,
+      inactiveCount,
+      routineCount,
+      nonRoutineCount,
+      totalCommitment,
+      totalDonationsCount,
+      totalVerifiedDonationsCount,
+      totalDonated,
+    };
+  }, [donors]);
+
   const handleExportCsv = () => {
     if (donors.length === 0) {
       showToast("Tidak ada data donatur untuk diekspor.", "info");
       return;
     }
 
+    const activeRoutineLabel =
+      ROUTINE_FILTERS.find((f) => f.id === routineFilter)?.label || "Semua Donatur";
+    const activeStatusLabel =
+      STATUS_FILTERS.find((s) => s.id === statusFilter)?.label || "Semua Status";
+    const filterInfo = [
+      `Tipe: ${activeRoutineLabel}`,
+      `Status: ${activeStatusLabel}`,
+      search.trim() ? `Pencarian: "${search.trim()}"` : null,
+      `Halaman: ${page}`,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+    const preambleRows: Array<Array<string | number>> = [
+      ["LAPORAN REKAP DATA DONATUR TERDAFTAR"],
+      ["Lembaga", "NU Care-LAZISNU Kabupaten Jombang"],
+      ["Tanggal Ekspor", formatDateTime(new Date().toISOString())],
+      ["Filter Aktif", filterInfo],
+      [
+        "Total Data Terekspor",
+        `${pageRecap.totalCount} donatur (Total Donasi Terverifikasi: ${formatRupiah(pageRecap.totalDonated)})`,
+      ],
+      [],
+      ["A. DAFTAR RINCIAN DATA DONATUR"],
+    ];
+
     const headers = [
-      "ID",
-      "Nama",
+      "No",
+      "ID Donatur",
+      "Nama Lengkap",
       "Email",
-      "No HP/WA",
+      "No. HP / WhatsApp",
       "Alamat",
+      "Tipe Donatur",
       "Komitmen Bulanan (Rp)",
-      "Jumlah Transaksi",
+      "Komitmen Bulanan (Format Rp)",
+      "Total Transaksi",
       "Transaksi Terverifikasi",
       "Total Donasi Terverifikasi (Rp)",
-      "Status",
+      "Total Donasi Terverifikasi (Format Rp)",
+      "Status Akun",
       "Tanggal Daftar",
     ];
 
-    const escapeCsv = (val: string | number | null | undefined) => {
-      const str = String(val ?? "");
-      return `"${str.replace(/"/g, '""')}"`;
-    };
+    const rows = donors.map((d, idx) => {
+      const commitment = d.monthly_donation_amount ?? 0;
+      return [
+        idx + 1,
+        d.id,
+        d.name,
+        d.email || "-",
+        formatPhoneForCsv(d.phone),
+        d.address || "-",
+        commitment > 0 ? "Donatur Rutin" : "Non-Rutin",
+        commitment,
+        formatRupiah(commitment),
+        d.donations_count,
+        d.verified_donations_count,
+        d.total_donated,
+        formatRupiah(d.total_donated),
+        d.is_active ? "Aktif" : "Nonaktif",
+        d.created_at ? formatDateTime(d.created_at) : "-",
+      ];
+    });
 
-    const rows = donors.map((d) => [
-      d.id,
-      d.name,
-      d.email || "-",
-      d.phone || "-",
-      d.address || "-",
-      d.monthly_donation_amount ?? 0,
-      d.donations_count,
-      d.verified_donations_count,
-      d.total_donated,
-      d.is_active ? "Aktif" : "Nonaktif",
-      d.created_at ? formatDateTime(d.created_at) : "-",
-    ]);
+    const totalDbDonors = summary.total_donors ?? pageRecap.totalCount;
+    const totalDbActive = summary.active_donors ?? pageRecap.activeCount;
+    const totalDbInactive = Math.max(0, totalDbDonors - totalDbActive);
+    const totalDbRoutine = summary.routine_donors ?? pageRecap.routineCount;
+    const totalDbNonRoutine = Math.max(0, totalDbDonors - totalDbRoutine);
+    const totalDbCommitment =
+      summary.total_monthly_commitment ?? pageRecap.totalCommitment;
 
-    const csv = [headers, ...rows]
-      .map((row) => row.map(escapeCsv).join(","))
-      .join("\n");
+    const summaryRows: Array<Array<string | number>> = [
+      [],
+      ["B. REKAPITULASI DATA DONATUR (DATA TEREKSPOR)"],
+      [
+        "Keterangan",
+        "Jumlah",
+        "Persentase",
+        "Nominal (Rp)",
+        "Nominal (Format Rp)",
+        "Catatan",
+      ],
+      [
+        "Total Donatur Terekspor",
+        pageRecap.totalCount,
+        "100%",
+        pageRecap.totalDonated,
+        formatRupiah(pageRecap.totalDonated),
+        `Total ${pageRecap.totalDonationsCount} transaksi (${pageRecap.totalVerifiedDonationsCount} terverifikasi)`,
+      ],
+      [
+        "Akun Aktif",
+        pageRecap.activeCount,
+        formatPercentForCsv(pageRecap.activeCount, pageRecap.totalCount),
+        "-",
+        "-",
+        "Dapat login & bertransaksi",
+      ],
+      [
+        "Akun Nonaktif",
+        pageRecap.inactiveCount,
+        formatPercentForCsv(pageRecap.inactiveCount, pageRecap.totalCount),
+        "-",
+        "-",
+        "Akses akun sedang dinonaktifkan",
+      ],
+      [
+        "Donatur Rutin Bulanan",
+        pageRecap.routineCount,
+        formatPercentForCsv(pageRecap.routineCount, pageRecap.totalCount),
+        pageRecap.totalCommitment,
+        formatRupiah(pageRecap.totalCommitment),
+        "Potensi komitmen donasi per bulan",
+      ],
+      [
+        "Donatur Non-Rutin",
+        pageRecap.nonRoutineCount,
+        formatPercentForCsv(pageRecap.nonRoutineCount, pageRecap.totalCount),
+        0,
+        formatRupiah(0),
+        "Belum mengatur komitmen bulanan",
+      ],
+      [],
+      ["C. RINGKASAN KESELURUHAN DATABASE DONATUR"],
+      [
+        "Keterangan",
+        "Jumlah",
+        "Persentase",
+        "Nominal (Rp)",
+        "Nominal (Format Rp)",
+      ],
+      [
+        "Total Seluruh Donatur Terdaftar",
+        totalDbDonors,
+        "100%",
+        "-",
+        "-",
+      ],
+      [
+        "Total Akun Aktif",
+        totalDbActive,
+        formatPercentForCsv(totalDbActive, totalDbDonors),
+        "-",
+        "-",
+      ],
+      [
+        "Total Akun Nonaktif",
+        totalDbInactive,
+        formatPercentForCsv(totalDbInactive, totalDbDonors),
+        "-",
+        "-",
+      ],
+      [
+        "Total Donatur Rutin Bulanan",
+        totalDbRoutine,
+        formatPercentForCsv(totalDbRoutine, totalDbDonors),
+        totalDbCommitment,
+        formatRupiah(totalDbCommitment),
+      ],
+      [
+        "Total Donatur Non-Rutin",
+        totalDbNonRoutine,
+        formatPercentForCsv(totalDbNonRoutine, totalDbDonors),
+        0,
+        formatRupiah(0),
+      ],
+    ];
 
-    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `data-donatur-lazisnu-${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-    showToast("File CSV data donatur berhasil diunduh.", "success");
+    downloadCsvFile(
+      `rekap-data-donatur-lazisnu-${new Date().toISOString().slice(0, 10)}.csv`,
+      headers,
+      rows,
+      summaryRows,
+      preambleRows
+    );
+    showToast("File CSV rekap data donatur berhasil diunduh.", "success");
   };
 
   const buildWaUrl = (phone?: string | null, name?: string) => {
@@ -203,8 +379,6 @@ function AdminDonorsContent() {
     );
     return `https://wa.me/${normalized}?text=${text}`;
   };
-
-  const summary = meta.summary || {};
 
   return (
     <div className="space-y-5">
@@ -233,6 +407,9 @@ function AdminDonorsContent() {
               <p className="font-heading text-2xl font-extrabold text-slate-900 mt-1">
                 {(summary.total_donors ?? 0).toLocaleString("id-ID")}
               </p>
+              <p className="text-[10px] text-slate-400">
+                Donasi halaman ini: {formatRupiah(pageRecap.totalDonated)}
+              </p>
             </div>
             <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0">
               <Users className="w-5 h-5" />
@@ -247,6 +424,9 @@ function AdminDonorsContent() {
               <p className="font-heading text-2xl font-extrabold text-slate-900 mt-1">
                 {(summary.active_donors ?? 0).toLocaleString("id-ID")}
               </p>
+              <p className="text-[10px] text-slate-400">
+                Nonaktif: {Math.max(0, (summary.total_donors ?? 0) - (summary.active_donors ?? 0)).toLocaleString("id-ID")} akun
+              </p>
             </div>
             <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
               <UserCheck className="w-5 h-5" />
@@ -260,6 +440,9 @@ function AdminDonorsContent() {
               <p className="text-xs font-semibold text-slate-500">Donatur Rutin Bulanan</p>
               <p className="font-heading text-2xl font-extrabold text-slate-900 mt-1">
                 {(summary.routine_donors ?? 0).toLocaleString("id-ID")}
+              </p>
+              <p className="text-[10px] text-slate-400">
+                Non-rutin: {Math.max(0, (summary.total_donors ?? 0) - (summary.routine_donors ?? 0)).toLocaleString("id-ID")} donatur
               </p>
             </div>
             <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#D97706] flex items-center justify-center shrink-0">

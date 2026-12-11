@@ -1,12 +1,15 @@
 "use client";
 
-import React, { Suspense, useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   CheckCircle2,
+  Clock,
+  Download,
   Eye,
   FileCheck2,
   Printer,
+  ReceiptText,
   Search,
   XCircle,
 } from "lucide-react";
@@ -19,7 +22,8 @@ import {
   CardContent,
   Modal,
 } from "@/components/ui";
-import { formatDateTime, formatRupiah } from "@/lib/format";
+import { downloadCsvFile, formatPercentForCsv, formatPhoneForCsv } from "@/lib/csv";
+import { formatCompactRupiah, formatDateTime, formatRupiah } from "@/lib/format";
 import type { AdminDonationItem } from "@/types";
 
 const ZIS_FILTERS = [
@@ -122,16 +126,453 @@ function AdminDonationsContent() {
     return d.donor_salutation ? `${d.donor_salutation} ${d.donor_name}` : d.donor_name;
   };
 
+  const hasProofConfirmation = (d: AdminDonationItem) =>
+    Boolean(d.payment_confirmed_at || d.payment_proof_url || d.payment_proof_note);
+
+  const zisTypeLabel = (zisType?: string | null) => {
+    switch (zisType) {
+      case "zakat_fitrah":
+        return "Zakat Fitrah";
+      case "zakat_maal":
+        return "Zakat Maal";
+      case "sedekah":
+        return "Sedekah";
+      case "fidyah":
+        return "Fidyah";
+      default:
+        return "Program Donasi";
+    }
+  };
+
+  const statusLabel = (status: string) => {
+    if (status === "verified") return "Terverifikasi";
+    if (status === "rejected") return "Ditolak";
+    return "Pending";
+  };
+
+  const recap = useMemo(() => {
+    let totalAmount = 0;
+    let verifiedCount = 0;
+    let verifiedAmount = 0;
+    let pendingCount = 0;
+    let pendingAmount = 0;
+    let pendingWithProof = 0;
+    let rejectedCount = 0;
+    let rejectedAmount = 0;
+    let confirmedProofCount = 0;
+    let confirmedProofAmount = 0;
+    let unconfirmedProofCount = 0;
+    let unconfirmedProofAmount = 0;
+
+    const categoryMap = new Map<
+      string,
+      {
+        label: string;
+        totalCount: number;
+        verifiedCount: number;
+        pendingCount: number;
+        rejectedCount: number;
+        totalAmount: number;
+        verifiedAmount: number;
+      }
+    >();
+
+    for (const d of donations) {
+      totalAmount += d.amount;
+      const proofUploaded = hasProofConfirmation(d);
+      if (proofUploaded) {
+        confirmedProofCount += 1;
+        confirmedProofAmount += d.amount;
+      } else {
+        unconfirmedProofCount += 1;
+        unconfirmedProofAmount += d.amount;
+      }
+
+      const catLabel = zisTypeLabel(d.zis_type);
+      const catEntry = categoryMap.get(catLabel) ?? {
+        label: catLabel,
+        totalCount: 0,
+        verifiedCount: 0,
+        pendingCount: 0,
+        rejectedCount: 0,
+        totalAmount: 0,
+        verifiedAmount: 0,
+      };
+      catEntry.totalCount += 1;
+      catEntry.totalAmount += d.amount;
+
+      if (d.status === "verified") {
+        verifiedCount += 1;
+        verifiedAmount += d.amount;
+        catEntry.verifiedCount += 1;
+        catEntry.verifiedAmount += d.amount;
+      } else if (d.status === "rejected") {
+        rejectedCount += 1;
+        rejectedAmount += d.amount;
+        catEntry.rejectedCount += 1;
+      } else {
+        pendingCount += 1;
+        pendingAmount += d.amount;
+        catEntry.pendingCount += 1;
+        if (proofUploaded) pendingWithProof += 1;
+      }
+
+      categoryMap.set(catLabel, catEntry);
+    }
+
+    const categoryOrder = [
+      "Zakat Fitrah",
+      "Zakat Maal",
+      "Sedekah",
+      "Fidyah",
+      "Program Donasi",
+    ];
+    const byCategory = Array.from(categoryMap.values()).sort(
+      (a, b) => categoryOrder.indexOf(a.label) - categoryOrder.indexOf(b.label)
+    );
+
+    return {
+      totalCount: donations.length,
+      totalAmount,
+      verifiedCount,
+      verifiedAmount,
+      pendingCount,
+      pendingAmount,
+      pendingWithProof,
+      pendingWithoutProof: pendingCount - pendingWithProof,
+      rejectedCount,
+      rejectedAmount,
+      confirmedProofCount,
+      confirmedProofAmount,
+      unconfirmedProofCount,
+      unconfirmedProofAmount,
+      byCategory,
+    };
+  }, [donations]);
+
+  const handleExportCsv = () => {
+    if (donations.length === 0) {
+      showToast("Tidak ada data transaksi untuk diekspor.", "info");
+      return;
+    }
+
+    const activeZisLabel =
+      ZIS_FILTERS.find((f) => f.id === zisFilter)?.label || "Semua Kategori";
+    const activeStatusLabel =
+      STATUS_FILTERS.find((s) => s.id === statusFilter)?.label || "Semua Status";
+    const filterInfo = [
+      `Kategori: ${activeZisLabel}`,
+      `Status: ${activeStatusLabel}`,
+      search.trim() ? `Pencarian: "${search.trim()}"` : null,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+    const preambleRows: Array<Array<string | number>> = [
+      ["LAPORAN REKAP TRANSAKSI & KONFIRMASI PEMBAYARAN"],
+      ["Lembaga", "NU Care-LAZISNU Kabupaten Jombang"],
+      ["Tanggal Ekspor", formatDateTime(new Date().toISOString())],
+      ["Filter Aktif", filterInfo],
+      ["Total Data Terekspor", `${recap.totalCount} transaksi (${formatRupiah(recap.totalAmount)})`],
+      [],
+      ["A. DAFTAR RINCIAN TRANSAKSI & KONFIRMASI"],
+    ];
+
+    const headers = [
+      "No",
+      "No. BSZ / Invoice",
+      "Tanggal Transaksi",
+      "Muzakki / Donatur",
+      "Anonim",
+      "No. WhatsApp",
+      "Email",
+      "Jenis Layanan",
+      "Program / Layanan ZIS",
+      "Metode Pembayaran",
+      "Nominal (Rp)",
+      "Nominal (Format Rp)",
+      "Status Transaksi",
+      "Status Konfirmasi Bukti",
+      "Waktu Konfirmasi Bukti",
+      "Catatan Bukti Transfer",
+      "URL Bukti Transfer",
+      "Doa / Keterangan",
+      "Diverifikasi Oleh",
+      "Waktu Verifikasi",
+    ];
+
+    const rows = donations.map((d, idx) => [
+      idx + 1,
+      d.invoice_number,
+      d.created_at ? formatDateTime(d.created_at) : "-",
+      displayDonor(d),
+      d.is_anonymous ? "Ya" : "Tidak",
+      formatPhoneForCsv(d.donor_whatsapp),
+      d.donor_email || "-",
+      zisTypeLabel(d.zis_type),
+      d.zis_service_name || d.campaign?.title || "-",
+      d.payment_method_name,
+      d.amount,
+      formatRupiah(d.amount),
+      statusLabel(d.status),
+      hasProofConfirmation(d) ? "Bukti Terunggah" : "Belum Konfirmasi",
+      d.payment_confirmed_at ? formatDateTime(d.payment_confirmed_at) : "-",
+      d.payment_proof_note || "-",
+      d.payment_proof_url || "-",
+      d.prayer || "-",
+      d.verifier_name || "-",
+      d.verified_at ? formatDateTime(d.verified_at) : "-",
+    ]);
+
+    const summaryRows: Array<Array<string | number>> = [
+      [],
+      ["B. REKAPITULASI BERDASARKAN STATUS TRANSAKSI"],
+      [
+        "Status Transaksi",
+        "Jumlah Transaksi",
+        "Persentase",
+        "Nominal (Rp)",
+        "Nominal (Format Rp)",
+        "Keterangan",
+      ],
+      [
+        "Terverifikasi (Lunas)",
+        recap.verifiedCount,
+        formatPercentForCsv(recap.verifiedCount, recap.totalCount),
+        recap.verifiedAmount,
+        formatRupiah(recap.verifiedAmount),
+        "Dana sudah masuk & terverifikasi admin",
+      ],
+      [
+        "Pending (Menunggu Verifikasi)",
+        recap.pendingCount,
+        formatPercentForCsv(recap.pendingCount, recap.totalCount),
+        recap.pendingAmount,
+        formatRupiah(recap.pendingAmount),
+        `${recap.pendingWithProof} sudah unggah bukti, ${recap.pendingWithoutProof} belum konfirmasi`,
+      ],
+      [
+        "Ditolak / Dibatalkan",
+        recap.rejectedCount,
+        formatPercentForCsv(recap.rejectedCount, recap.totalCount),
+        recap.rejectedAmount,
+        formatRupiah(recap.rejectedAmount),
+        "Tidak dihitung sebagai dana masuk",
+      ],
+      [
+        "TOTAL KESELURUHAN",
+        recap.totalCount,
+        "100%",
+        recap.totalAmount,
+        formatRupiah(recap.totalAmount),
+        `Dana efektif terverifikasi: ${formatRupiah(recap.verifiedAmount)}`,
+      ],
+      [],
+      ["C. REKAPITULASI BERDASARKAN JENIS LAYANAN / KATEGORI"],
+      [
+        "Jenis Layanan",
+        "Total Transaksi",
+        "Terverifikasi",
+        "Pending",
+        "Ditolak",
+        "Nominal Terverifikasi (Rp)",
+        "Nominal Terverifikasi (Format Rp)",
+        "Total Nominal Semua Status (Format Rp)",
+      ],
+      ...recap.byCategory.map((c) => [
+        c.label,
+        c.totalCount,
+        c.verifiedCount,
+        c.pendingCount,
+        c.rejectedCount,
+        c.verifiedAmount,
+        formatRupiah(c.verifiedAmount),
+        formatRupiah(c.totalAmount),
+      ]),
+      [
+        "TOTAL SEMUA LAYANAN",
+        recap.totalCount,
+        recap.verifiedCount,
+        recap.pendingCount,
+        recap.rejectedCount,
+        recap.verifiedAmount,
+        formatRupiah(recap.verifiedAmount),
+        formatRupiah(recap.totalAmount),
+      ],
+      [],
+      ["D. REKAPITULASI STATUS KONFIRMASI BUKTI TRANSFER"],
+      [
+        "Status Konfirmasi",
+        "Jumlah Transaksi",
+        "Persentase",
+        "Nominal (Rp)",
+        "Nominal (Format Rp)",
+      ],
+      [
+        "Sudah Konfirmasi / Unggah Bukti",
+        recap.confirmedProofCount,
+        formatPercentForCsv(recap.confirmedProofCount, recap.totalCount),
+        recap.confirmedProofAmount,
+        formatRupiah(recap.confirmedProofAmount),
+      ],
+      [
+        "Belum Konfirmasi Bukti",
+        recap.unconfirmedProofCount,
+        formatPercentForCsv(recap.unconfirmedProofCount, recap.totalCount),
+        recap.unconfirmedProofAmount,
+        formatRupiah(recap.unconfirmedProofAmount),
+      ],
+      [
+        "TOTAL",
+        recap.totalCount,
+        "100%",
+        recap.totalAmount,
+        formatRupiah(recap.totalAmount),
+      ],
+    ];
+
+    downloadCsvFile(
+      `rekap-transaksi-donasi-lazisnu-${new Date().toISOString().slice(0, 10)}.csv`,
+      headers,
+      rows,
+      summaryRows,
+      preambleRows
+    );
+    showToast("File CSV rekap transaksi & konfirmasi berhasil diunduh.", "success");
+  };
+
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="font-heading text-xl font-extrabold text-slate-900">
-          Transaksi Donasi &amp; Konfirmasi Pembayaran
-        </h2>
-        <p className="text-xs text-slate-500">
-          Verifikasi bukti transfer dari formulir ZIS maupun program donasi, serta cetak Bukti Setor Zakat (BSZ).
-        </p>
+      {/* Header */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+            Transaksi Donasi &amp; Konfirmasi Pembayaran
+          </h2>
+          <p className="text-xs text-slate-500">
+            Verifikasi bukti transfer dari formulir ZIS maupun program donasi, rekap transaksi, serta cetak Bukti Setor Zakat (BSZ).
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={handleExportCsv}>
+          <Download className="w-4 h-4" />
+          Export CSV
+        </Button>
       </div>
+
+      {/* Rekap Summary KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card>
+          <CardContent className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-500">Total Transaksi</p>
+              <p className="font-heading text-2xl font-extrabold text-slate-900 mt-1">
+                {recap.totalCount.toLocaleString("id-ID")}
+              </p>
+              <p className="text-[10px] text-slate-400">
+                Total {formatRupiah(recap.totalAmount)}
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0">
+              <ReceiptText className="w-5 h-5" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-500">Dana Terverifikasi</p>
+              <p className="font-heading text-2xl font-extrabold text-[#006837] mt-1">
+                {formatCompactRupiah(recap.verifiedAmount)}
+              </p>
+              <p className="text-[10px] text-slate-400">
+                {recap.verifiedCount.toLocaleString("id-ID")} transaksi •{" "}
+                {formatRupiah(recap.verifiedAmount)}
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-5 h-5" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-500">Menunggu Verifikasi</p>
+              <p className="font-heading text-2xl font-extrabold text-[#D97706] mt-1">
+                {recap.pendingCount.toLocaleString("id-ID")}
+              </p>
+              <p className="text-[10px] text-slate-400">
+                {recap.pendingWithProof} sudah unggah bukti •{" "}
+                {formatCompactRupiah(recap.pendingAmount)}
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#D97706] flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5" />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold text-slate-500">Bukti Terkonfirmasi</p>
+              <p className="font-heading text-2xl font-extrabold text-sky-700 mt-1">
+                {recap.confirmedProofCount.toLocaleString("id-ID")}
+              </p>
+              <p className="text-[10px] text-slate-400">
+                Ditolak: {recap.rejectedCount.toLocaleString("id-ID")} transaksi ({formatCompactRupiah(recap.rejectedAmount)})
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+              <FileCheck2 className="w-5 h-5" />
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Ringkasan Rekap per Jenis Layanan */}
+      {recap.byCategory.length > 0 && (
+        <Card>
+          <CardContent className="p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                  Rekapitulasi per Jenis Layanan
+                </h3>
+                <p className="text-[11px] text-slate-400">
+                  Ringkasan transaksi dan dana terverifikasi sesuai filter aktif saat ini.
+                </p>
+              </div>
+              <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/70 px-2.5 py-1 rounded-lg">
+                Dana Efektif: {formatRupiah(recap.verifiedAmount)}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+              {recap.byCategory.map((cat) => (
+                <div
+                  key={cat.label}
+                  className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2.5"
+                >
+                  <p className="text-[11px] font-bold text-slate-700 truncate">
+                    {cat.label}
+                  </p>
+                  <p className="font-heading text-sm font-extrabold text-[#006837] mt-0.5">
+                    {formatRupiah(cat.verifiedAmount)}
+                  </p>
+                  <p className="text-[10px] text-slate-500 mt-0.5">
+                    {cat.totalCount} trx •{" "}
+                    <span className="text-emerald-700 font-semibold">{cat.verifiedCount} lunas</span>
+                    {cat.pendingCount > 0 ? ` • ${cat.pendingCount} pending` : ""}
+                    {cat.rejectedCount > 0 ? ` • ${cat.rejectedCount} ditolak` : ""}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Filters */}
       <Card>
