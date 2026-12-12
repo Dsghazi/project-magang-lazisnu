@@ -22,7 +22,7 @@ import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
 import { api } from "@/lib/api";
 import { getDonationUiStatus } from "@/lib/donationStatus";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, normalizeStorageUrl } from "@/lib/format";
 import type { LocalDonationRecord } from "@/types";
 
 function DonationDetailContent() {
@@ -486,16 +486,29 @@ function DonationDetailContent() {
                   </p>
                 )}
                 {record.paymentProofUrl &&
-                  !record.paymentProofUrl.startsWith("local-file:") && (
-                    <a
-                      href={record.paymentProofUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-block font-semibold text-nu-green underline"
-                    >
-                      Lihat Bukti Transfer Terunggah →
-                    </a>
-                  )}
+                  !record.paymentProofUrl.startsWith("local-file:") && (() => {
+                    const resolvedProofUrl = normalizeStorageUrl(record.paymentProofUrl);
+                    return (
+                      <div className="space-y-1.5">
+                        {/\.(jpg|jpeg|png|webp)$/i.test(resolvedProofUrl) && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={resolvedProofUrl}
+                            alt="Bukti transfer terunggah"
+                            className="max-h-52 rounded-xl border border-emerald-200 object-contain bg-white"
+                          />
+                        )}
+                        <a
+                          href={resolvedProofUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block font-semibold text-nu-green underline"
+                        >
+                          Lihat Bukti Transfer Terunggah →
+                        </a>
+                      </div>
+                    );
+                  })()}
                 {record.paymentProofUrl &&
                   record.paymentProofUrl.startsWith("local-file:") && (
                     <p className="text-[11px] text-slate-600">

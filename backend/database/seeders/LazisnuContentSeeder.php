@@ -13,7 +13,6 @@ use App\Models\Gallery;
 use App\Models\ImpactStatistic;
 use App\Models\News;
 use App\Models\NewsCategory;
-use App\Models\OrganizationMember;
 use App\Models\OrganizationProfile;
 use App\Models\User;
 use App\Models\WebsiteSetting;
@@ -552,18 +551,7 @@ class LazisnuContentSeeder extends Seeder
             ]
         );
 
-        OrganizationMember::query()->updateOrCreate(
-            ['name' => 'H. Didin Ahmad Sholahuddin'],
-            ['position' => 'Ketua PC LAZISNU Kabupaten Jombang', 'division' => 'Pimpinan Cabang', 'sort_order' => 1]
-        );
-        OrganizationMember::query()->updateOrCreate(
-            ['name' => 'M. Khoirul Anam'],
-            ['position' => 'Sekretaris', 'division' => 'Kesekretariatan', 'sort_order' => 2]
-        );
-        OrganizationMember::query()->updateOrCreate(
-            ['name' => 'Hj. Siti Fatimah'],
-            ['position' => 'Bendahara', 'division' => 'Keuangan & Audit', 'sort_order' => 3]
-        );
+        $this->call(OrganizationMemberSeeder::class);
 
         Faq::query()->delete();
 

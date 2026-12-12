@@ -8,6 +8,7 @@ import {
   Download,
   Eye,
   FileCheck2,
+  FileSpreadsheet,
   Printer,
   ReceiptText,
   Search,
@@ -23,7 +24,13 @@ import {
   Modal,
 } from "@/components/ui";
 import { downloadCsvFile, formatPercentForCsv, formatPhoneForCsv } from "@/lib/csv";
-import { formatCompactRupiah, formatDateTime, formatRupiah } from "@/lib/format";
+import { downloadExcelWorkbook, type ExcelRow } from "@/lib/excelExport";
+import {
+  formatCompactRupiah,
+  formatDateTime,
+  formatRupiah,
+  normalizeStorageUrl,
+} from "@/lib/format";
 import type { AdminDonationItem } from "@/types";
 
 const ZIS_FILTERS = [
@@ -290,12 +297,10 @@ function AdminDonationsContent() {
       "Program / Layanan ZIS",
       "Metode Pembayaran",
       "Nominal (Rp)",
-      "Nominal (Format Rp)",
       "Status Transaksi",
       "Status Konfirmasi Bukti",
       "Waktu Konfirmasi Bukti",
       "Catatan Bukti Transfer",
-      "URL Bukti Transfer",
       "Doa / Keterangan",
       "Diverifikasi Oleh",
       "Waktu Verifikasi",
@@ -313,12 +318,10 @@ function AdminDonationsContent() {
       d.zis_service_name || d.campaign?.title || "-",
       d.payment_method_name,
       d.amount,
-      formatRupiah(d.amount),
       statusLabel(d.status),
       hasProofConfirmation(d) ? "Bukti Terunggah" : "Belum Konfirmasi",
       d.payment_confirmed_at ? formatDateTime(d.payment_confirmed_at) : "-",
       d.payment_proof_note || "-",
-      d.payment_proof_url || "-",
       d.prayer || "-",
       d.verifier_name || "-",
       d.verified_at ? formatDateTime(d.verified_at) : "-",
@@ -332,7 +335,6 @@ function AdminDonationsContent() {
         "Jumlah Transaksi",
         "Persentase",
         "Nominal (Rp)",
-        "Nominal (Format Rp)",
         "Keterangan",
       ],
       [
@@ -340,7 +342,6 @@ function AdminDonationsContent() {
         recap.verifiedCount,
         formatPercentForCsv(recap.verifiedCount, recap.totalCount),
         recap.verifiedAmount,
-        formatRupiah(recap.verifiedAmount),
         "Dana sudah masuk & terverifikasi admin",
       ],
       [
@@ -348,7 +349,6 @@ function AdminDonationsContent() {
         recap.pendingCount,
         formatPercentForCsv(recap.pendingCount, recap.totalCount),
         recap.pendingAmount,
-        formatRupiah(recap.pendingAmount),
         `${recap.pendingWithProof} sudah unggah bukti, ${recap.pendingWithoutProof} belum konfirmasi`,
       ],
       [
@@ -356,7 +356,6 @@ function AdminDonationsContent() {
         recap.rejectedCount,
         formatPercentForCsv(recap.rejectedCount, recap.totalCount),
         recap.rejectedAmount,
-        formatRupiah(recap.rejectedAmount),
         "Tidak dihitung sebagai dana masuk",
       ],
       [
@@ -364,7 +363,6 @@ function AdminDonationsContent() {
         recap.totalCount,
         "100%",
         recap.totalAmount,
-        formatRupiah(recap.totalAmount),
         `Dana efektif terverifikasi: ${formatRupiah(recap.verifiedAmount)}`,
       ],
       [],
@@ -376,8 +374,7 @@ function AdminDonationsContent() {
         "Pending",
         "Ditolak",
         "Nominal Terverifikasi (Rp)",
-        "Nominal Terverifikasi (Format Rp)",
-        "Total Nominal Semua Status (Format Rp)",
+        "Total Nominal Semua Status (Rp)",
       ],
       ...recap.byCategory.map((c) => [
         c.label,
@@ -386,8 +383,7 @@ function AdminDonationsContent() {
         c.pendingCount,
         c.rejectedCount,
         c.verifiedAmount,
-        formatRupiah(c.verifiedAmount),
-        formatRupiah(c.totalAmount),
+        c.totalAmount,
       ]),
       [
         "TOTAL SEMUA LAYANAN",
@@ -396,8 +392,7 @@ function AdminDonationsContent() {
         recap.pendingCount,
         recap.rejectedCount,
         recap.verifiedAmount,
-        formatRupiah(recap.verifiedAmount),
-        formatRupiah(recap.totalAmount),
+        recap.totalAmount,
       ],
       [],
       ["D. REKAPITULASI STATUS KONFIRMASI BUKTI TRANSFER"],
@@ -406,28 +401,24 @@ function AdminDonationsContent() {
         "Jumlah Transaksi",
         "Persentase",
         "Nominal (Rp)",
-        "Nominal (Format Rp)",
       ],
       [
         "Sudah Konfirmasi / Unggah Bukti",
         recap.confirmedProofCount,
         formatPercentForCsv(recap.confirmedProofCount, recap.totalCount),
         recap.confirmedProofAmount,
-        formatRupiah(recap.confirmedProofAmount),
       ],
       [
         "Belum Konfirmasi Bukti",
         recap.unconfirmedProofCount,
         formatPercentForCsv(recap.unconfirmedProofCount, recap.totalCount),
         recap.unconfirmedProofAmount,
-        formatRupiah(recap.unconfirmedProofAmount),
       ],
       [
         "TOTAL",
         recap.totalCount,
         "100%",
         recap.totalAmount,
-        formatRupiah(recap.totalAmount),
       ],
     ];
 
@@ -439,6 +430,279 @@ function AdminDonationsContent() {
       preambleRows
     );
     showToast("File CSV rekap transaksi & konfirmasi berhasil diunduh.", "success");
+  };
+
+  const handleExportExcel = () => {
+    if (donations.length === 0) {
+      showToast("Tidak ada data transaksi untuk diekspor.", "info");
+      return;
+    }
+
+    const activeZisLabel =
+      ZIS_FILTERS.find((f) => f.id === zisFilter)?.label || "Semua Kategori";
+    const activeStatusLabel =
+      STATUS_FILTERS.find((s) => s.id === statusFilter)?.label || "Semua Status";
+    const filterInfo = [
+      `Kategori: ${activeZisLabel}`,
+      `Status: ${activeStatusLabel}`,
+      search.trim() ? `Pencarian: "${search.trim()}"` : null,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+    const pct = (part: number, total: number) => (total > 0 ? part / total : 0);
+
+    const summarySheetRows: ExcelRow[] = [
+      {
+        variant: "title",
+        mergeAcross: 6,
+        cells: ["LAPORAN REKAP TRANSAKSI & KONFIRMASI PEMBAYARAN"],
+      },
+      {
+        variant: "meta",
+        mergeAcross: 6,
+        cells: ["NU Care-LAZISNU Kabupaten Jombang — Dashboard Transaksi ZIS & Donasi"],
+      },
+      { variant: "meta", cells: ["Tanggal Ekspor", formatDateTime(new Date().toISOString())] },
+      { variant: "meta", cells: ["Filter Aktif", filterInfo] },
+      {
+        variant: "meta",
+        cells: [
+          "Total Data",
+          `${recap.totalCount.toLocaleString("id-ID")} transaksi (Total ${formatRupiah(recap.totalAmount)} | Terverifikasi ${formatRupiah(recap.verifiedAmount)})`,
+        ],
+      },
+      { variant: "blank", cells: [] },
+      {
+        variant: "section",
+        mergeAcross: 6,
+        cells: ["A. REKAPITULASI BERDASARKAN STATUS TRANSAKSI"],
+      },
+      {
+        variant: "header",
+        cells: [
+          "Status Transaksi",
+          "Jumlah Transaksi",
+          "Persentase",
+          "Total Nominal",
+          "Keterangan",
+        ],
+      },
+      {
+        variant: "data",
+        cells: [
+          "Terverifikasi (Lunas)",
+          { value: recap.verifiedCount, format: "number" },
+          { value: pct(recap.verifiedCount, recap.totalCount), format: "percent" },
+          { value: recap.verifiedAmount, format: "currency" },
+          "Dana sudah masuk & terverifikasi admin",
+        ],
+      },
+      {
+        variant: "zebra",
+        cells: [
+          "Pending (Menunggu Verifikasi)",
+          { value: recap.pendingCount, format: "number" },
+          { value: pct(recap.pendingCount, recap.totalCount), format: "percent" },
+          { value: recap.pendingAmount, format: "currency" },
+          `${recap.pendingWithProof} sudah unggah bukti, ${recap.pendingWithoutProof} belum konfirmasi`,
+        ],
+      },
+      {
+        variant: "data",
+        cells: [
+          "Ditolak / Dibatalkan",
+          { value: recap.rejectedCount, format: "number" },
+          { value: pct(recap.rejectedCount, recap.totalCount), format: "percent" },
+          { value: recap.rejectedAmount, format: "currency" },
+          "Tidak dihitung sebagai dana masuk",
+        ],
+      },
+      {
+        variant: "total",
+        cells: [
+          "TOTAL KESELURUHAN",
+          { value: recap.totalCount, format: "number" },
+          { value: 1, format: "percent" },
+          { value: recap.totalAmount, format: "currency" },
+          `Dana efektif terverifikasi: ${formatRupiah(recap.verifiedAmount)}`,
+        ],
+      },
+      { variant: "blank", cells: [] },
+      {
+        variant: "section",
+        mergeAcross: 6,
+        cells: ["B. REKAPITULASI BERDASARKAN JENIS LAYANAN / KATEGORI"],
+      },
+      {
+        variant: "header",
+        cells: [
+          "Jenis Layanan",
+          "Total Transaksi",
+          "Terverifikasi",
+          "Pending",
+          "Ditolak",
+          "Dana Terverifikasi",
+          "Total Semua Status",
+        ],
+      },
+      ...recap.byCategory.map(
+        (c, idx): ExcelRow => ({
+          variant: idx % 2 === 1 ? "zebra" : "data",
+          cells: [
+            c.label,
+            { value: c.totalCount, format: "number" },
+            { value: c.verifiedCount, format: "number" },
+            { value: c.pendingCount, format: "number" },
+            { value: c.rejectedCount, format: "number" },
+            { value: c.verifiedAmount, format: "currency" },
+            { value: c.totalAmount, format: "currency" },
+          ],
+        })
+      ),
+      {
+        variant: "total",
+        cells: [
+          "TOTAL SEMUA LAYANAN",
+          { value: recap.totalCount, format: "number" },
+          { value: recap.verifiedCount, format: "number" },
+          { value: recap.pendingCount, format: "number" },
+          { value: recap.rejectedCount, format: "number" },
+          { value: recap.verifiedAmount, format: "currency" },
+          { value: recap.totalAmount, format: "currency" },
+        ],
+      },
+      { variant: "blank", cells: [] },
+      {
+        variant: "section",
+        mergeAcross: 6,
+        cells: ["C. REKAPITULASI STATUS KONFIRMASI BUKTI TRANSFER"],
+      },
+      {
+        variant: "header",
+        cells: ["Status Konfirmasi", "Jumlah Transaksi", "Persentase", "Total Nominal"],
+      },
+      {
+        variant: "data",
+        cells: [
+          "Sudah Konfirmasi / Unggah Bukti",
+          { value: recap.confirmedProofCount, format: "number" },
+          { value: pct(recap.confirmedProofCount, recap.totalCount), format: "percent" },
+          { value: recap.confirmedProofAmount, format: "currency" },
+        ],
+      },
+      {
+        variant: "zebra",
+        cells: [
+          "Belum Konfirmasi Bukti",
+          { value: recap.unconfirmedProofCount, format: "number" },
+          { value: pct(recap.unconfirmedProofCount, recap.totalCount), format: "percent" },
+          { value: recap.unconfirmedProofAmount, format: "currency" },
+        ],
+      },
+      {
+        variant: "total",
+        cells: [
+          "TOTAL",
+          { value: recap.totalCount, format: "number" },
+          { value: 1, format: "percent" },
+          { value: recap.totalAmount, format: "currency" },
+        ],
+      },
+    ];
+
+    const detailRows: ExcelRow[] = [
+      {
+        variant: "title",
+        mergeAcross: 15,
+        cells: ["RINCIAN TRANSAKSI DONASI & ZIS — NU CARE-LAZISNU JOMBANG"],
+      },
+      {
+        variant: "meta",
+        mergeAcross: 15,
+        cells: [`Tanggal Ekspor: ${formatDateTime(new Date().toISOString())} | ${filterInfo}`],
+      },
+      { variant: "blank", cells: [] },
+      {
+        variant: "header",
+        cells: [
+          "No",
+          "No. BSZ / Invoice",
+          "Tanggal Transaksi",
+          "Muzakki / Donatur",
+          "Anonim",
+          "No. WhatsApp",
+          "Email",
+          "Jenis Layanan",
+          "Program / Layanan ZIS",
+          "Metode Pembayaran",
+          "Nominal (Rp)",
+          "Status Transaksi",
+          "Status Konfirmasi",
+          "Waktu Konfirmasi",
+          "Catatan Bukti",
+          "Diverifikasi Oleh",
+        ],
+      },
+      ...donations.map(
+        (d, idx): ExcelRow => ({
+          variant: idx % 2 === 1 ? "zebra" : "data",
+          cells: [
+            { value: idx + 1, format: "number", align: "center" },
+            d.invoice_number,
+            d.created_at ? formatDateTime(d.created_at) : "-",
+            displayDonor(d),
+            { value: d.is_anonymous ? "Ya" : "Tidak", align: "center" },
+            d.donor_whatsapp || "-",
+            d.donor_email || "-",
+            zisTypeLabel(d.zis_type),
+            d.zis_service_name || d.campaign?.title || "-",
+            d.payment_method_name,
+            { value: d.amount, format: "currency" },
+            { value: statusLabel(d.status), align: "center" },
+            hasProofConfirmation(d) ? "Bukti Terunggah" : "Belum Konfirmasi",
+            d.payment_confirmed_at ? formatDateTime(d.payment_confirmed_at) : "-",
+            d.payment_proof_note || d.prayer || "-",
+            d.verifier_name || "-",
+          ],
+        })
+      ),
+      {
+        variant: "total",
+        cells: [
+          "",
+          "TOTAL KESELURUHAN",
+          "",
+          `${recap.totalCount} transaksi`,
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          { value: recap.totalAmount, format: "currency" },
+          `Terverifikasi: ${recap.verifiedCount}`,
+          "",
+          "",
+          "",
+          "",
+        ],
+      },
+    ];
+
+    downloadExcelWorkbook(
+      `rekap-transaksi-donasi-lazisnu-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      [
+        { name: "Ringkasan Rekap", rows: summarySheetRows },
+        {
+          name: "Rincian Transaksi",
+          rows: detailRows,
+          freezeRow: 4,
+          autoFilterRange: "A4:P4",
+        },
+      ]
+    );
+    showToast("Laporan Excel (.xlsx) transaksi berhasil diunduh.", "success");
   };
 
   return (
@@ -453,10 +717,16 @@ function AdminDonationsContent() {
             Verifikasi bukti transfer dari formulir ZIS maupun program donasi, rekap transaksi, serta cetak Bukti Setor Zakat (BSZ).
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={handleExportCsv}>
-          <Download className="w-4 h-4" />
-          Export CSV
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="primary" size="sm" onClick={handleExportExcel}>
+            <FileSpreadsheet className="w-4 h-4" />
+            Export Excel (.xlsx)
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleExportCsv}>
+            <Download className="w-4 h-4" />
+            CSV
+          </Button>
+        </div>
       </div>
 
       {/* Rekap Summary KPI Cards */}
@@ -472,7 +742,7 @@ function AdminDonationsContent() {
                 Total {formatRupiah(recap.totalAmount)}
               </p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-nu-green flex items-center justify-center shrink-0">
               <ReceiptText className="w-5 h-5" />
             </div>
           </CardContent>
@@ -482,7 +752,7 @@ function AdminDonationsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Dana Terverifikasi</p>
-              <p className="font-heading text-2xl font-extrabold text-[#006837] mt-1">
+              <p className="font-heading text-2xl font-extrabold text-nu-green mt-1">
                 {formatCompactRupiah(recap.verifiedAmount)}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -500,7 +770,7 @@ function AdminDonationsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Menunggu Verifikasi</p>
-              <p className="font-heading text-2xl font-extrabold text-[#D97706] mt-1">
+              <p className="font-heading text-2xl font-extrabold text-cta-amber mt-1">
                 {recap.pendingCount.toLocaleString("id-ID")}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -508,7 +778,7 @@ function AdminDonationsContent() {
                 {formatCompactRupiah(recap.pendingAmount)}
               </p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#D97706] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 text-cta-amber flex items-center justify-center shrink-0">
               <Clock className="w-5 h-5" />
             </div>
           </CardContent>
@@ -558,7 +828,7 @@ function AdminDonationsContent() {
                   <p className="text-[11px] font-bold text-slate-700 truncate">
                     {cat.label}
                   </p>
-                  <p className="font-heading text-sm font-extrabold text-[#006837] mt-0.5">
+                  <p className="font-heading text-sm font-extrabold text-nu-green mt-0.5">
                     {formatRupiah(cat.verifiedAmount)}
                   </p>
                   <p className="text-[10px] text-slate-500 mt-0.5">
@@ -852,26 +1122,29 @@ function AdminDonationsContent() {
                       Dikonfirmasi pada: {formatDateTime(selected.payment_confirmed_at)}
                     </p>
                   )}
-                  {selected.payment_proof_url && (
-                    <div className="space-y-1.5">
-                      {/\.(jpg|jpeg|png|webp)$/i.test(selected.payment_proof_url) && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={selected.payment_proof_url}
-                          alt="Bukti transfer"
-                          className="max-h-60 rounded-xl border border-slate-200 object-contain bg-slate-100"
-                        />
-                      )}
-                      <a
-                        href={selected.payment_proof_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-block font-semibold text-nu-green underline"
-                      >
-                        Buka File Bukti Transfer →
-                      </a>
-                    </div>
-                  )}
+                  {selected.payment_proof_url && (() => {
+                    const resolvedProofUrl = normalizeStorageUrl(selected.payment_proof_url);
+                    return (
+                      <div className="space-y-1.5">
+                        {/\.(jpg|jpeg|png|webp)$/i.test(resolvedProofUrl) && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={resolvedProofUrl}
+                            alt="Bukti transfer"
+                            className="max-h-60 rounded-xl border border-slate-200 object-contain bg-slate-100"
+                          />
+                        )}
+                        <a
+                          href={resolvedProofUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block font-semibold text-nu-green underline"
+                        >
+                          Buka File Bukti Transfer →
+                        </a>
+                      </div>
+                    );
+                  })()}
                 </div>
               )}
             </div>

@@ -1,13 +1,51 @@
 "use client";
 
-import React from "react";
-import { Users } from "lucide-react";
+import React, { useMemo } from "react";
+import { Award, Users } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
+
+const LEADER_POSITIONS = new Set([
+  "Ketua",
+  "Sekretaris",
+  "Bendahara",
+  "Koordinator",
+]);
+
+function getInitials(name: string): string {
+  const clean = name
+    .replace(/^(KH\.|K\.H\.|Dr\.|Hj\.|H\.)\s+/i, "")
+    .trim();
+  const parts = clean.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
+  }
+  return clean.charAt(0).toUpperCase() || "N";
+}
 
 export default function ProfilPage() {
   const { data } = usePublicData();
-  const members = data.organization_members || [];
   const profiles = data.organization_profiles || {};
+
+  const groupedDivisions = useMemo(() => {
+    const members = data.organization_members || [];
+    const groups: { division: string; items: typeof members }[] = [];
+    const map = new Map<string, typeof members>();
+
+    for (const m of members) {
+      const div = m.division?.trim() || "Pengurus LAZISNU";
+      let bucket = map.get(div);
+      if (!bucket) {
+        bucket = [];
+        map.set(div, bucket);
+        groups.push({ division: div, items: bucket });
+      }
+      bucket.push(m);
+    }
+
+    return groups;
+  }, [data.organization_members]);
+
+  const totalMembers = (data.organization_members || []).length;
 
   const tentang = profiles.tentang?.content;
   const visi =
@@ -57,28 +95,76 @@ export default function ProfilPage() {
         </p>
       </div>
 
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
-        <div className="flex items-center gap-2">
-          <Users className="w-4 h-4 text-nu-green" />
-          <h3 className="font-heading font-bold text-sm text-slate-900">
-            Struktur Pengurus Inti
-          </h3>
+      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-4">
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-nu-green shrink-0" />
+              <h3 className="font-heading font-bold text-sm text-slate-900">
+                Struktur Organisasi
+              </h3>
+            </div>
+            <span className="text-[10px] font-bold bg-emerald-50 text-nu-green px-2.5 py-0.5 rounded-full">
+              {totalMembers} Pengurus
+            </span>
+          </div>
+          <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
+            <Award className="w-3.5 h-3.5 text-cta-amber shrink-0" />
+            <span>
+              Susunan Pengurus LAZISNU PCNU Kab. Jombang • SK No.
+              826/PC.01/A.II.01.25/1620/10/2026
+            </span>
+          </p>
         </div>
-        <div className="space-y-2.5">
-          {members.map((m) => (
-            <div
-              key={m.id}
-              className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100"
-            >
-              <div className="w-10 h-10 rounded-full bg-nu-green text-white font-heading font-bold text-xs flex items-center justify-center shrink-0">
-                {m.name.charAt(0)}
+
+        <div className="space-y-4">
+          {groupedDivisions.map((group) => (
+            <div key={group.division} className="space-y-2">
+              <div className="flex items-center justify-between gap-2 px-1 pt-2 border-t border-slate-100">
+                <h4 className="font-heading font-bold text-xs text-nu-green uppercase tracking-wide">
+                  {group.division}
+                </h4>
+                <span className="text-[10px] font-semibold text-slate-400">
+                  {group.items.length} orang
+                </span>
               </div>
-              <div>
-                <p className="font-bold text-xs text-slate-900">{m.name}</p>
-                <p className="text-[11px] text-nu-green font-medium">{m.position}</p>
-                {m.division && (
-                  <p className="text-[10px] text-slate-400">{m.division}</p>
-                )}
+
+              <div className="space-y-2">
+                {group.items.map((m) => {
+                  const isLeader = LEADER_POSITIONS.has(m.position);
+                  return (
+                    <div
+                      key={m.id}
+                      className={`flex items-center gap-3 p-3 rounded-xl border ${
+                        isLeader
+                          ? "bg-emerald-50/60 border-emerald-200/80"
+                          : "bg-slate-50 border-slate-100"
+                      }`}
+                    >
+                      <div
+                        className={`w-9 h-9 rounded-full font-heading font-bold text-xs flex items-center justify-center shrink-0 ${
+                          isLeader
+                            ? "bg-nu-green text-white shadow-xs"
+                            : "bg-emerald-100 text-nu-green"
+                        }`}
+                      >
+                        {getInitials(m.name)}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold text-xs text-slate-900 leading-snug">
+                          {m.name}
+                        </p>
+                        <p
+                          className={`text-[11px] font-semibold mt-0.5 ${
+                            isLeader ? "text-cta-amber-hover" : "text-nu-green"
+                          }`}
+                        >
+                          {m.position}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ))}

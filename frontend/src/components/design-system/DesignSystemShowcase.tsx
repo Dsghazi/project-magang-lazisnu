@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Check,
@@ -232,11 +232,16 @@ export function DesignSystemShowcase() {
   const [modalOpen, setModalOpen] = useState(false);
   const [demoCategory, setDemoCategory] = useState("Semua");
   const [demoPage, setDemoPage] = useState(1);
+  const [demoLoading, setDemoLoading] = useState(false);
+  const demoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Batalkan pratinjau yang belum disimpan jika admin berpindah menu
+  // Batalkan pratinjau yang belum disimpan jika admin berpindah menu & bersihkan timer demo
   useEffect(() => {
     return () => {
       resetPreview();
+      if (demoTimerRef.current) {
+        clearTimeout(demoTimerRef.current);
+      }
     };
   }, [resetPreview]);
 
@@ -737,16 +742,32 @@ export function DesignSystemShowcase() {
                   <Button variant="ghost">Ghost</Button>
                   <Button variant="danger">Danger</Button>
                 </div>
-                <div className="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-100">
-                  <Button size="xs">Extra Small</Button>
-                  <Button size="sm">Small</Button>
-                  <Button size="md">Medium</Button>
-                  <Button size="lg" variant="amber">
-                    Large CTA
-                  </Button>
-                  <Button loading size="sm">
-                    Menyimpan...
-                  </Button>
+                <div className="space-y-2 pt-3 border-t border-slate-100">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Button size="xs">Extra Small</Button>
+                    <Button size="sm">Small</Button>
+                    <Button size="md">Medium</Button>
+                    <Button size="lg" variant="amber">
+                      Large CTA
+                    </Button>
+                    <Button
+                      size="sm"
+                      loading={demoLoading}
+                      onClick={() => {
+                        if (demoLoading) return;
+                        setDemoLoading(true);
+                        demoTimerRef.current = setTimeout(() => {
+                          setDemoLoading(false);
+                          showToast("Simulasi tombol loading selesai!", "success");
+                        }, 1800);
+                      }}
+                    >
+                      {demoLoading ? "Menyimpan..." : "Uji Loading"}
+                    </Button>
+                  </div>
+                  <p className="text-[11px] text-slate-400">
+                    Klik tombol &ldquo;Uji Loading&rdquo; untuk melihat contoh animasi saat tombol sedang memproses data.
+                  </p>
                 </div>
               </CardContent>
             </Card>

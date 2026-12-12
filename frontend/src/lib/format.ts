@@ -3,6 +3,26 @@ export function cn(...classes: (string | undefined | null | false)[]): string {
 }
 
 /**
+ * Ubah URL absolut localhost:8000/storage/... atau localhost/storage/...
+ * menjadi path relatif /storage/... agar diteruskan mulus lewat proxy Next.js
+ * baik saat dibuka di localhost maupun lewat IP LAN (HP/Tablet).
+ */
+export function normalizeStorageUrl(url?: string | null): string {
+  const raw = (url || "").trim();
+  if (!raw) return "";
+  if (raw.startsWith("/storage/")) return raw;
+
+  const match = raw.match(
+    /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/storage\/.+)$/i
+  );
+  if (match?.[1]) {
+    return match[1];
+  }
+
+  return raw;
+}
+
+/**
  * Konversi kelas Tailwind gradien hex lama dari database (mis. from-[#0A4D2E] via-[#006837])
  * ke token variabel tema (from-nu-green-dark via-nu-green) agar banner lama tetap tampil normal.
  */

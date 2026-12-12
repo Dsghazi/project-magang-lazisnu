@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminSystemApiTest extends TestCase
@@ -45,7 +46,9 @@ class AdminSystemApiTest extends TestCase
             ->assertJsonPath('data.zakat_config.fitrah_per_person', 45000)
             ->assertJsonCount(5, 'data.campaigns')
             ->assertJsonCount(3, 'data.banners')
-            ->assertJsonCount(4, 'data.zis_services');
+            ->assertJsonCount(4, 'data.zis_services')
+            ->assertJsonCount(39, 'data.organization_members')
+            ->assertJsonPath('data.organization_members.11.name', 'Hj. Eka Susanti');
     }
 
     public function test_public_donation_creates_bsz_and_updates_campaign_totals(): void
@@ -379,5 +382,22 @@ class AdminSystemApiTest extends TestCase
                     ],
                 ],
             ]);
+    }
+
+    public function test_public_storage_route_serves_uploaded_payment_proof_without_403(): void
+    {
+        $disk = Storage::disk('public');
+        $relativePath = 'payment-proofs/phpunit-proof-check.txt';
+        $disk->put($relativePath, 'bukti-ok');
+
+        try {
+            $this->get('/storage/'.$relativePath)
+                ->assertOk();
+
+            $this->get('/storage/payment-proofs/file-tidak-ada-999.txt')
+                ->assertNotFound();
+        } finally {
+            $disk->delete($relativePath);
+        }
     }
 }

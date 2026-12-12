@@ -5,6 +5,7 @@ import {
   CalendarClock,
   Download,
   Eye,
+  FileSpreadsheet,
   HeartHandshake,
   MapPin,
   MessageCircle,
@@ -24,6 +25,7 @@ import {
   Modal,
 } from "@/components/ui";
 import { downloadCsvFile, formatPercentForCsv, formatPhoneForCsv } from "@/lib/csv";
+import { downloadExcelWorkbook, type ExcelRow } from "@/lib/excelExport";
 import { formatCompactRupiah, formatDateTime, formatRupiah } from "@/lib/format";
 import type { AdminDonationItem, AdminDonorItem, ApiMeta } from "@/types";
 
@@ -225,11 +227,9 @@ function AdminDonorsContent() {
       "Alamat",
       "Tipe Donatur",
       "Komitmen Bulanan (Rp)",
-      "Komitmen Bulanan (Format Rp)",
       "Total Transaksi",
       "Transaksi Terverifikasi",
       "Total Donasi Terverifikasi (Rp)",
-      "Total Donasi Terverifikasi (Format Rp)",
       "Status Akun",
       "Tanggal Daftar",
     ];
@@ -245,11 +245,9 @@ function AdminDonorsContent() {
         d.address || "-",
         commitment > 0 ? "Donatur Rutin" : "Non-Rutin",
         commitment,
-        formatRupiah(commitment),
         d.donations_count,
         d.verified_donations_count,
         d.total_donated,
-        formatRupiah(d.total_donated),
         d.is_active ? "Aktif" : "Nonaktif",
         d.created_at ? formatDateTime(d.created_at) : "-",
       ];
@@ -271,7 +269,6 @@ function AdminDonorsContent() {
         "Jumlah",
         "Persentase",
         "Nominal (Rp)",
-        "Nominal (Format Rp)",
         "Catatan",
       ],
       [
@@ -279,14 +276,12 @@ function AdminDonorsContent() {
         pageRecap.totalCount,
         "100%",
         pageRecap.totalDonated,
-        formatRupiah(pageRecap.totalDonated),
         `Total ${pageRecap.totalDonationsCount} transaksi (${pageRecap.totalVerifiedDonationsCount} terverifikasi)`,
       ],
       [
         "Akun Aktif",
         pageRecap.activeCount,
         formatPercentForCsv(pageRecap.activeCount, pageRecap.totalCount),
-        "-",
         "-",
         "Dapat login & bertransaksi",
       ],
@@ -295,7 +290,6 @@ function AdminDonorsContent() {
         pageRecap.inactiveCount,
         formatPercentForCsv(pageRecap.inactiveCount, pageRecap.totalCount),
         "-",
-        "-",
         "Akses akun sedang dinonaktifkan",
       ],
       [
@@ -303,7 +297,6 @@ function AdminDonorsContent() {
         pageRecap.routineCount,
         formatPercentForCsv(pageRecap.routineCount, pageRecap.totalCount),
         pageRecap.totalCommitment,
-        formatRupiah(pageRecap.totalCommitment),
         "Potensi komitmen donasi per bulan",
       ],
       [
@@ -311,7 +304,6 @@ function AdminDonorsContent() {
         pageRecap.nonRoutineCount,
         formatPercentForCsv(pageRecap.nonRoutineCount, pageRecap.totalCount),
         0,
-        formatRupiah(0),
         "Belum mengatur komitmen bulanan",
       ],
       [],
@@ -321,13 +313,11 @@ function AdminDonorsContent() {
         "Jumlah",
         "Persentase",
         "Nominal (Rp)",
-        "Nominal (Format Rp)",
       ],
       [
         "Total Seluruh Donatur Terdaftar",
         totalDbDonors,
         "100%",
-        "-",
         "-",
       ],
       [
@@ -335,13 +325,11 @@ function AdminDonorsContent() {
         totalDbActive,
         formatPercentForCsv(totalDbActive, totalDbDonors),
         "-",
-        "-",
       ],
       [
         "Total Akun Nonaktif",
         totalDbInactive,
         formatPercentForCsv(totalDbInactive, totalDbDonors),
-        "-",
         "-",
       ],
       [
@@ -349,14 +337,12 @@ function AdminDonorsContent() {
         totalDbRoutine,
         formatPercentForCsv(totalDbRoutine, totalDbDonors),
         totalDbCommitment,
-        formatRupiah(totalDbCommitment),
       ],
       [
         "Total Donatur Non-Rutin",
         totalDbNonRoutine,
         formatPercentForCsv(totalDbNonRoutine, totalDbDonors),
         0,
-        formatRupiah(0),
       ],
     ];
 
@@ -368,6 +354,256 @@ function AdminDonorsContent() {
       preambleRows
     );
     showToast("File CSV rekap data donatur berhasil diunduh.", "success");
+  };
+
+  const handleExportExcel = () => {
+    if (donors.length === 0) {
+      showToast("Tidak ada data donatur untuk diekspor.", "info");
+      return;
+    }
+
+    const activeRoutineLabel =
+      ROUTINE_FILTERS.find((f) => f.id === routineFilter)?.label || "Semua Donatur";
+    const activeStatusLabel =
+      STATUS_FILTERS.find((s) => s.id === statusFilter)?.label || "Semua Status";
+    const filterInfo = [
+      `Tipe: ${activeRoutineLabel}`,
+      `Status: ${activeStatusLabel}`,
+      search.trim() ? `Pencarian: "${search.trim()}"` : null,
+      `Halaman: ${page}`,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+    const totalDbDonors = summary.total_donors ?? pageRecap.totalCount;
+    const totalDbActive = summary.active_donors ?? pageRecap.activeCount;
+    const totalDbInactive = Math.max(0, totalDbDonors - totalDbActive);
+    const totalDbRoutine = summary.routine_donors ?? pageRecap.routineCount;
+    const totalDbNonRoutine = Math.max(0, totalDbDonors - totalDbRoutine);
+    const totalDbCommitment =
+      summary.total_monthly_commitment ?? pageRecap.totalCommitment;
+
+    const pct = (part: number, total: number) => (total > 0 ? part / total : 0);
+
+    const summarySheetRows: ExcelRow[] = [
+      {
+        variant: "title",
+        mergeAcross: 4,
+        cells: ["LAPORAN REKAP DATA DONATUR TERDAFTAR"],
+      },
+      {
+        variant: "meta",
+        mergeAcross: 4,
+        cells: ["NU Care-LAZISNU Kabupaten Jombang — Basis Data Donatur & Komitmen"],
+      },
+      { variant: "meta", cells: ["Tanggal Ekspor", formatDateTime(new Date().toISOString())] },
+      { variant: "meta", cells: ["Filter Aktif", filterInfo] },
+      { variant: "blank", cells: [] },
+      {
+        variant: "section",
+        mergeAcross: 4,
+        cells: ["A. REKAPITULASI DATA DONATUR (HALAMAN TEREKSPOR)"],
+      },
+      {
+        variant: "header",
+        cells: ["Keterangan", "Jumlah", "Persentase", "Nominal (Rp)", "Catatan"],
+      },
+      {
+        variant: "data",
+        cells: [
+          "Akun Aktif",
+          { value: pageRecap.activeCount, format: "number" },
+          { value: pct(pageRecap.activeCount, pageRecap.totalCount), format: "percent" },
+          "-",
+          "Dapat login & bertransaksi",
+        ],
+      },
+      {
+        variant: "zebra",
+        cells: [
+          "Akun Nonaktif",
+          { value: pageRecap.inactiveCount, format: "number" },
+          { value: pct(pageRecap.inactiveCount, pageRecap.totalCount), format: "percent" },
+          "-",
+          "Akses akun sedang dinonaktifkan",
+        ],
+      },
+      {
+        variant: "data",
+        cells: [
+          "Donatur Rutin Bulanan",
+          { value: pageRecap.routineCount, format: "number" },
+          { value: pct(pageRecap.routineCount, pageRecap.totalCount), format: "percent" },
+          { value: pageRecap.totalCommitment, format: "currency" },
+          "Potensi komitmen infak per bulan",
+        ],
+      },
+      {
+        variant: "zebra",
+        cells: [
+          "Donatur Non-Rutin",
+          { value: pageRecap.nonRoutineCount, format: "number" },
+          { value: pct(pageRecap.nonRoutineCount, pageRecap.totalCount), format: "percent" },
+          { value: 0, format: "currency" },
+          "Belum mengatur komitmen bulanan",
+        ],
+      },
+      {
+        variant: "total",
+        cells: [
+          "TOTAL DONATUR TEREKSPOR",
+          { value: pageRecap.totalCount, format: "number" },
+          { value: 1, format: "percent" },
+          { value: pageRecap.totalDonated, format: "currency" },
+          `${pageRecap.totalDonationsCount} trx (${pageRecap.totalVerifiedDonationsCount} terverifikasi)`,
+        ],
+      },
+      { variant: "blank", cells: [] },
+      {
+        variant: "section",
+        mergeAcross: 4,
+        cells: ["B. RINGKASAN KESELURUHAN DATABASE DONATUR"],
+      },
+      {
+        variant: "header",
+        cells: ["Keterangan", "Jumlah", "Persentase", "Komitmen Bulanan (Rp)", "Catatan"],
+      },
+      {
+        variant: "data",
+        cells: [
+          "Total Akun Aktif",
+          { value: totalDbActive, format: "number" },
+          { value: pct(totalDbActive, totalDbDonors), format: "percent" },
+          "-",
+          "Status aktif di seluruh database",
+        ],
+      },
+      {
+        variant: "zebra",
+        cells: [
+          "Total Akun Nonaktif",
+          { value: totalDbInactive, format: "number" },
+          { value: pct(totalDbInactive, totalDbDonors), format: "percent" },
+          "-",
+          "Akun dinonaktifkan oleh admin",
+        ],
+      },
+      {
+        variant: "data",
+        cells: [
+          "Total Donatur Rutin Bulanan",
+          { value: totalDbRoutine, format: "number" },
+          { value: pct(totalDbRoutine, totalDbDonors), format: "percent" },
+          { value: totalDbCommitment, format: "currency" },
+          "Total potensi komitmen rutin per bulan",
+        ],
+      },
+      {
+        variant: "zebra",
+        cells: [
+          "Total Donatur Non-Rutin",
+          { value: totalDbNonRoutine, format: "number" },
+          { value: pct(totalDbNonRoutine, totalDbDonors), format: "percent" },
+          { value: 0, format: "currency" },
+          "Donatur insidental",
+        ],
+      },
+      {
+        variant: "total",
+        cells: [
+          "TOTAL SELURUH DONATUR TERDAFTAR",
+          { value: totalDbDonors, format: "number" },
+          { value: 1, format: "percent" },
+          { value: totalDbCommitment, format: "currency" },
+          "Seluruh database donatur aktif & nonaktif",
+        ],
+      },
+    ];
+
+    const detailRows: ExcelRow[] = [
+      {
+        variant: "title",
+        mergeAcross: 12,
+        cells: ["DAFTAR DONATUR TERDAFTAR — NU CARE-LAZISNU JOMBANG"],
+      },
+      {
+        variant: "meta",
+        mergeAcross: 12,
+        cells: [`Tanggal Ekspor: ${formatDateTime(new Date().toISOString())} | ${filterInfo}`],
+      },
+      { variant: "blank", cells: [] },
+      {
+        variant: "header",
+        cells: [
+          "No",
+          "ID Donatur",
+          "Nama Lengkap",
+          "Email",
+          "No. HP / WhatsApp",
+          "Alamat",
+          "Tipe Donatur",
+          "Komitmen Bulanan (Rp)",
+          "Total Transaksi",
+          "Terverifikasi",
+          "Total Donasi Terverifikasi (Rp)",
+          "Status Akun",
+          "Tanggal Daftar",
+        ],
+      },
+      ...donors.map((d, idx): ExcelRow => {
+        const commitment = d.monthly_donation_amount ?? 0;
+        return {
+          variant: idx % 2 === 1 ? "zebra" : "data",
+          cells: [
+            { value: idx + 1, format: "number", align: "center" },
+            { value: d.id, format: "number", align: "center" },
+            d.name,
+            d.email || "-",
+            d.phone || "-",
+            d.address || "-",
+            commitment > 0 ? "Donatur Rutin" : "Non-Rutin",
+            { value: commitment, format: "currency" },
+            { value: d.donations_count, format: "number" },
+            { value: d.verified_donations_count, format: "number" },
+            { value: d.total_donated, format: "currency" },
+            { value: d.is_active ? "Aktif" : "Nonaktif", align: "center" },
+            d.created_at ? formatDateTime(d.created_at) : "-",
+          ],
+        };
+      }),
+      {
+        variant: "total",
+        cells: [
+          "",
+          "",
+          `TOTAL (${pageRecap.totalCount} donatur)`,
+          "",
+          "",
+          "",
+          "",
+          { value: pageRecap.totalCommitment, format: "currency" },
+          { value: pageRecap.totalDonationsCount, format: "number" },
+          { value: pageRecap.totalVerifiedDonationsCount, format: "number" },
+          { value: pageRecap.totalDonated, format: "currency" },
+          "",
+          "",
+        ],
+      },
+    ];
+
+    downloadExcelWorkbook(
+      `rekap-data-donatur-lazisnu-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      [
+        { name: "Ringkasan Donatur", rows: summarySheetRows },
+        {
+          name: "Daftar Donatur",
+          rows: detailRows,
+          freezeRow: 4,
+          autoFilterRange: "A4:M4",
+        },
+      ]
+    );
+    showToast("Laporan Excel (.xlsx) data donatur berhasil diunduh.", "success");
   };
 
   const buildWaUrl = (phone?: string | null, name?: string) => {
@@ -392,10 +628,16 @@ function AdminDonorsContent() {
             Kelola daftar donatur yang mendaftar akun, komitmen infak bulanan, dan riwayat donasinya.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={handleExportCsv}>
-          <Download className="w-4 h-4" />
-          Export CSV
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="primary" size="sm" onClick={handleExportExcel}>
+            <FileSpreadsheet className="w-4 h-4" />
+            Export Excel (.xlsx)
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleExportCsv}>
+            <Download className="w-4 h-4" />
+            CSV
+          </Button>
+        </div>
       </div>
 
       {/* Summary KPI Cards */}

@@ -51,6 +51,8 @@ export default function AdminContentPage() {
   >({});
   const [savingSection, setSavingSection] = useState<string | null>(null);
 
+  const [divisionFilter, setDivisionFilter] = useState<string>("Semua");
+
   // Member modal state
   const [memberModalOpen, setMemberModalOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<
@@ -373,83 +375,129 @@ export default function AdminContentPage() {
           )}
 
           {/* Tab 2: Organization Members */}
-          {tab === "members" && (
-            <div className="space-y-4">
-              <div className="flex justify-end">
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    setEditingMember(null);
-                    setMemberForm({
-                      name: "",
-                      position: "",
-                      division: "PCNU Kab. Jombang",
-                      sort_order: bundle.members.length + 1,
-                      is_active: true,
-                    });
-                    setMemberModalOpen(true);
-                  }}
-                >
-                  <Plus className="w-4 h-4" />
-                  Tambah Pengurus
-                </Button>
-              </div>
+          {tab === "members" && (() => {
+            const divisionList: { name: string; count: number }[] = [];
+            const countMap = new Map<string, number>();
+            for (const m of bundle.members) {
+              const div = m.division?.trim() || "Lainnya";
+              countMap.set(div, (countMap.get(div) || 0) + 1);
+            }
+            for (const [name, count] of countMap.entries()) {
+              divisionList.push({ name, count });
+            }
+            const visibleMembers =
+              divisionFilter === "Semua"
+                ? bundle.members
+                : bundle.members.filter(
+                    (m) => (m.division?.trim() || "Lainnya") === divisionFilter
+                  );
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {bundle.members.map((m) => (
-                  <Card key={m.id}>
-                    <CardContent className="p-4 space-y-2.5">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="font-heading font-bold text-sm text-slate-900">
-                            {m.name}
-                          </p>
-                          <p className="text-xs font-semibold text-nu-green">
-                            {m.position}
-                          </p>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
-                            {m.division || "PCNU Jombang"}
-                          </p>
+            return (
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setDivisionFilter("Semua")}
+                      className={`cat-pill cursor-pointer ${
+                        divisionFilter === "Semua" ? "active" : ""
+                      }`}
+                    >
+                      Semua ({bundle.members.length})
+                    </button>
+                    {divisionList.map((d) => (
+                      <button
+                        key={d.name}
+                        type="button"
+                        onClick={() => setDivisionFilter(d.name)}
+                        className={`cat-pill cursor-pointer ${
+                          divisionFilter === d.name ? "active" : ""
+                        }`}
+                      >
+                        {d.name} ({d.count})
+                      </button>
+                    ))}
+                  </div>
+
+                  <Button
+                    size="sm"
+                    className="shrink-0 self-end sm:self-auto"
+                    onClick={() => {
+                      setEditingMember(null);
+                      setMemberForm({
+                        name: "",
+                        position: "",
+                        division:
+                          divisionFilter !== "Semua"
+                            ? divisionFilter
+                            : "Pengurus Harian Inti",
+                        sort_order: bundle.members.length + 1,
+                        is_active: true,
+                      });
+                      setMemberModalOpen(true);
+                    }}
+                  >
+                    <Plus className="w-4 h-4" />
+                    Tambah Pengurus
+                  </Button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {visibleMembers.map((m) => (
+                    <Card key={m.id}>
+                      <CardContent className="p-4 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="font-heading font-bold text-sm text-slate-900">
+                              {m.name}
+                            </p>
+                            <p className="text-xs font-semibold text-nu-green">
+                              {m.position}
+                            </p>
+                            <p className="text-[11px] text-slate-500 mt-0.5">
+                              {m.division || "PCNU Jombang"}
+                            </p>
+                          </div>
+                          <Badge variant={m.is_active ? "emerald" : "slate"}>
+                            #{m.sort_order}
+                          </Badge>
                         </div>
-                        <Badge variant={m.is_active ? "emerald" : "slate"}>
-                          #{m.sort_order}
-                        </Badge>
-                      </div>
 
-                      <div className="pt-2 border-t border-slate-100 flex justify-end gap-1.5">
-                        <Button
-                          size="xs"
-                          variant="outline"
-                          onClick={() => {
-                            setEditingMember(m);
-                            setMemberForm({
-                              name: m.name,
-                              position: m.position,
-                              division: m.division || "",
-                              sort_order: m.sort_order,
-                              is_active: m.is_active,
-                            });
-                            setMemberModalOpen(true);
-                          }}
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                          Edit
-                        </Button>
-                        <Button
-                          size="xs"
-                          variant="ghost"
-                          className="text-rose-600 hover:bg-rose-50"
-                          onClick={() => setDeleteTarget({ kind: "member", id: m.id })}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                        <div className="pt-2 border-t border-slate-100 flex justify-end gap-1.5">
+                          <Button
+                            size="xs"
+                            variant="outline"
+                            onClick={() => {
+                              setEditingMember(m);
+                              setMemberForm({
+                                name: m.name,
+                                position: m.position,
+                                division: m.division || "",
+                                sort_order: m.sort_order,
+                                is_active: m.is_active,
+                              });
+                              setMemberModalOpen(true);
+                            }}
+                          >
+                            <Edit3 className="w-3.5 h-3.5" />
+                            Edit
+                          </Button>
+                          <Button
+                            size="xs"
+                            variant="ghost"
+                            className="text-rose-600 hover:bg-rose-50"
+                            onClick={() => setDeleteTarget({ kind: "member", id: m.id })}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Tab 3: Banners & Impact Statistics */}
           {tab === "home" && (
