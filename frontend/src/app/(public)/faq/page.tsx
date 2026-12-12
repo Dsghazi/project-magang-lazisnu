@@ -77,7 +77,7 @@ export default function FaqPage() {
   return (
     <div className="flex-1 p-4 pb-24 space-y-4">
       <div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
           Pusat Bantuan • NU Care-LAZISNU Jombang
         </span>
         <h2 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 mt-0.5">
@@ -114,7 +114,7 @@ export default function FaqPage() {
           {groupedFaqs.map(([categoryTitle, items]) => (
             <section key={categoryTitle} className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 px-0.5">
-                <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#006837]">
+                <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-nu-green">
                   {categoryTitle}
                 </h3>
                 <span className="text-[10px] font-semibold text-slate-400 shrink-0">
@@ -143,7 +143,7 @@ export default function FaqPage() {
                         className="w-full p-3.5 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-emerald-50/30 transition-colors"
                       >
                         <div className="flex items-start gap-2.5 min-w-0">
-                          <span className="w-6 h-6 rounded-lg bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0 mt-0.5">
+                          <span className="w-6 h-6 rounded-lg bg-emerald-50 text-nu-green flex items-center justify-center shrink-0 mt-0.5">
                             <HelpCircle className="w-3.5 h-3.5" />
                           </span>
                           <span className="font-heading font-bold text-xs text-slate-900 leading-snug">
@@ -152,7 +152,7 @@ export default function FaqPage() {
                         </div>
                         <ChevronDown
                           className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-300 ${
-                            isOpen ? "rotate-180 text-[#006837]" : ""
+                            isOpen ? "rotate-180 text-nu-green" : ""
                           }`}
                         />
                       </button>
@@ -168,7 +168,7 @@ export default function FaqPage() {
                                   href={faq.cta_url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#006837] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 px-3 py-1.5 rounded-xl transition"
+                                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-nu-green bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 px-3 py-1.5 rounded-xl transition"
                                 >
                                   <span>{faq.cta_label}</span>
                                   <ExternalLink className="w-3.5 h-3.5" />
@@ -176,7 +176,7 @@ export default function FaqPage() {
                               ) : (
                                 <Link
                                   href={faq.cta_url}
-                                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#006837] bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 px-3 py-1.5 rounded-xl transition"
+                                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-nu-green bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 px-3 py-1.5 rounded-xl transition"
                                 >
                                   <span>{faq.cta_label}</span>
                                   <ArrowRight className="w-3.5 h-3.5" />

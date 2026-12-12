@@ -145,7 +145,7 @@ function AdminDonationsContent() {
                   onClick={() => setZisFilter(f.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                     zisFilter === f.id
-                      ? "bg-[#006837] text-white border-[#006837]"
+                      ? "bg-nu-green text-white border-nu-green"
                       : "bg-white text-slate-600 border-slate-200 hover:border-emerald-300"
                   }`}
                 >
@@ -162,7 +162,7 @@ function AdminDonationsContent() {
                   onClick={() => setStatusFilter(s.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                     statusFilter === s.id
-                      ? "bg-[#D97706] text-white border-[#D97706]"
+                      ? "bg-cta-amber text-white border-cta-amber"
                       : "bg-white text-slate-600 border-slate-200 hover:border-amber-300"
                   }`}
                 >
@@ -179,7 +179,7 @@ function AdminDonationsContent() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari No. BSZ, nama donatur, WhatsApp, atau email..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#006837]"
+              className="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-nu-green"
             />
           </div>
         </CardContent>
@@ -211,7 +211,7 @@ function AdminDonationsContent() {
                 {donations.map((d) => (
                   <tr key={d.id} className="hover:bg-slate-50/70 transition">
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <p className="font-mono font-bold text-[#006837]">
+                      <p className="font-mono font-bold text-nu-green">
                         {d.invoice_number}
                       </p>
                       <p className="text-[10px] text-slate-400">
@@ -229,7 +229,7 @@ function AdminDonationsContent() {
                         {d.zis_service_name || d.campaign?.title || "-"}
                       </p>
                       {d.zis_type && (
-                        <span className="text-[10px] text-[#006837] font-semibold">
+                        <span className="text-[10px] text-nu-green font-semibold">
                           Layanan ZIS ({d.zis_type})
                         </span>
                       )}
@@ -309,7 +309,7 @@ function AdminDonationsContent() {
             <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-2 text-xs">
               <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
                     Bukti Setor Zakat / Infak Digital (BSZ)
                   </p>
                   <p className="font-heading font-extrabold text-sm text-slate-900">
@@ -348,7 +348,7 @@ function AdminDonationsContent() {
                 </div>
                 <div>
                   <span className="text-slate-500">Kategori / Program:</span>{" "}
-                  <strong className="text-[#006837]">
+                  <strong className="text-nu-green">
                     {selected.zis_service_name || selected.campaign?.title || "-"}
                   </strong>
                 </div>
@@ -372,7 +372,7 @@ function AdminDonationsContent() {
                 </div>
                 <div>
                   <span className="text-slate-500">Nominal:</span>{" "}
-                  <strong className="text-base text-[#006837]">
+                  <strong className="text-base text-nu-green">
                     {formatRupiah(selected.amount)}
                   </strong>
                 </div>
@@ -391,7 +391,7 @@ function AdminDonationsContent() {
             {/* Bukti Transfer dari Konfirmasi Pembayaran */}
             <div className="p-4 rounded-2xl border border-slate-200 space-y-2 text-xs">
               <p className="font-bold text-slate-800 flex items-center gap-1.5">
-                <FileCheck2 className="w-4 h-4 text-[#006837]" />
+                <FileCheck2 className="w-4 h-4 text-nu-green" />
                 Bukti Transfer Konfirmasi Donatur
               </p>
 
@@ -425,7 +425,7 @@ function AdminDonationsContent() {
                         href={selected.payment_proof_url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-block font-semibold text-[#006837] underline"
+                        className="inline-block font-semibold text-nu-green underline"
                       >
                         Buka File Bukti Transfer →
                       </a>

@@ -36,7 +36,7 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
       cta_text: "Santuni Sekarang",
       action_type: "campaign",
       campaign_slug: "idul-yatama-1448",
-      bg_gradient: "from-[#0A4D2E] via-[#006837] to-emerald-600",
+      bg_gradient: "from-nu-green-dark via-nu-green to-emerald-600",
     },
     {
       id: "b2",
@@ -56,7 +56,7 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
       cta_text: "Bantu Sekarang",
       action_type: "campaign",
       campaign_slug: "banjir-kesamben",
-      bg_gradient: "from-slate-900 via-emerald-900 to-[#006837]",
+      bg_gradient: "from-slate-900 via-emerald-900 to-nu-green",
     },
   ],
   statistics: [

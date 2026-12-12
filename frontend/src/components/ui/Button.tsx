@@ -23,11 +23,11 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#006837] hover:bg-[#0A4D2E] text-white shadow-sm border border-transparent",
+    "bg-nu-green hover:bg-nu-green-dark text-white shadow-sm border border-transparent",
   amber:
-    "bg-[#D97706] hover:bg-amber-700 text-white shadow-sm border border-transparent",
+    "bg-cta-amber hover:bg-amber-700 text-white shadow-sm border border-transparent",
   secondary:
-    "bg-emerald-50 hover:bg-emerald-100 text-[#006837] border border-emerald-200/80",
+    "bg-emerald-50 hover:bg-emerald-100 text-nu-green border border-emerald-200/80",
   outline:
     "bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 hover:border-slate-300",
   ghost: "bg-transparent hover:bg-slate-100 text-slate-600 border border-transparent",

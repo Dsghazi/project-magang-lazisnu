@@ -2,6 +2,22 @@ export function cn(...classes: (string | undefined | null | false)[]): string {
   return classes.filter(Boolean).join(" ");
 }
 
+/**
+ * Konversi kelas Tailwind gradien hex lama dari database (mis. from-[#0A4D2E] via-[#006837])
+ * ke token variabel tema (from-nu-green-dark via-nu-green) agar banner lama tetap tampil normal.
+ */
+export function normalizeThemeClasses(classes: string | null | undefined): string {
+  if (!classes) return "from-nu-green-dark via-nu-green to-emerald-600";
+  return classes
+    .replace(/\[#006837\]/gi, "nu-green")
+    .replace(/\[#0A4D2E\]/gi, "nu-green-dark")
+    .replace(/\[#064E3B\]/gi, "nu-green-deep")
+    .replace(/\[#10B981\]/gi, "nu-green-light")
+    .replace(/\[#D97706\]/gi, "cta-amber")
+    .replace(/\[#B45309\]/gi, "cta-amber-hover")
+    .replace(/\[#F8FAFC\]/gi, "surface");
+}
+
 export function formatRupiah(amount: number | string | null | undefined): string {
   const num = Number(amount || 0);
   return "Rp " + num.toLocaleString("id-ID");

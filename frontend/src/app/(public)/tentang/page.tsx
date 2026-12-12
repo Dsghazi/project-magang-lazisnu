@@ -63,16 +63,16 @@ export default function TentangPage() {
             target="_blank"
             rel="noopener noreferrer"
             title="Buka lokasi kantor di Google Maps"
-            className="group flex items-start gap-2.5 text-slate-700 hover:text-[#006837] transition"
+            className="group flex items-start gap-2.5 text-slate-700 hover:text-nu-green transition"
           >
-            <MapPin className="w-4 h-4 text-[#006837] shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+            <MapPin className="w-4 h-4 text-nu-green shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
             <span className="group-hover:underline leading-relaxed">
               {officeAddress}
               <ExternalLink className="w-3 h-3 inline-block ml-1 opacity-60 group-hover:opacity-100 align-text-top" />
             </span>
           </a>
           <div className="flex items-center gap-2.5">
-            <Phone className="w-4 h-4 text-[#006837] shrink-0" />
+            <Phone className="w-4 h-4 text-nu-green shrink-0" />
             <span className="text-slate-700">
               Layanan WhatsApp: {s.whatsapp_display || "+62 898-6045-000"}
             </span>
@@ -83,7 +83,7 @@ export default function TentangPage() {
           href={waHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="mt-2 w-full flex items-center justify-center gap-2 bg-[#006837] hover:bg-[#0A4D2E] text-white font-semibold text-xs py-3 rounded-xl transition"
+          className="mt-2 w-full flex items-center justify-center gap-2 bg-nu-green hover:bg-nu-green-dark text-white font-semibold text-xs py-3 rounded-xl transition"
         >
           <MessageCircle className="w-4 h-4" />
           <span>Hubungi Admin via WhatsApp</span>
@@ -97,7 +97,7 @@ export default function TentangPage() {
           className="flex items-center justify-between p-3.5 hover:bg-slate-50 transition"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-nu-green flex items-center justify-center">
               <Building2 className="w-4 h-4" />
             </div>
             <div>

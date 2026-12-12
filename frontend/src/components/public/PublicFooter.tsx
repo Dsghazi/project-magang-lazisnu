@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { ExternalLink, MapPin, MessageCircle } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 import { buildOfficeMapsUrl, DEFAULT_OFFICE_ADDRESS } from "@/lib/maps";
 
@@ -35,7 +35,7 @@ export function PublicFooter() {
           <p className="font-heading font-bold text-sm text-slate-900 leading-tight">
             {s.site_name || "NU Care-LAZISNU Jombang"}
           </p>
-          <p className="text-[11px] text-[#006837] font-semibold mt-0.5">
+          <p className="text-[11px] text-nu-green font-semibold mt-0.5">
             {s.legal_badge || "Terverifikasi Baznas & Kemenag"}
           </p>
         </div>
@@ -47,9 +47,9 @@ export function PublicFooter() {
         target="_blank"
         rel="noopener noreferrer"
         title="Buka lokasi kantor di Google Maps"
-        className="group mt-3 text-[11px] text-slate-500 hover:text-[#006837] leading-relaxed flex items-start gap-1.5 transition"
+        className="group mt-3 text-[11px] text-slate-500 hover:text-nu-green leading-relaxed flex items-start gap-1.5 transition"
       >
-        <MapPin className="w-3.5 h-3.5 text-[#006837] shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+        <MapPin className="w-3.5 h-3.5 text-nu-green shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
         <span className="group-hover:underline">
           {officeAddress}
           <ExternalLink className="w-3 h-3 inline-block ml-1 opacity-60 group-hover:opacity-100 align-text-top" />
@@ -61,28 +61,28 @@ export function PublicFooter() {
         <div className="space-y-1.5">
           <p className="font-bold text-slate-800">Layanan ZIS</p>
           <ul className="space-y-1 text-slate-500">
-            <li><Link href="/form-sedekah?jenis=zakat%20fitrah" className="hover:text-[#006837]">Zakat Fitrah</Link></li>
-            <li><Link href="/form-sedekah?jenis=zakat%20maal" className="hover:text-[#006837]">Zakat Maal</Link></li>
-            <li><Link href="/form-sedekah?jenis=sedekah" className="hover:text-[#006837]">Sedekah</Link></li>
-            <li><Link href="/form-sedekah?jenis=fidyah" className="hover:text-[#006837]">Fidyah</Link></li>
+            <li><Link href="/form-sedekah?jenis=zakat%20fitrah" className="hover:text-nu-green">Zakat Fitrah</Link></li>
+            <li><Link href="/form-sedekah?jenis=zakat%20maal" className="hover:text-nu-green">Zakat Maal</Link></li>
+            <li><Link href="/form-sedekah?jenis=sedekah" className="hover:text-nu-green">Sedekah</Link></li>
+            <li><Link href="/form-sedekah?jenis=fidyah" className="hover:text-nu-green">Fidyah</Link></li>
           </ul>
         </div>
         <div className="space-y-1.5">
           <p className="font-bold text-slate-800">Donasi</p>
           <ul className="space-y-1 text-slate-500">
-            <li><Link href="/kampanye" className="hover:text-[#006837]">Kampanye</Link></li>
-            <li><Link href="/program" className="hover:text-[#006837]">Program ZIS</Link></li>
-            <li><Link href="/donatur/login" className="hover:text-[#006837]">Login Donatur</Link></li>
-            <li><Link href="/donatur/register" className="hover:text-[#006837]">Daftar Donatur</Link></li>
+            <li><Link href="/kampanye" className="hover:text-nu-green">Kampanye</Link></li>
+            <li><Link href="/program" className="hover:text-nu-green">Program ZIS</Link></li>
+            <li><Link href="/donatur/login" className="hover:text-nu-green">Login Donatur</Link></li>
+            <li><Link href="/donatur/register" className="hover:text-nu-green">Daftar Donatur</Link></li>
           </ul>
         </div>
         <div className="space-y-1.5">
           <p className="font-bold text-slate-800">Lembaga</p>
           <ul className="space-y-1 text-slate-500">
-            <li><Link href="/profil" className="hover:text-[#006837]">Profil & Visi</Link></li>
-            <li><Link href="/galeri" className="hover:text-[#006837]">Galeri</Link></li>
-            <li><Link href="/faq" className="hover:text-[#006837]">FAQ</Link></li>
-            <li><Link href="/kontak" className="hover:text-[#006837]">Kontak &amp; Tanggapan</Link></li>
+            <li><Link href="/profil" className="hover:text-nu-green">Profil & Visi</Link></li>
+            <li><Link href="/galeri" className="hover:text-nu-green">Galeri</Link></li>
+            <li><Link href="/faq" className="hover:text-nu-green">FAQ</Link></li>
+            <li><Link href="/kontak" className="hover:text-nu-green">Kontak &amp; Tanggapan</Link></li>
           </ul>
         </div>
       </div>
@@ -93,7 +93,7 @@ export function PublicFooter() {
           href={waHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#006837] bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-full transition"
+          className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-nu-green bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-full transition"
         >
           <MessageCircle className="w-3.5 h-3.5" />
           <span>WA {s.whatsapp_display || "+62 898-6045-000"}</span>

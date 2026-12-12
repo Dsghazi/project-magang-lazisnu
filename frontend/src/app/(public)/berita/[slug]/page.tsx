@@ -15,7 +15,7 @@ export default function BeritaDetailPage() {
     <div className="flex-1 p-4 space-y-4">
       <Link
         href="/kabar"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#006837] hover:underline"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-nu-green hover:underline"
       >
         <ArrowLeft className="w-4 h-4" />
         Kembali ke Kabar
@@ -30,7 +30,7 @@ export default function BeritaDetailPage() {
         />
         <div className="p-4 space-y-3">
           <div className="flex items-center gap-2 text-[11px] text-slate-400">
-            <span className="font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded">
+            <span className="font-bold text-nu-green bg-emerald-50 px-2 py-0.5 rounded">
               {article.category}
             </span>
             <span className="inline-flex items-center gap-1">

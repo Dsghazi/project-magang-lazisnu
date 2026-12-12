@@ -75,7 +75,7 @@ export function DonorLogoutModal() {
 
           {donorAccount && (
             <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/70 text-left">
-              <div className="w-9 h-9 rounded-full bg-[#006837] text-white font-heading font-extrabold text-xs flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-full bg-nu-green text-white font-heading font-extrabold text-xs flex items-center justify-center shrink-0">
                 {donorInitial}
               </div>
               <div className="min-w-0 flex-1">
@@ -86,7 +86,7 @@ export function DonorLogoutModal() {
                   {donorAccount.email || donorAccount.phone}
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-[#006837] bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full shrink-0">
+              <span className="inline-flex items-center gap-1 text-[9.5px] font-bold text-nu-green bg-emerald-50 border border-emerald-200/70 px-2 py-0.5 rounded-full shrink-0">
                 <ShieldCheck className="w-3 h-3" /> Aktif
               </span>
             </div>

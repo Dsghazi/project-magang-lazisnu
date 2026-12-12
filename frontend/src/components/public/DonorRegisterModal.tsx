@@ -53,7 +53,7 @@ export function DonorRegisterModal() {
               </div>
             </div>
             <div className="space-y-0.5">
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#B45309] bg-amber-100/80 px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-cta-amber-hover bg-amber-100/80 px-2 py-0.5 rounded-full">
                 <Sparkles className="w-3 h-3" /> Sahabat ZIS Baru
               </span>
               <h3

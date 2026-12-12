@@ -120,7 +120,7 @@ function StepperInput({
           type="button"
           onClick={() => onChange(Math.max(min, value - 1))}
           aria-label={`Kurangi ${label}`}
-          className="w-10 h-10 rounded-xl border border-slate-300 bg-slate-50 hover:bg-emerald-50 hover:border-[#006837] text-slate-700 hover:text-[#006837] flex items-center justify-center transition cursor-pointer"
+          className="w-10 h-10 rounded-xl border border-slate-300 bg-slate-50 hover:bg-emerald-50 hover:border-nu-green text-slate-700 hover:text-nu-green flex items-center justify-center transition cursor-pointer"
         >
           <Minus className="w-4 h-4" />
         </button>
@@ -133,7 +133,7 @@ function StepperInput({
               const parsed = Number.parseInt(e.target.value || "0", 10);
               onChange(Number.isNaN(parsed) ? min : Math.max(min, parsed));
             }}
-            className="w-full h-10 border border-slate-300 rounded-xl px-3 pr-12 text-center text-sm font-extrabold text-slate-900 focus:outline-none focus:border-[#006837]"
+            className="w-full h-10 border border-slate-300 rounded-xl px-3 pr-12 text-center text-sm font-extrabold text-slate-900 focus:outline-none focus:border-nu-green"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 pointer-events-none">
             {unit}
@@ -143,7 +143,7 @@ function StepperInput({
           type="button"
           onClick={() => onChange(value + 1)}
           aria-label={`Tambah ${label}`}
-          className="w-10 h-10 rounded-xl border border-slate-300 bg-slate-50 hover:bg-emerald-50 hover:border-[#006837] text-slate-700 hover:text-[#006837] flex items-center justify-center transition cursor-pointer"
+          className="w-10 h-10 rounded-xl border border-slate-300 bg-slate-50 hover:bg-emerald-50 hover:border-nu-green text-slate-700 hover:text-nu-green flex items-center justify-center transition cursor-pointer"
         >
           <Plus className="w-4 h-4" />
         </button>
@@ -405,7 +405,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
             ZAKAT, INFAQ, SEDEKAH (ZIS) • NU CARE-LAZISNU JOMBANG
           </span>
           <h2 className="font-heading font-extrabold text-base text-slate-900 leading-tight">
@@ -415,7 +415,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
       </div>
 
       {/* Hero Service Card */}
-      <div className="bg-gradient-to-br from-[#0A4D2E] to-[#006837] text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
+      <div className="bg-gradient-to-br from-nu-green-dark to-nu-green text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
         <div className="shrink-0 bg-white/95 rounded-2xl p-1.5 shadow-sm">
           <ZisBagIcon variant={activeMeta.bagVariant} className="w-12 h-12" />
         </div>
@@ -446,7 +446,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
               id={jenisSelectId}
               value={jenis}
               onChange={(e) => handleJenisChange(e.target.value as JenisZis)}
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#006837] bg-white focus:outline-none focus:border-[#006837]"
+              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-nu-green bg-white focus:outline-none focus:border-nu-green"
             >
               {JENIS_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -466,7 +466,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
                   onClick={() => handleJenisChange(opt.value)}
                   className={`py-2 px-1 rounded-lg transition truncate cursor-pointer ${
                     active
-                      ? "bg-white text-[#006837] shadow-sm"
+                      ? "bg-white text-nu-green shadow-sm"
                       : "text-slate-500 hover:text-slate-700"
                   }`}
                 >
@@ -480,7 +480,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
         {/* 2. Blok Bantu Hitung Dinamis & Niat */}
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5">
           <div className="flex items-center gap-2">
-            <Calculator className="w-4 h-4 text-[#006837]" />
+            <Calculator className="w-4 h-4 text-nu-green" />
             <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-700">
               {jenis === "sedekah"
                 ? "Pilihan Nominal Cepat Sedekah"
@@ -491,7 +491,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
           {jenis === "zakat fitrah" && (
             <div className="space-y-3">
               <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3 space-y-1.5">
-                <p className="text-[11px] font-bold text-[#006837]">
+                <p className="text-[11px] font-bold text-nu-green">
                   Niat Zakat Fitrah (Diri Sendiri &amp; Keluarga)
                 </p>
                 <p
@@ -531,7 +531,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
                       <button
                         type="button"
                         onClick={resetFitrahRate}
-                        className="inline-flex items-center gap-1 font-semibold text-[#006837] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 font-semibold text-nu-green hover:underline cursor-pointer"
                       >
                         <RotateCcw className="w-3 h-3" /> Reset
                       </button>
@@ -545,7 +545,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
           {jenis === "zakat maal" && (
             <div className="space-y-3">
               <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3 space-y-1.5">
-                <p className="text-[11px] font-bold text-[#006837]">
+                <p className="text-[11px] font-bold text-nu-green">
                   Niat Zakat Maal &amp; Ketentuan Nishab
                 </p>
                 <p
@@ -591,7 +591,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
                     }}
                     className={`py-2 px-1 rounded-lg transition cursor-pointer ${
                       maalMode === mId
-                        ? "bg-white text-[#006837] shadow-sm"
+                        ? "bg-white text-nu-green shadow-sm"
                         : "text-slate-500 hover:text-slate-700"
                     }`}
                   >
@@ -675,14 +675,14 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                         maalWajib
-                          ? "bg-[#006837] text-white"
+                          ? "bg-nu-green text-white"
                           : "bg-amber-500 text-white"
                       }`}
                     >
                       {maalWajib ? "Mencapai Nishab" : "Belum Nishab (Infak)"}
                     </span>
                   </div>
-                  <p className="font-heading font-extrabold text-base text-[#006837]">
+                  <p className="font-heading font-extrabold text-base text-nu-green">
                     {formatRupiah(maalCalculated)}
                   </p>
                 </div>
@@ -703,7 +703,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
                     onClick={() => setNominalInput(formatNominalInput(amt))}
                     className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
                       parsedAmount === amt
-                        ? "border-[#006837] bg-emerald-50 text-[#006837]"
+                        ? "border-nu-green bg-emerald-50 text-nu-green"
                         : "border-slate-200 text-slate-700 hover:border-emerald-300"
                     }`}
                   >
@@ -718,9 +718,9 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
             <div className="space-y-3">
               <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3 space-y-1.5">
                 <div className="flex items-start gap-2">
-                  <Info className="w-4 h-4 text-[#006837] shrink-0 mt-0.5" />
+                  <Info className="w-4 h-4 text-nu-green shrink-0 mt-0.5" />
                   <div className="text-[11px] text-slate-700 space-y-1">
-                    <p className="font-bold text-[#006837]">
+                    <p className="font-bold text-nu-green">
                       Niat &amp; Ketentuan Fidyah Puasa
                     </p>
                     <p
@@ -756,7 +756,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
                       <button
                         type="button"
                         onClick={resetFidyahRate}
-                        className="inline-flex items-center gap-1 font-semibold text-[#006837] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 font-semibold text-nu-green hover:underline cursor-pointer"
                       >
                         <RotateCcw className="w-3 h-3" /> Reset
                       </button>
@@ -792,7 +792,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
               id={sapaanSelectId}
               value={salutation}
               onChange={(e) => setSalutation(e.target.value as DonorSalutation)}
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-[#006837]"
+              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-nu-green"
             >
               {SALUTATIONS.map((s) => (
                 <option key={s} value={s}>
@@ -812,14 +812,14 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
               value={donorName}
               disabled={isAnonymous}
               onChange={(e) => setDonorName(e.target.value)}
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-[#006837] disabled:bg-slate-100 disabled:text-slate-400"
+              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-nu-green disabled:bg-slate-100 disabled:text-slate-400"
             />
             <label className="inline-flex items-center gap-2 mt-2 text-xs text-slate-600 cursor-pointer">
               <input
                 type="checkbox"
                 checked={isAnonymous}
                 onChange={(e) => setIsAnonymous(e.target.checked)}
-                className="rounded accent-[#006837]"
+                className="rounded accent-nu-green"
               />
               <span>
                 Sembunyikan nama saya (<strong>Hamba Allah</strong>)
@@ -837,7 +837,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
                 placeholder="081234567890"
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-[#006837]"
+                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-nu-green"
               />
             </div>
 
@@ -850,7 +850,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
                 placeholder="email@contoh.com"
                 value={donorEmail}
                 onChange={(e) => setDonorEmail(e.target.value)}
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-[#006837]"
+                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-nu-green"
               />
             </div>
           </div>
@@ -864,7 +864,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
               value={prayer}
               onChange={(e) => setPrayer(e.target.value)}
               placeholder="Tuliskan doa, niat khusus, atau keterangan..."
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-[#006837]"
+              className="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-nu-green"
             />
           </div>
         </div>
@@ -872,7 +872,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
         {/* 4. Metode Pembayaran */}
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2.5">
           <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-            <CreditCard className="w-3.5 h-3.5 text-[#006837]" />
+            <CreditCard className="w-3.5 h-3.5 text-nu-green" />
             Nomor Rekening &amp; QRIS Resmi LAZISNU Jombang
           </h4>
 
@@ -889,7 +889,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
             <span className="text-emerald-900 font-medium">
               Total {activeMeta.label}:
             </span>
-            <strong className="font-heading text-xl font-extrabold text-[#006837]">
+            <strong className="font-heading text-xl font-extrabold text-nu-green">
               {formatRupiah(parsedAmount)}
             </strong>
           </div>
@@ -897,7 +897,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
           <button
             type="submit"
             disabled={submitting || parsedAmount < 10000}
-            className="w-full bg-[#D97706] hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
+            className="w-full bg-cta-amber hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />

@@ -111,7 +111,7 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
               onClick={() => setTab(id)}
               className={`py-2 rounded-lg transition cursor-pointer ${
                 tab === id
-                  ? "bg-white text-[#006837] shadow-sm"
+                  ? "bg-white text-nu-green shadow-sm"
                   : "text-slate-500 hover:text-slate-700"
               }`}
             >
@@ -162,7 +162,7 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
                 min={1}
                 value={jiwa}
                 onChange={(e) => setJiwa(Number(e.target.value))}
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-[#006837]"
+                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-nu-green"
               />
               <p className="text-[11px] text-slate-500 mt-1">
                 Ketetapan Zakat Fitrah Kab. Jombang:{" "}
@@ -181,7 +181,7 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
                 min={1}
                 value={days}
                 onChange={(e) => setDays(Number(e.target.value))}
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-[#006837]"
+                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-nu-green"
               />
               <p className="text-[11px] text-slate-500 mt-1">
                 Standar Fidyah Kab. Jombang:{" "}
@@ -201,7 +201,7 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
               {badgeText}
             </span>
           </div>
-          <p className="font-heading text-2xl font-extrabold text-[#006837] mt-1">
+          <p className="font-heading text-2xl font-extrabold text-nu-green mt-1">
             {formatRupiah(total)}
           </p>
           <p className="text-[11px] text-emerald-800 mt-1">{note}</p>
@@ -225,7 +225,7 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
                 note: note,
               })
             }
-            className="mt-3 w-full bg-[#D97706] hover:bg-amber-700 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer"
+            className="mt-3 w-full bg-cta-amber hover:bg-amber-700 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer"
           >
             Tunaikan Sekarang
           </button>
@@ -233,16 +233,16 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
           <div className="mt-3 pt-2.5 border-t border-emerald-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <span className="text-emerald-900 font-medium">Layanan ZIS Lengkap:</span>
             <div className="flex flex-wrap gap-2">
-              <Link href="/zis/zakat-fitrah" className="font-bold text-[#006837] hover:underline">
+              <Link href="/zis/zakat-fitrah" className="font-bold text-nu-green hover:underline">
                 Fitrah
               </Link>
-              <Link href="/zis/zakat-maal" className="font-bold text-[#006837] hover:underline">
+              <Link href="/zis/zakat-maal" className="font-bold text-nu-green hover:underline">
                 Maal
               </Link>
-              <Link href="/zis/sedekah" className="font-bold text-[#006837] hover:underline">
+              <Link href="/zis/sedekah" className="font-bold text-nu-green hover:underline">
                 Sedekah
               </Link>
-              <Link href="/zis/fidyah" className="font-bold text-[#006837] hover:underline">
+              <Link href="/zis/fidyah" className="font-bold text-nu-green hover:underline">
                 Fidyah
               </Link>
             </div>

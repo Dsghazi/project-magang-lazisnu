@@ -4,7 +4,7 @@ import { cn } from "@/lib/format";
 export function ProgressBar({
   value,
   size = "sm",
-  colorClass = "bg-[#006837]",
+  colorClass = "bg-nu-green",
   className,
 }: {
   value: number;

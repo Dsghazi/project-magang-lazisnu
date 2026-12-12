@@ -102,7 +102,7 @@ export function CancelDonationModal({
           <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">Kode Transaksi</span>
-              <span className="font-mono font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded">
+              <span className="font-mono font-bold text-nu-green bg-emerald-50 px-2 py-0.5 rounded">
                 {record.trxId}
               </span>
             </div>

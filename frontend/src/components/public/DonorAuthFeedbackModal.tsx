@@ -79,10 +79,10 @@ export function DonorAuthFeedbackModal() {
               <div
                 className={`popup-icon-float w-16 h-16 rounded-2xl flex items-center justify-center shadow-md ${
                   isLogin
-                    ? "bg-gradient-to-br from-[#006837] to-[#10B981] text-white"
+                    ? "bg-gradient-to-br from-nu-green to-nu-green-light text-white"
                     : isRegister
-                    ? "bg-gradient-to-br from-[#D97706] to-[#006837] text-white"
-                    : "bg-gradient-to-br from-slate-700 to-[#0A4D2E] text-white"
+                    ? "bg-gradient-to-br from-cta-amber to-nu-green text-white"
+                    : "bg-gradient-to-br from-slate-700 to-nu-green-dark text-white"
                 }`}
               >
                 {isLogin ? (
@@ -100,9 +100,9 @@ export function DonorAuthFeedbackModal() {
             <span
               className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
                 isRegister
-                  ? "bg-amber-100 text-[#B45309]"
+                  ? "bg-amber-100 text-cta-amber-hover"
                   : isLogin
-                  ? "bg-emerald-100 text-[#006837]"
+                  ? "bg-emerald-100 text-nu-green"
                   : "bg-slate-200/80 text-slate-700"
               }`}
             >
@@ -140,7 +140,7 @@ export function DonorAuthFeedbackModal() {
             onClick={closeAuthPopupNotice}
             className={`cta-glow-btn w-full py-3 rounded-xl font-bold text-xs sm:text-sm text-white shadow-sm cursor-pointer transition ${
               isLogin || isRegister
-                ? "bg-[#006837] hover:bg-[#0A4D2E]"
+                ? "bg-nu-green hover:bg-nu-green-dark"
                 : "bg-slate-800 hover:bg-slate-900"
             }`}
           >
@@ -157,10 +157,10 @@ export function DonorAuthFeedbackModal() {
           <div
             className={`popup-timer-bar h-full w-full ${
               isRegister
-                ? "bg-gradient-to-r from-[#006837] via-[#10B981] to-[#D97706]"
+                ? "bg-gradient-to-r from-nu-green via-nu-green-light to-cta-amber"
                 : isLogin
-                ? "bg-gradient-to-r from-[#006837] to-[#10B981]"
-                : "bg-gradient-to-r from-slate-500 to-[#006837]"
+                ? "bg-gradient-to-r from-nu-green to-nu-green-light"
+                : "bg-gradient-to-r from-slate-500 to-nu-green"
             }`}
           />
         </div>

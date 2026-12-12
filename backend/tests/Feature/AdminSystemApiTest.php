@@ -195,13 +195,42 @@ class AdminSystemApiTest extends TestCase
         $superRoleId = Role::query()->where('slug', 'super-admin')->value('id');
         $this->withToken($token)->deleteJson("/api/v1/admin/roles/{$superRoleId}")->assertUnprocessable();
 
-        // Update website settings
+        // Update website settings including appearance / design system tokens
         $this->withToken($token)->putJson('/api/v1/admin/settings', [
             'settings' => [
                 ['key' => 'zakat_fitrah_per_person', 'value' => '47000'],
                 ['key' => 'site_subtitle', 'value' => 'PCNU Kabupaten Jombang'],
+                ['key' => 'primary_color', 'value' => '#047857'],
+                ['key' => 'theme_cta_amber', 'value' => '#ea580c'],
+                ['key' => 'theme_font_heading', 'value' => 'Poppins'],
+                ['key' => 'theme_radius_scale', 'value' => 'rounded'],
             ],
-        ])->assertOk()->assertJsonPath('data.flat.zakat_fitrah_per_person', '47000');
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.flat.zakat_fitrah_per_person', '47000')
+            ->assertJsonPath('data.flat.primary_color', '#047857')
+            ->assertJsonPath('data.flat.theme_font_heading', 'Poppins');
+
+        // Validation rejects invalid hex color or radius scale
+        $this->withToken($token)->putJson('/api/v1/admin/settings', [
+            'settings' => [
+                ['key' => 'primary_color', 'value' => 'bukan-hex'],
+            ],
+        ])->assertUnprocessable();
+
+        $this->withToken($token)->putJson('/api/v1/admin/settings', [
+            'settings' => [
+                ['key' => 'theme_radius_scale', 'value' => 'extra-large'],
+            ],
+        ])->assertUnprocessable();
+
+        // Public settings endpoint exposes updated appearance tokens
+        $this->getJson('/api/v1/public/settings')
+            ->assertOk()
+            ->assertJsonPath('data.settings.primary_color', '#047857')
+            ->assertJsonPath('data.settings.theme_cta_amber', '#ea580c')
+            ->assertJsonPath('data.settings.theme_font_heading', 'Poppins')
+            ->assertJsonPath('data.settings.theme_radius_scale', 'rounded');
 
         // Activity logs capture the updates
         $this->withToken($token)

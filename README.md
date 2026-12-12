@@ -19,7 +19,7 @@ Repository monorepo ini menggabungkan **Frontend (`frontend/`)** dan **Backend R
 
 ### 1. Ghazi — Project Leader & System Architect (Setup Frontend & Backend)
 - **Setup & Fondasi Monorepo:** Menyiapkan struktur `frontend/` (Next.js + TypeScript + Tailwind) dan `backend/` (Laravel + Sanctum + MySQL/SQLite), proxy `/api/v1`, serta konfigurasi CORS & akses jaringan LAN.
-- **Design System & Layout Inti:** Menyediakan token warna & tipografi (`frontend/src/app/globals.css`), komponen UI bersama (`frontend/src/components/ui/`), shell Website Publik (`PublicShell.tsx`), dan shell Dashboard Admin (`AdminLayout.tsx`).
+- **Design System & Layout Inti:** Menyediakan token variabel CSS (`frontend/src/app/globals.css`), Theme Engine dinamis (`frontend/src/context/ThemeContext.tsx`) yang dapat dikustomisasi langsung oleh admin lewat `/admin/design-system`, komponen UI bersama (`frontend/src/components/ui/`), shell Website Publik (`PublicShell.tsx`), dan shell Dashboard Admin (`AdminLayout.tsx`).
 - **Sistem Inti, RBAC & Audit:** Autentikasi Laravel Sanctum, Role & Permission (`/admin/roles`), manajemen akun admin (`/admin/users`), pengaturan website (`/admin/settings`), log aktivitas (`/admin/activity-logs`), serta dokumentasi skema ERD & API Contract.
 - **Manajemen GitHub:** Menjaga branch `main`, mereview Pull Request dari tim, menyelesaikan *merge conflict*, dan mengawal integrasi akhir.
 
@@ -96,6 +96,7 @@ Buka browser:
 - **Website Publik:** `http://localhost:3000`
 - **Login Admin:** `http://localhost:3000/admin/login`
 - **Dashboard Admin:** `http://localhost:3000/admin`
+- **Design System & Pengaturan Tampilan (Admin):** `http://localhost:3000/admin/design-system` *(rute `/design-system` otomatis diarahkan ke panel admin)*
 
 ---
 
@@ -103,7 +104,7 @@ Buka browser:
 
 Aplikasi menggunakan **2 peran pengguna utama** sesuai kesepakatan tim:
 
-1. **Admin (`user_type = admin`)** — Mengelola seluruh 9 menu Dashboard Admin (`/admin/login`):
+1. **Admin (`user_type = admin`)** — Mengelola seluruh 10 menu Dashboard Admin (`/admin/login`):
    - **Email:** `superadmin@lazisnujombang.org`
    - **Password:** `Lazisnu2026!`
 2. **User / Donatur (`user_type = donor`)** — Mendaftar mandiri melalui halaman `/daftar` atau `/donatur/register`, lalu login melalui form login donatur untuk berdonasi, konfirmasi pembayaran, dan melihat riwayat transaksi.

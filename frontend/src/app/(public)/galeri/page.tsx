@@ -53,7 +53,7 @@ export default function GaleriPage() {
   return (
     <div className="flex-1 p-4 pb-24 space-y-4">
       <div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
           Publikasi NU Care-LAZISNU Jombang
         </span>
         <h2 className="font-heading font-bold text-base text-slate-900">
@@ -69,7 +69,7 @@ export default function GaleriPage() {
           type="button"
           onClick={() => setTab("photo")}
           className={`py-2 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer ${
-            tab === "photo" ? "bg-white text-[#006837] shadow-sm" : "text-slate-500"
+            tab === "photo" ? "bg-white text-nu-green shadow-sm" : "text-slate-500"
           }`}
         >
           <Camera className="w-3.5 h-3.5" /> Galeri Foto ({photos.length})
@@ -78,7 +78,7 @@ export default function GaleriPage() {
           type="button"
           onClick={() => setTab("video")}
           className={`py-2 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer ${
-            tab === "video" ? "bg-white text-[#006837] shadow-sm" : "text-slate-500"
+            tab === "video" ? "bg-white text-nu-green shadow-sm" : "text-slate-500"
           }`}
         >
           <Film className="w-3.5 h-3.5" /> Galeri Video ({videos.length})
@@ -95,7 +95,7 @@ export default function GaleriPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.image} alt={item.title} className="w-full h-28 object-cover" />
               <div className="p-2.5">
-                <span className="text-[9px] font-bold text-[#006837] bg-emerald-50 px-1.5 py-0.5 rounded">
+                <span className="text-[9px] font-bold text-nu-green bg-emerald-50 px-1.5 py-0.5 rounded">
                   {item.category}
                 </span>
                 <p className="text-[11px] font-bold text-slate-800 line-clamp-2 mt-1">
@@ -138,14 +138,14 @@ export default function GaleriPage() {
                 ) : null}
                 <div className="p-3 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-bold text-nu-green bg-emerald-50 px-2 py-0.5 rounded">
                       {v.category || "Video"}
                     </span>
                     <a
                       href={v.media_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#006837] hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-nu-green hover:underline"
                     >
                       YouTube <ExternalLink className="w-3 h-3" />
                     </a>

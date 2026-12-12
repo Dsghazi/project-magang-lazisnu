@@ -27,7 +27,7 @@ export function ReceiptModal() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="text-center">
-          <div className="w-14 h-14 rounded-full bg-emerald-100 text-[#006837] mx-auto flex items-center justify-center mb-2">
+          <div className="w-14 h-14 rounded-full bg-emerald-100 text-nu-green mx-auto flex items-center justify-center mb-2">
             <CheckCircle2 className="w-8 h-8" />
           </div>
           <h3 className="font-heading font-extrabold text-lg text-slate-900">
@@ -65,7 +65,7 @@ export function ReceiptModal() {
           </div>
           <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
             <span className="font-bold text-slate-700">Nominal Sah:</span>
-            <strong className="text-base text-[#006837]">
+            <strong className="text-base text-nu-green">
               {formatRupiah(receiptRecord.amount)}
             </strong>
           </div>
@@ -74,7 +74,7 @@ export function ReceiptModal() {
         <button
           type="button"
           onClick={handleDone}
-          className="w-full bg-[#006837] hover:bg-[#0A4D2E] text-white font-bold text-sm py-3 rounded-xl transition cursor-pointer"
+          className="w-full bg-nu-green hover:bg-nu-green-dark text-white font-bold text-sm py-3 rounded-xl transition cursor-pointer"
         >
           Selesai &amp; Lihat di Donasi Saya
         </button>

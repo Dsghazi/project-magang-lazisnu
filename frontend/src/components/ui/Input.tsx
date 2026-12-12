@@ -4,7 +4,7 @@ import React from "react";
 import { cn } from "@/lib/format";
 
 const BASE_INPUT_CLASS =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 disabled:bg-slate-50 disabled:text-slate-500";
+  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 disabled:bg-slate-50 disabled:text-slate-500";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;

@@ -37,7 +37,7 @@ function DonaturLoginContent() {
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
             Portal Donatur Resmi
           </p>
           <p className="text-xs text-slate-500 truncate">
@@ -48,7 +48,7 @@ function DonaturLoginContent() {
 
       <div className="max-w-md mx-auto bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm space-y-4">
         <div className="space-y-1.5">
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#006837] bg-emerald-50 px-2.5 py-0.5 rounded-full">
+          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-nu-green bg-emerald-50 px-2.5 py-0.5 rounded-full">
             <ShieldCheck className="w-3 h-3" /> Akun Donatur
           </span>
           <h2 className="font-heading font-extrabold text-xl text-slate-900">
@@ -60,7 +60,7 @@ function DonaturLoginContent() {
         </div>
 
         {(rawRedirect?.startsWith("/donasi-saya") || rawRedirect?.startsWith("/akun")) && (
-          <div className="flex items-start gap-2 rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-[11px] text-[#006837]">
+          <div className="flex items-start gap-2 rounded-xl bg-emerald-50 border border-emerald-100 p-3 text-[11px] text-nu-green">
             <Lock className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
               Silakan masuk terlebih dahulu untuk mengakses{" "}

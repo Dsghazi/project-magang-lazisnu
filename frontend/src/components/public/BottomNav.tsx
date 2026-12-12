@@ -45,11 +45,11 @@ export function BottomNav() {
               key={item.href}
               href={item.href}
               className={`group relative flex flex-col items-center py-1 rounded-xl transition-all duration-400 ${
-                active ? "text-[#006837]" : "text-slate-400 hover:text-slate-600"
+                active ? "text-nu-green" : "text-slate-400 hover:text-slate-600"
               }`}
             >
               {active && (
-                <span className="absolute -top-1.5 w-6 h-0.5 rounded-full bg-gradient-to-r from-[#006837] to-[#D97706] transition-all duration-500" />
+                <span className="absolute -top-1.5 w-6 h-0.5 rounded-full bg-gradient-to-r from-nu-green to-cta-amber transition-all duration-500" />
               )}
               <Icon
                 className={`w-5 h-5 transition-transform duration-400 ${

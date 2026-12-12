@@ -150,7 +150,7 @@ export function DonorRegisterForm({
                 onClick={() => setSalutation(item)}
                 className={`py-2 px-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                   active
-                    ? "bg-[#006837] text-white border-[#006837] shadow-xs"
+                    ? "bg-nu-green text-white border-nu-green shadow-xs"
                     : "bg-slate-50 text-slate-600 border-slate-200 hover:border-emerald-300"
                 }`}
               >
@@ -175,7 +175,7 @@ export function DonorRegisterForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Contoh: Ahmad Fauzi"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
           />
         </div>
       </div>
@@ -195,7 +195,7 @@ export function DonorRegisterForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
             />
           </div>
         </div>
@@ -214,7 +214,7 @@ export function DonorRegisterForm({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="08xxxxxxxxxx"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
             />
           </div>
         </div>
@@ -236,7 +236,7 @@ export function DonorRegisterForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min. 6 karakter"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-10 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-10 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
             />
             <button
               type="button"
@@ -263,7 +263,7 @@ export function DonorRegisterForm({
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Ulangi sandi..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-10 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-10 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
             />
             <button
               type="button"
@@ -297,7 +297,7 @@ export function DonorRegisterForm({
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="Jl. / Dusun / Desa / Kecamatan, Kab. Jombang"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition resize-none"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition resize-none"
           />
         </div>
       </div>
@@ -305,7 +305,7 @@ export function DonorRegisterForm({
       {/* Komitmen Donasi Per Bulan */}
       <div className="rounded-2xl bg-emerald-50/60 border border-emerald-100 p-3.5 space-y-2.5">
         <div className="flex items-center gap-2">
-          <HeartHandshake className="w-4 h-4 text-[#006837] shrink-0" />
+          <HeartHandshake className="w-4 h-4 text-nu-green shrink-0" />
           <label className="block text-xs font-bold text-slate-800">
             Komitmen Donasi Per Bulan{" "}
             <span className="font-normal text-slate-500">(opsional)</span>
@@ -322,8 +322,8 @@ export function DonorRegisterForm({
                 onClick={() => handlePresetClick(preset)}
                 className={`py-2 px-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                   active
-                    ? "bg-[#006837] text-white border-[#006837] shadow-xs"
-                    : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-[#006837]"
+                    ? "bg-nu-green text-white border-nu-green shadow-xs"
+                    : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-nu-green"
                 }`}
               >
                 Rp {preset.toLocaleString("id-ID")}
@@ -342,7 +342,7 @@ export function DonorRegisterForm({
             value={monthlyInput}
             onChange={(e) => setMonthlyInput(formatNominalInput(e.target.value))}
             placeholder="Atau isi nominal lain, misal 100.000"
-            className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+            className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
           />
         </div>
       </div>
@@ -352,7 +352,7 @@ export function DonorRegisterForm({
         <button
           type="submit"
           disabled={submitting}
-          className="cta-glow-btn w-full py-3.5 rounded-xl bg-[#006837] hover:bg-[#0A4D2E] disabled:opacity-60 text-white text-sm font-bold shadow-md shadow-emerald-900/15 inline-flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
+          className="cta-glow-btn w-full py-3.5 rounded-xl bg-nu-green hover:bg-nu-green-dark disabled:opacity-60 text-white text-sm font-bold shadow-md shadow-emerald-900/15 inline-flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
         >
           {submitting ? (
             <>
@@ -373,14 +373,14 @@ export function DonorRegisterForm({
             <button
               type="button"
               onClick={onSwitchToLogin}
-              className="font-bold text-[#006837] hover:underline cursor-pointer"
+              className="font-bold text-nu-green hover:underline cursor-pointer"
             >
               Masuk di sini
             </button>
           ) : (
             <Link
               href={loginHref}
-              className="font-bold text-[#006837] hover:underline"
+              className="font-bold text-nu-green hover:underline"
             >
               Masuk
             </Link>

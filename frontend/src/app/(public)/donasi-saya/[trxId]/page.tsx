@@ -194,7 +194,7 @@ function DonationDetailContent() {
   if (!record && loadingRemote) {
     return (
       <div className="flex-1 p-6 flex items-center justify-center text-xs text-slate-500 gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[#006837]" />
+        <Loader2 className="w-4 h-4 animate-spin text-nu-green" />
         Memuat detail transaksi ZIS...
       </div>
     );
@@ -212,7 +212,7 @@ function DonationDetailContent() {
           </p>
           <Link
             href="/donasi-saya"
-            className="inline-block bg-[#006837] text-white text-xs font-bold px-4 py-2.5 rounded-xl"
+            className="inline-block bg-nu-green text-white text-xs font-bold px-4 py-2.5 rounded-xl"
           >
             Kembali ke Donasi Saya
           </Link>
@@ -251,7 +251,7 @@ function DonationDetailContent() {
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
             {isCancelled
               ? "Detail Transaksi Dibatalkan"
               : "Instruksi & Konfirmasi Pembayaran"}
@@ -267,7 +267,7 @@ function DonationDetailContent() {
         className={`text-white rounded-2xl p-4 shadow-sm space-y-2 ${
           isCancelled
             ? "bg-gradient-to-br from-slate-700 to-slate-800"
-            : "bg-gradient-to-br from-[#0A4D2E] to-[#006837]"
+            : "bg-gradient-to-br from-nu-green-dark to-nu-green"
         }`}
       >
         <div className="flex items-center justify-between gap-2">
@@ -326,7 +326,7 @@ function DonationDetailContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             <Link
               href="/"
-              className="w-full py-2.5 px-3 rounded-xl bg-[#006837] hover:bg-[#0A4D2E] text-white font-bold text-xs text-center transition"
+              className="w-full py-2.5 px-3 rounded-xl bg-nu-green hover:bg-nu-green-dark text-white font-bold text-xs text-center transition"
             >
               Buat Donasi Baru
             </Link>
@@ -357,7 +357,7 @@ function DonationDetailContent() {
               <div>
                 <p className="text-[11px] text-slate-500">Metode / Rekening Tujuan</p>
                 <p className="font-bold text-slate-900 mt-0.5">{record.methodName}</p>
-                <p className="text-[11px] text-[#006837] font-semibold">
+                <p className="text-[11px] text-nu-green font-semibold">
                   a.n. NU Care-LAZISNU Kabupaten Jombang
                 </p>
               </div>
@@ -382,7 +382,7 @@ function DonationDetailContent() {
                       href={matchedMethod?.qr_image || "/images/qris-lazisnu-jombang.svg"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] font-bold text-[#006837] hover:underline"
+                      className="text-[11px] font-bold text-nu-green hover:underline"
                     >
                       Buka / Simpan Foto QRIS →
                     </a>
@@ -403,7 +403,7 @@ function DonationDetailContent() {
                   >
                     {copiedKey === "code" ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#006837]" /> Tersalin
+                        <Check className="w-3.5 h-3.5 text-nu-green" /> Tersalin
                       </>
                     ) : (
                       <>
@@ -417,7 +417,7 @@ function DonationDetailContent() {
               <div className="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
                 <div>
                   <p className="text-[11px] text-slate-500">Nominal Pembayaran</p>
-                  <p className="font-heading font-extrabold text-sm text-[#006837] mt-0.5">
+                  <p className="font-heading font-extrabold text-sm text-nu-green mt-0.5">
                     {formatRupiah(record.amount)}
                   </p>
                 </div>
@@ -428,7 +428,7 @@ function DonationDetailContent() {
                 >
                   {copiedKey === "amount" ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#006837]" /> Tersalin
+                      <Check className="w-3.5 h-3.5 text-nu-green" /> Tersalin
                     </>
                   ) : (
                     <>
@@ -443,7 +443,7 @@ function DonationDetailContent() {
               href={`https://wa.me/${waNumber}?text=${waText}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-[#006837] text-[#006837] hover:bg-emerald-50 font-bold text-xs transition"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-nu-green text-nu-green hover:bg-emerald-50 font-bold text-xs transition"
             >
               <MessageCircle className="w-4 h-4" />
               Hubungi Layanan Konfirmasi WhatsApp
@@ -465,11 +465,11 @@ function DonationDetailContent() {
           <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                <FileCheck2 className="w-4 h-4 text-[#006837]" />
+                <FileCheck2 className="w-4 h-4 text-nu-green" />
                 Konfirmasi Pembayaran
               </h3>
               {isProofConfirmed && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-nu-green bg-emerald-50 px-2 py-0.5 rounded-full">
                   <CheckCircle2 className="w-3 h-3" /> Terkirim
                 </span>
               )}
@@ -477,7 +477,7 @@ function DonationDetailContent() {
 
             {isProofConfirmed && (
               <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1.5">
-                <p className="font-bold text-[#006837]">
+                <p className="font-bold text-nu-green">
                   Terima kasih, konfirmasi pembayaran Anda sudah kami terima.
                 </p>
                 {record.paymentProofNote && (
@@ -491,7 +491,7 @@ function DonationDetailContent() {
                       href={record.paymentProofUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block font-semibold text-[#006837] underline"
+                      className="inline-block font-semibold text-nu-green underline"
                     >
                       Lihat Bukti Transfer Terunggah →
                     </a>
@@ -510,8 +510,8 @@ function DonationDetailContent() {
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Unggah Bukti Transfer (JPG, PNG, WEBP, atau PDF)
                 </label>
-                <label className="flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-slate-300 hover:border-[#006837] rounded-xl p-4 text-center cursor-pointer bg-slate-50/70 transition">
-                  <Upload className="w-5 h-5 text-[#006837]" />
+                <label className="flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-slate-300 hover:border-nu-green rounded-xl p-4 text-center cursor-pointer bg-slate-50/70 transition">
+                  <Upload className="w-5 h-5 text-nu-green" />
                   <span className="text-xs font-semibold text-slate-700">
                     {proofFile ? proofFile.name : "Pilih file struk / tangkapan layar transfer"}
                   </span>
@@ -544,14 +544,14 @@ function DonationDetailContent() {
                   value={proofNote}
                   onChange={(e) => setProofNote(e.target.value)}
                   placeholder="Contoh: Transfer via BSI Mobile a.n. Ahmad Fauzi"
-                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-[#006837]"
+                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-nu-green"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submittingProof}
-                className="w-full bg-[#D97706] hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-cta-amber hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 {submittingProof && <Loader2 className="w-4 h-4 animate-spin" />}
                 {isProofConfirmed ? "Perbarui Bukti Pembayaran" : "Kirim Konfirmasi Pembayaran"}
@@ -565,7 +565,7 @@ function DonationDetailContent() {
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-1.5">
-            <ReceiptText className="w-4 h-4 text-[#006837]" />
+            <ReceiptText className="w-4 h-4 text-nu-green" />
             Bukti Transaksi Digital (BSZ)
           </h3>
           {isCancelled && (
@@ -622,7 +622,7 @@ function DonationDetailContent() {
             </span>
             <strong
               className={`text-base ${
-                isCancelled ? "text-slate-400 line-through" : "text-[#006837]"
+                isCancelled ? "text-slate-400 line-through" : "text-nu-green"
               }`}
             >
               {formatRupiah(record.amount)}

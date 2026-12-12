@@ -48,7 +48,7 @@ export function CampaignDetailModal() {
           <button
             type="button"
             onClick={handleShareWhatsApp}
-            className="p-1.5 rounded-full hover:bg-emerald-50 text-[#006837] cursor-pointer"
+            className="p-1.5 rounded-full hover:bg-emerald-50 text-nu-green cursor-pointer"
             title="Bagikan ke WhatsApp"
           >
             <Share2 className="w-5 h-5" />
@@ -67,7 +67,7 @@ export function CampaignDetailModal() {
           <div className="p-4 space-y-4">
             <div>
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="inline-block text-[10px] font-bold bg-emerald-50 text-[#006837] px-2.5 py-0.5 rounded-full">
+                <span className="inline-block text-[10px] font-bold bg-emerald-50 text-nu-green px-2.5 py-0.5 rounded-full">
                   {detailCampaign.badge}
                 </span>
                 <a
@@ -75,9 +75,9 @@ export function CampaignDetailModal() {
                   target="_blank"
                   rel="noopener noreferrer"
                   title={`Buka lokasi ${detailCampaign.location} di Google Maps`}
-                  className="inline-flex items-center gap-1 text-[10px] font-semibold bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-[#006837] px-2.5 py-0.5 rounded-full transition"
+                  className="inline-flex items-center gap-1 text-[10px] font-semibold bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-nu-green px-2.5 py-0.5 rounded-full transition"
                 >
-                  <MapPin className="w-3 h-3 text-[#006837] shrink-0" />
+                  <MapPin className="w-3 h-3 text-nu-green shrink-0" />
                   <span>{detailCampaign.location}</span>
                   <ExternalLink className="w-2.5 h-2.5 opacity-70 shrink-0" />
                 </a>
@@ -89,7 +89,7 @@ export function CampaignDetailModal() {
 
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100">
               <div className="flex justify-between items-baseline gap-2">
-                <span className="font-heading font-extrabold text-lg text-[#006837]">
+                <span className="font-heading font-extrabold text-lg text-nu-green">
                   {formatRupiah(detailCampaign.collected)}
                 </span>
                 <span className="text-xs text-slate-500">
@@ -98,7 +98,7 @@ export function CampaignDetailModal() {
               </div>
               <div className="w-full bg-slate-200 h-2 rounded-full mt-2 overflow-hidden">
                 <div
-                  className="progress-fill bg-[#006837] h-full rounded-full"
+                  className="progress-fill bg-nu-green h-full rounded-full"
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -126,7 +126,7 @@ export function CampaignDetailModal() {
               <div>
                 <p className="font-bold text-xs text-slate-900 flex items-center gap-1">
                   NU Care-LAZISNU PCNU Jombang
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#006837]" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-nu-green" />
                 </p>
                 <p className="text-[11px] text-slate-500">
                   Lembaga Amil Zakat Resmi Terverifikasi
@@ -141,7 +141,7 @@ export function CampaignDetailModal() {
                 onClick={() => setSubTab("cerita")}
                 className={`py-2.5 border-b-2 transition cursor-pointer ${
                   subTab === "cerita"
-                    ? "border-[#006837] text-[#006837]"
+                    ? "border-nu-green text-nu-green"
                     : "border-transparent text-slate-400"
                 }`}
               >
@@ -152,7 +152,7 @@ export function CampaignDetailModal() {
                 onClick={() => setSubTab("kabar")}
                 className={`py-2.5 border-b-2 transition cursor-pointer ${
                   subTab === "kabar"
-                    ? "border-[#006837] text-[#006837]"
+                    ? "border-nu-green text-nu-green"
                     : "border-transparent text-slate-400"
                 }`}
               >
@@ -163,7 +163,7 @@ export function CampaignDetailModal() {
                 onClick={() => setSubTab("donatur")}
                 className={`py-2.5 border-b-2 transition cursor-pointer ${
                   subTab === "donatur"
-                    ? "border-[#006837] text-[#006837]"
+                    ? "border-nu-green text-nu-green"
                     : "border-transparent text-slate-400"
                 }`}
               >
@@ -185,7 +185,7 @@ export function CampaignDetailModal() {
               <div className="space-y-3">
                 {detailCampaign.updates.map((u, idx) => (
                   <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                    <span className="text-[10px] font-bold text-[#006837]">{u.date}</span>
+                    <span className="text-[10px] font-bold text-nu-green">{u.date}</span>
                     <p className="text-xs font-semibold text-slate-800 mt-0.5">{u.title}</p>
                   </div>
                 ))}
@@ -199,14 +199,14 @@ export function CampaignDetailModal() {
                     <p className="font-bold text-slate-800">Hamba Allah</p>
                     <p className="text-[10px] text-slate-400">Baru saja</p>
                   </div>
-                  <strong className="text-[#006837]">Rp 100.000</strong>
+                  <strong className="text-nu-green">Rp 100.000</strong>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50 flex justify-between items-center text-xs">
                   <div>
                     <p className="font-bold text-slate-800">M. Syafi&apos;i (Peterongan)</p>
                     <p className="text-[10px] text-slate-400">1 jam lalu</p>
                   </div>
-                  <strong className="text-[#006837]">Rp 250.000</strong>
+                  <strong className="text-nu-green">Rp 250.000</strong>
                 </div>
               </div>
             )}
@@ -218,7 +218,7 @@ export function CampaignDetailModal() {
           <button
             type="button"
             onClick={handleShareWhatsApp}
-            className="px-3.5 py-3 rounded-xl border border-emerald-600 text-[#006837] font-semibold text-xs flex items-center gap-1.5 hover:bg-emerald-50 cursor-pointer"
+            className="px-3.5 py-3 rounded-xl border border-emerald-600 text-nu-green font-semibold text-xs flex items-center gap-1.5 hover:bg-emerald-50 cursor-pointer"
           >
             <Share2 className="w-4 h-4" />
             <span>Bagikan</span>
@@ -226,7 +226,7 @@ export function CampaignDetailModal() {
           <button
             type="button"
             onClick={() => openCheckout(detailCampaign)}
-            className="flex-1 bg-[#D97706] hover:bg-amber-700 text-white font-bold text-sm py-3 rounded-xl shadow-md transition active:scale-[0.98] cursor-pointer"
+            className="flex-1 bg-cta-amber hover:bg-amber-700 text-white font-bold text-sm py-3 rounded-xl shadow-md transition active:scale-[0.98] cursor-pointer"
           >
             Donasi Sekarang
           </button>

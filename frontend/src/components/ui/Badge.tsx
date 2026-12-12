@@ -4,7 +4,7 @@ import { cn } from "@/lib/format";
 export type BadgeVariant = "emerald" | "amber" | "rose" | "sky" | "slate" | "teal";
 
 const BADGE_CLASSES: Record<BadgeVariant, string> = {
-  emerald: "bg-emerald-50 text-[#006837] border-emerald-200/70",
+  emerald: "bg-emerald-50 text-nu-green border-emerald-200/70",
   amber: "bg-amber-50 text-amber-700 border-amber-200/70",
   rose: "bg-rose-50 text-rose-700 border-rose-200/70",
   sky: "bg-sky-50 text-sky-700 border-sky-200/70",

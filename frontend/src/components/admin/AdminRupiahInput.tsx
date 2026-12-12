@@ -52,7 +52,7 @@ export function AdminRupiahInput({
           className={`w-full rounded-xl border bg-white pl-9 pr-3.5 py-2.5 text-sm font-bold text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:ring-2 disabled:bg-slate-100 disabled:text-slate-500 ${
             error
               ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
-              : "border-slate-200 focus:border-[#006837] focus:ring-emerald-600/15"
+              : "border-slate-200 focus:border-nu-green focus:ring-emerald-600/15"
           }`}
         />
       </div>

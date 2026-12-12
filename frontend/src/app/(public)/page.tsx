@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -14,8 +14,11 @@ import {
 } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 import { ZisBagIcon, type ZisBagVariant } from "@/components/public/ZisBagIcon";
-import { calcProgress, formatRupiah } from "@/lib/format";
+import { Pagination } from "@/components/ui";
+import { calcProgress, formatRupiah, normalizeThemeClasses } from "@/lib/format";
 import { buildLocationMapsUrl } from "@/lib/maps";
+
+const HOME_CAMPAIGNS_PER_PAGE = 4;
 
 const HOME_ZIS_MENU: {
   slug: ZisBagVariant;
@@ -74,6 +77,11 @@ export default function HomePage() {
 
   const [carouselIdx, setCarouselIdx] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
+  const [campaignPageState, setCampaignPageState] = useState({
+    category: "Semua",
+    page: 1,
+  });
+  const programSectionRef = useRef<HTMLElement>(null);
 
   // Auto-slide banner tiap 5 detik (sama seperti prototipe tim)
   useEffect(() => {
@@ -147,6 +155,23 @@ export default function HomePage() {
     (c) => selectedCategory === "Semua" || c.category === selectedCategory
   );
 
+  const totalCampaignPages = Math.max(
+    1,
+    Math.ceil(filteredCampaigns.length / HOME_CAMPAIGNS_PER_PAGE)
+  );
+  const rawCampaignPage =
+    campaignPageState.category === selectedCategory ? campaignPageState.page : 1;
+  const currentCampaignPage = Math.min(rawCampaignPage, totalCampaignPages);
+  const paginatedCampaigns = filteredCampaigns.slice(
+    (currentCampaignPage - 1) * HOME_CAMPAIGNS_PER_PAGE,
+    currentCampaignPage * HOME_CAMPAIGNS_PER_PAGE
+  );
+
+  const handleCampaignPageChange = (page: number) => {
+    setCampaignPageState({ category: selectedCategory, page });
+    programSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   const handleBannerAction = (actionType: string, campaignSlug?: string | null) => {
     if (actionType === "kalkulator") {
       router.push("/kalkulator");
@@ -198,14 +223,14 @@ export default function HomePage() {
                 Hasil pencarian untuk{" "}
                 <strong className="text-slate-900">&ldquo;{trimmedQuery}&rdquo;</strong>
               </p>
-              <p className="text-[11px] font-semibold text-[#006837]">
+              <p className="text-[11px] font-semibold text-nu-green">
                 {searchResults.total} hasil ditemukan
               </p>
             </div>
             <button
               type="button"
               onClick={() => setSearchQuery("")}
-              className="text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:border-emerald-300 hover:text-[#006837] px-3 py-1.5 rounded-xl cursor-pointer transition shrink-0"
+              className="text-xs font-bold text-slate-600 bg-white border border-slate-200 hover:border-emerald-300 hover:text-nu-green px-3 py-1.5 rounded-xl cursor-pointer transition shrink-0"
             >
               Reset
             </button>
@@ -230,7 +255,7 @@ export default function HomePage() {
                     key={term}
                     type="button"
                     onClick={() => setSearchQuery(term)}
-                    className="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#006837] hover:bg-emerald-100 border border-emerald-200/70 cursor-pointer transition"
+                    className="px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-nu-green hover:bg-emerald-100 border border-emerald-200/70 cursor-pointer transition"
                   >
                     {term}
                   </button>
@@ -242,7 +267,7 @@ export default function HomePage() {
               {/* Hasil Layanan ZIS & Kalkulator */}
               {(searchResults.zis.length > 0 || searchResults.showCalculator) && (
                 <div className="space-y-2">
-                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#006837]">
+                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-nu-green">
                     Layanan ZIS &amp; Fitur
                   </h3>
                   <div className="space-y-2">
@@ -256,14 +281,14 @@ export default function HomePage() {
                           <ZisBagIcon variant={item.slug} className="w-10 h-10 relative z-10" />
                         </div>
                         <div className="flex-1 min-w-0 relative z-10">
-                          <p className="font-heading font-extrabold text-xs text-[#006837]">
+                          <p className="font-heading font-extrabold text-xs text-nu-green">
                             {item.label}
                           </p>
                           <p className="text-[11px] text-slate-600 line-clamp-1 mt-0.5">
                             {item.subtitle}
                           </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-[#006837] shrink-0 relative z-10" />
+                        <ArrowRight className="w-4 h-4 text-nu-green shrink-0 relative z-10" />
                       </Link>
                     ))}
                     {searchResults.showCalculator && (
@@ -271,7 +296,7 @@ export default function HomePage() {
                         href="/kalkulator"
                         className="bg-white flex items-center gap-3 p-3 rounded-2xl border border-emerald-100 hover:border-emerald-300 shadow-sm transition"
                       >
-                        <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-50 text-nu-green flex items-center justify-center shrink-0">
                           <Calculator className="w-5 h-5" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -282,7 +307,7 @@ export default function HomePage() {
                             Hitung kewajiban zakat 2,5% otomatis sesuai nisab emas
                           </p>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-[#006837] shrink-0" />
+                        <ArrowRight className="w-4 h-4 text-nu-green shrink-0" />
                       </Link>
                     )}
                   </div>
@@ -292,7 +317,7 @@ export default function HomePage() {
               {/* Hasil Program / Kampanye Donasi */}
               {searchResults.campaigns.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#006837]">
+                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-nu-green">
                     Program &amp; Kampanye Donasi ({searchResults.campaigns.length})
                   </h3>
                   <div className="space-y-2.5">
@@ -323,9 +348,9 @@ export default function HomePage() {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
-                                className="inline-flex items-center gap-1 max-w-full text-[10px] text-slate-500 hover:text-[#006837] hover:underline"
+                                className="inline-flex items-center gap-1 max-w-full text-[10px] text-slate-500 hover:text-nu-green hover:underline"
                               >
-                                <MapPin className="w-3 h-3 text-[#006837] shrink-0" />
+                                <MapPin className="w-3 h-3 text-nu-green shrink-0" />
                                 <span className="truncate">{c.location}</span>
                               </a>
                               <h4 className="font-heading font-bold text-xs text-slate-900 line-clamp-2 leading-snug mt-0.5">
@@ -335,12 +360,12 @@ export default function HomePage() {
                             <div>
                               <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
                                 <div
-                                  className="progress-fill bg-[#006837] h-full rounded-full"
+                                  className="progress-fill bg-nu-green h-full rounded-full"
                                   style={{ width: `${pct}%` }}
                                 />
                               </div>
                               <div className="flex items-center justify-between mt-1 text-[11px]">
-                                <strong className="text-[#006837]">
+                                <strong className="text-nu-green">
                                   {formatRupiah(c.collected)}
                                 </strong>
                                 <span className="text-slate-400 text-[10px]">
@@ -359,7 +384,7 @@ export default function HomePage() {
               {/* Hasil Kabar & Berita */}
               {searchResults.news.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#006837]">
+                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-nu-green">
                     Kabar &amp; Berita ({searchResults.news.length})
                   </h3>
                   <div className="space-y-2">
@@ -369,7 +394,7 @@ export default function HomePage() {
                         href={`/berita/${n.slug}`}
                         className="flex items-center gap-3 bg-white p-3 rounded-2xl border border-slate-100 hover:border-emerald-200 shadow-sm transition"
                       >
-                        <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-emerald-50 text-nu-green flex items-center justify-center shrink-0">
                           <Newspaper className="w-4 h-4" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -390,7 +415,7 @@ export default function HomePage() {
               {/* Hasil FAQ / Bantuan */}
               {searchResults.faqs.length > 0 && (
                 <div className="space-y-2">
-                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-[#006837]">
+                  <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-nu-green">
                     Pertanyaan Umum (FAQ)
                   </h3>
                   <div className="space-y-2">
@@ -400,7 +425,7 @@ export default function HomePage() {
                         href="/faq"
                         className="flex items-start gap-2.5 bg-white p-3 rounded-2xl border border-slate-100 hover:border-emerald-200 shadow-sm transition"
                       >
-                        <HelpCircle className="w-4 h-4 text-[#006837] shrink-0 mt-0.5" />
+                        <HelpCircle className="w-4 h-4 text-nu-green shrink-0 mt-0.5" />
                         <div className="min-w-0 flex-1">
                           <p className="font-heading font-bold text-xs text-slate-900 leading-snug">
                             {faq.question}
@@ -420,7 +445,7 @@ export default function HomePage() {
       ) : (
         <>
           {/* Hero Carousel Banner */}
-          <section className="bg-gradient-to-b from-[#006837] to-slate-50 pt-1 pb-3 px-4">
+          <section className="bg-gradient-to-b from-nu-green to-slate-50 pt-1 pb-3 px-4">
         <div className="relative overflow-hidden rounded-2xl shadow-lg bg-emerald-900 ring-1 ring-white/15">
           <div
             className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -429,7 +454,7 @@ export default function HomePage() {
             {data.banners.map((b) => (
               <div
                 key={b.id}
-                className={`relative isolate w-full shrink-0 overflow-hidden bg-gradient-to-r ${b.bg_gradient} text-white p-4 flex flex-col justify-between min-h-[156px]`}
+                className={`relative isolate w-full shrink-0 overflow-hidden bg-gradient-to-r ${normalizeThemeClasses(b.bg_gradient)} text-white p-4 flex flex-col justify-between min-h-[156px]`}
               >
                 {b.image_url && (
                   <img
@@ -455,7 +480,7 @@ export default function HomePage() {
                   <button
                     type="button"
                     onClick={() => handleBannerAction(b.action_type, b.campaign_slug)}
-                    className="cta-glow-btn bg-[#D97706] hover:bg-amber-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md cursor-pointer"
+                    className="cta-glow-btn bg-cta-amber hover:bg-amber-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow-md cursor-pointer"
                   >
                     {b.cta_text} →
                   </button>
@@ -484,8 +509,8 @@ export default function HomePage() {
       {/* Layanan ZIS (4 Kategori Utama sesuai lazisnujombang.org) */}
       <section className="px-4 py-5 bg-gradient-to-b from-white to-emerald-50/30 border-b border-slate-100">
         <div className="text-center mb-4">
-          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-[#006837] bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-full">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#D97706]" />
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-nu-green bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-cta-amber" />
             ZAKAT, INFAQ, SEDEKAH (ZIS)
           </span>
           <h2 className="font-heading font-extrabold text-sm sm:text-base text-slate-900 mt-1.5 leading-snug">
@@ -503,7 +528,7 @@ export default function HomePage() {
               <div className="zis-icon-wrap relative z-10">
                 <ZisBagIcon variant={item.slug} className="w-11 h-11 relative z-10" />
               </div>
-              <span className="font-heading text-[10.5px] min-[400px]:text-[11px] font-extrabold tracking-tight text-[#006837] group-hover:text-[#0A4D2E] leading-tight block mt-2.5 relative z-10 transition-colors">
+              <span className="font-heading text-[10.5px] min-[400px]:text-[11px] font-extrabold tracking-tight text-nu-green group-hover:text-nu-green-dark leading-tight block mt-2.5 relative z-10 transition-colors">
                 {item.label}
               </span>
             </Link>
@@ -524,7 +549,7 @@ export default function HomePage() {
           </div>
           <Link
             href="/kampanye"
-            className="text-xs font-semibold text-[#006837] hover:underline"
+            className="text-xs font-semibold text-nu-green hover:underline"
           >
             Lihat semua
           </Link>
@@ -552,7 +577,7 @@ export default function HomePage() {
                   </span>
                 </div>
                 <div className="p-3">
-                  <p className="text-[10px] font-semibold text-[#006837] flex items-center gap-1">
+                  <p className="text-[10px] font-semibold text-nu-green flex items-center gap-1">
                     <span>NU Care-LAZISNU Jombang</span> ✓
                   </p>
                   <h3 className="font-heading font-bold text-xs text-slate-900 line-clamp-2 mt-0.5 min-h-[32px]">
@@ -560,14 +585,14 @@ export default function HomePage() {
                   </h3>
                   <div className="w-full bg-slate-100 h-1.5 rounded-full mt-2.5 overflow-hidden">
                     <div
-                      className="progress-fill bg-[#006837] h-full rounded-full"
+                      className="progress-fill bg-nu-green h-full rounded-full"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
                   <div className="flex justify-between items-end mt-2">
                     <div>
                       <p className="text-[10px] text-slate-400">Terkumpul</p>
-                      <p className="font-bold text-xs text-[#006837]">
+                      <p className="font-bold text-xs text-nu-green">
                         {formatRupiah(c.collected)}
                       </p>
                     </div>
@@ -603,14 +628,26 @@ export default function HomePage() {
       </section>
 
       {/* Filter Kategori + Daftar Program Pilihan */}
-      <section className="py-4 bg-white border-t border-slate-100">
-        <div className="px-4 mb-3">
-          <h2 className="font-heading font-bold text-base text-slate-900">
-            Pilih Program Kebaikan
-          </h2>
-          <p className="text-xs text-slate-500">
-            Salurkan ZIS Anda tepat sasaran ke seluruh kecamatan di Jombang
-          </p>
+      <section
+        id="program-kebaikan"
+        ref={programSectionRef}
+        className="py-4 bg-white border-t border-slate-100 scroll-mt-16"
+      >
+        <div className="px-4 mb-3 flex items-end justify-between gap-2">
+          <div>
+            <h2 className="font-heading font-bold text-base text-slate-900">
+              Pilih Program Kebaikan
+            </h2>
+            <p className="text-xs text-slate-500">
+              Salurkan ZIS Anda tepat sasaran ke seluruh kecamatan di Jombang
+            </p>
+          </div>
+          <Link
+            href="/kampanye"
+            className="text-[11px] font-semibold text-nu-green hover:underline shrink-0"
+          >
+            Lihat Semua →
+          </Link>
         </div>
 
         {/* Category Pills */}
@@ -641,66 +678,78 @@ export default function HomePage() {
               </p>
             </div>
           ) : (
-            filteredCampaigns.map((c) => {
-              const pct = calcProgress(c.collected, c.target);
-              return (
-                <div
-                  key={c.slug}
-                  onClick={() => openCampaignDetail(c)}
-                  className="campaign-card group flex gap-3 bg-white p-2.5 rounded-2xl border border-slate-100 shadow-sm cursor-pointer"
-                >
-                  <div className="w-28 h-24 rounded-xl overflow-hidden bg-slate-200 shrink-0 relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={c.image}
-                      alt={c.title}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      loading="lazy"
-                    />
-                    <span className="absolute bottom-1 left-1 bg-black/65 text-white text-[9px] px-1.5 py-0.5 rounded">
-                      {c.category}
-                    </span>
-                  </div>
-                  <div className="flex-1 flex flex-col justify-between min-w-0">
-                    <div>
-                      <a
-                        href={buildLocationMapsUrl(c.location)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        title={`Buka lokasi ${c.location} di Google Maps`}
-                        className="inline-flex items-center gap-1 max-w-full text-[10px] text-slate-500 hover:text-[#006837] hover:underline transition"
-                      >
-                        <MapPin className="w-3 h-3 text-[#006837] shrink-0" />
-                        <span className="truncate">{c.location}</span>
-                      </a>
-                      <h3 className="font-heading font-bold text-xs text-slate-900 line-clamp-2 leading-snug mt-0.5">
-                        {c.title}
-                      </h3>
+            <>
+              {paginatedCampaigns.map((c) => {
+                const pct = calcProgress(c.collected, c.target);
+                return (
+                  <div
+                    key={c.slug}
+                    onClick={() => openCampaignDetail(c)}
+                    className="campaign-card group flex gap-3 bg-white p-2.5 rounded-2xl border border-slate-100 shadow-sm cursor-pointer"
+                  >
+                    <div className="w-28 h-24 rounded-xl overflow-hidden bg-slate-200 shrink-0 relative">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={c.image}
+                        alt={c.title}
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        loading="lazy"
+                      />
+                      <span className="absolute bottom-1 left-1 bg-black/65 text-white text-[9px] px-1.5 py-0.5 rounded">
+                        {c.category}
+                      </span>
                     </div>
-                    <div>
-                      <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className="progress-fill bg-[#006837] h-full rounded-full"
-                          style={{ width: `${pct}%` }}
-                        />
+                    <div className="flex-1 flex flex-col justify-between min-w-0">
+                      <div>
+                        <a
+                          href={buildLocationMapsUrl(c.location)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          title={`Buka lokasi ${c.location} di Google Maps`}
+                          className="inline-flex items-center gap-1 max-w-full text-[10px] text-slate-500 hover:text-nu-green hover:underline transition"
+                        >
+                          <MapPin className="w-3 h-3 text-nu-green shrink-0" />
+                          <span className="truncate">{c.location}</span>
+                        </a>
+                        <h3 className="font-heading font-bold text-xs text-slate-900 line-clamp-2 leading-snug mt-0.5">
+                          {c.title}
+                        </h3>
                       </div>
-                      <div className="flex items-center justify-between mt-1.5 text-[11px]">
-                        <div>
-                          <span className="text-slate-400 text-[10px]">Terkumpul </span>
-                          <strong className="text-[#006837]">
-                            {formatRupiah(c.collected)}
-                          </strong>
+                      <div>
+                        <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                          <div
+                            className="progress-fill bg-nu-green h-full rounded-full"
+                            style={{ width: `${pct}%` }}
+                          />
                         </div>
-                        <span className="text-slate-400 text-[10px]">
-                          {c.days_left} hari
-                        </span>
+                        <div className="flex items-center justify-between mt-1.5 text-[11px]">
+                          <div>
+                            <span className="text-slate-400 text-[10px]">Terkumpul </span>
+                            <strong className="text-nu-green">
+                              {formatRupiah(c.collected)}
+                            </strong>
+                          </div>
+                          <span className="text-slate-400 text-[10px]">
+                            {c.days_left} hari
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })
+                );
+              })}
+
+              <Pagination
+                currentPage={currentCampaignPage}
+                totalPages={totalCampaignPages}
+                totalItems={filteredCampaigns.length}
+                itemsPerPage={HOME_CAMPAIGNS_PER_PAGE}
+                itemLabel="program"
+                compact
+                onPageChange={handleCampaignPageChange}
+              />
+            </>
           )}
         </div>
       </section>

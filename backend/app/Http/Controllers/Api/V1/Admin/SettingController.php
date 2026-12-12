@@ -29,12 +29,37 @@ class SettingController extends BaseApiController
         ], 'Pengaturan website berhasil dimuat.');
     }
 
+    private const COLOR_SETTING_KEYS = [
+        'primary_color',
+        'theme_green_dark',
+        'theme_green_deep',
+        'theme_green_light',
+        'theme_green_soft',
+        'theme_cta_amber',
+        'theme_cta_amber_hover',
+        'theme_bg_surface',
+        'theme_bg_backdrop',
+    ];
+
     private const DYNAMIC_SETTING_META = [
         'zis_niat_fitrah' => ['group' => 'zakat', 'type' => 'textarea', 'label' => 'Bacaan Niat Zakat Fitrah (Latin)', 'is_public' => true],
         'zis_niat_maal' => ['group' => 'zakat', 'type' => 'textarea', 'label' => 'Bacaan Niat Zakat Maal (Latin)', 'is_public' => true],
         'zis_niat_sedekah' => ['group' => 'zakat', 'type' => 'textarea', 'label' => 'Ajakan & Niat Sedekah', 'is_public' => true],
         'zis_niat_fidyah' => ['group' => 'zakat', 'type' => 'textarea', 'label' => 'Bacaan Niat Fidyah (Latin)', 'is_public' => true],
         'payment_methods_json' => ['group' => 'payment', 'type' => 'textarea', 'label' => 'Daftar Rekening & QRIS Resmi (JSON)', 'is_public' => true],
+        // Appearance / Design System
+        'primary_color' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Utama Website (--nu-green)', 'is_public' => true],
+        'theme_green_dark' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Gelap Sidebar & Hover (--nu-green-dark)', 'is_public' => true],
+        'theme_green_deep' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Kontras Gelap (--nu-green-deep)', 'is_public' => true],
+        'theme_green_light' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Aksen Progress (--nu-green-light)', 'is_public' => true],
+        'theme_green_soft' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Latar Lembut Kartu (--nu-green-soft)', 'is_public' => true],
+        'theme_cta_amber' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Tombol Donasi CTA (--cta-amber)', 'is_public' => true],
+        'theme_cta_amber_hover' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Hover Tombol CTA (--cta-amber-hover)', 'is_public' => true],
+        'theme_bg_surface' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Latar Halaman (--bg-surface)', 'is_public' => true],
+        'theme_bg_backdrop' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Latar Luar Desktop (--bg-backdrop)', 'is_public' => true],
+        'theme_font_heading' => ['group' => 'appearance', 'type' => 'text', 'label' => 'Jenis Huruf Judul', 'is_public' => true],
+        'theme_font_body' => ['group' => 'appearance', 'type' => 'text', 'label' => 'Jenis Huruf Isi', 'is_public' => true],
+        'theme_radius_scale' => ['group' => 'appearance', 'type' => 'text', 'label' => 'Gaya Sudut Kartu & Tombol', 'is_public' => true],
     ];
 
     public function update(Request $request): JsonResponse
@@ -44,6 +69,27 @@ class SettingController extends BaseApiController
             'settings.*.key' => ['required', 'string', 'max:120'],
             'settings.*.value' => ['nullable', 'string', 'max:10000'],
         ]);
+
+        foreach ($validated['settings'] as $entry) {
+            $key = $entry['key'];
+            $val = trim((string) ($entry['value'] ?? ''));
+
+            if (in_array($key, self::COLOR_SETTING_KEYS, true) && $val !== '' && ! preg_match('/^#[0-9A-Fa-f]{6}$/', $val)) {
+                return $this->error(
+                    "Format warna hex untuk '{$key}' tidak valid. Gunakan format #RRGGBB (contoh: #006837).",
+                    422,
+                    [$key => ["Format warna harus berupa kode hex 6 digit (#RRGGBB)."]]
+                );
+            }
+
+            if ($key === 'theme_radius_scale' && $val !== '' && ! in_array($val, ['compact', 'default', 'rounded'], true)) {
+                return $this->error(
+                    "Nilai gaya sudut '{$val}' tidak valid. Pilihan: compact, default, atau rounded.",
+                    422,
+                    ['theme_radius_scale' => ["Pilihan gaya sudut harus compact, default, atau rounded."]]
+                );
+            }
+        }
 
         $changes = [];
 
@@ -97,6 +143,7 @@ class SettingController extends BaseApiController
     {
         return match ($group) {
             'general' => 'Identitas Lembaga & Umum',
+            'appearance' => 'Tampilan & Design System',
             'contact' => 'Kontak, Alamat & WhatsApp',
             'zakat' => 'Konfigurasi Nisab, Fitrah & Fidyah',
             'payment' => 'Rekening & Metode Pembayaran',

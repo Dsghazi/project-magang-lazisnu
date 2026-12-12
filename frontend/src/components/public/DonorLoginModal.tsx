@@ -52,7 +52,7 @@ export function DonorLoginModal() {
               </div>
             </div>
             <div className="space-y-0.5">
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#006837] bg-emerald-100/70 px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-nu-green bg-emerald-100/70 px-2 py-0.5 rounded-full">
                 <ShieldCheck className="w-3 h-3" /> Portal Donatur
               </span>
               <h3

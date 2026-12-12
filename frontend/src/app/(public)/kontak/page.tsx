@@ -92,7 +92,7 @@ export default function KontakPage() {
     <div className="flex-1 p-4 pb-24 space-y-4">
       {/* Header Judul */}
       <div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
           Layanan Pengunjung • NU Care-LAZISNU Jombang
         </span>
         <h2 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 mt-0.5">
@@ -111,16 +111,16 @@ export default function KontakPage() {
             target="_blank"
             rel="noopener noreferrer"
             title="Buka lokasi kantor di Google Maps"
-            className="group flex items-start gap-2.5 text-slate-700 hover:text-[#006837] transition"
+            className="group flex items-start gap-2.5 text-slate-700 hover:text-nu-green transition"
           >
-            <MapPin className="w-4 h-4 text-[#006837] shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+            <MapPin className="w-4 h-4 text-nu-green shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
             <span className="leading-relaxed group-hover:underline">
               {officeAddress}
               <ExternalLink className="w-3 h-3 inline-block ml-1 opacity-60 group-hover:opacity-100 align-text-top" />
             </span>
           </a>
           <div className="flex items-center gap-2.5">
-            <Phone className="w-4 h-4 text-[#006837] shrink-0" />
+            <Phone className="w-4 h-4 text-nu-green shrink-0" />
             <span className="text-slate-700 font-medium">
               WhatsApp Resmi: {waDisplay}
             </span>
@@ -131,7 +131,7 @@ export default function KontakPage() {
           href={waHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-[#006837] font-bold text-xs transition"
+          className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-nu-green font-bold text-xs transition"
         >
           <MessageCircle className="w-4 h-4" />
           <span>Konsultasi Cepat via WhatsApp</span>
@@ -199,13 +199,13 @@ export default function KontakPage() {
       <section className="space-y-3 pt-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MessageSquareReply className="w-4 h-4 text-[#006837] shrink-0" />
+            <MessageSquareReply className="w-4 h-4 text-nu-green shrink-0" />
             <h3 className="font-heading font-bold text-sm text-slate-900">
               Tanggapan Resmi Admin
             </h3>
           </div>
           {responses.length > 0 && (
-            <span className="text-[10px] font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold text-nu-green bg-emerald-50 px-2 py-0.5 rounded-full">
               {responses.length} terjawab
             </span>
           )}
@@ -242,7 +242,7 @@ export default function KontakPage() {
                     </div>
                   </div>
 
-                  <p className="font-heading font-bold text-xs text-[#006837]">
+                  <p className="font-heading font-bold text-xs text-nu-green">
                     {item.subject}
                   </p>
                   <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
@@ -251,13 +251,13 @@ export default function KontakPage() {
                 </div>
 
                 {/* Kotak Balasan Resmi Admin */}
-                <div className="bg-emerald-50/80 border-l-4 border-[#006837] rounded-r-xl p-3 space-y-1.5">
+                <div className="bg-emerald-50/80 border-l-4 border-nu-green rounded-r-xl p-3 space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#006837]">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-nu-green">
                       <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                       Admin NU Care-LAZISNU Jombang
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-white text-[#006837] border border-emerald-200 px-2 py-0.5 rounded-full">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-white text-nu-green border border-emerald-200 px-2 py-0.5 rounded-full">
                       <CheckCircle2 className="w-3 h-3" />
                       Terjawab
                     </span>

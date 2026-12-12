@@ -45,7 +45,7 @@ export function Modal({
         <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
           <div>
             {subtitle && (
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#006837]">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-nu-green">
                 {subtitle}
               </p>
             )}

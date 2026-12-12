@@ -234,7 +234,7 @@ function AdminDonorsContent() {
                 {(summary.total_donors ?? 0).toLocaleString("id-ID")}
               </p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-nu-green flex items-center justify-center shrink-0">
               <Users className="w-5 h-5" />
             </div>
           </CardContent>
@@ -262,7 +262,7 @@ function AdminDonorsContent() {
                 {(summary.routine_donors ?? 0).toLocaleString("id-ID")}
               </p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#D97706] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 text-cta-amber flex items-center justify-center shrink-0">
               <CalendarClock className="w-5 h-5" />
             </div>
           </CardContent>
@@ -272,14 +272,14 @@ function AdminDonorsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Potensi Komitmen / Bulan</p>
-              <p className="font-heading text-2xl font-extrabold text-[#006837] mt-1">
+              <p className="font-heading text-2xl font-extrabold text-nu-green mt-1">
                 {formatCompactRupiah(summary.total_monthly_commitment ?? 0)}
               </p>
               <p className="text-[10px] text-slate-400">
                 {formatRupiah(summary.total_monthly_commitment ?? 0)}
               </p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-nu-green flex items-center justify-center shrink-0">
               <HeartHandshake className="w-5 h-5" />
             </div>
           </CardContent>
@@ -301,7 +301,7 @@ function AdminDonorsContent() {
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                     routineFilter === f.id
-                      ? "bg-[#006837] text-white border-[#006837]"
+                      ? "bg-nu-green text-white border-nu-green"
                       : "bg-white text-slate-600 border-slate-200 hover:border-emerald-300"
                   }`}
                 >
@@ -341,7 +341,7 @@ function AdminDonorsContent() {
                 setPage(1);
               }}
               placeholder="Cari nama donatur, email, nomor HP/WA, atau alamat..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#006837]"
+              className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-nu-green"
             />
           </div>
         </CardContent>
@@ -397,7 +397,7 @@ function AdminDonorsContent() {
                               target="_blank"
                               rel="noopener noreferrer"
                               title="Hubungi via WhatsApp"
-                              className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#006837] bg-emerald-50 hover:bg-emerald-100 px-1.5 py-0.5 rounded-md"
+                              className="inline-flex items-center gap-0.5 text-[10px] font-bold text-nu-green bg-emerald-50 hover:bg-emerald-100 px-1.5 py-0.5 rounded-md"
                             >
                               <MessageCircle className="w-3 h-3" />
                               WA
@@ -421,7 +421,7 @@ function AdminDonorsContent() {
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <p className="font-heading font-extrabold text-[#006837]">
+                        <p className="font-heading font-extrabold text-nu-green">
                           {formatRupiah(d.total_donated)}
                         </p>
                         <p className="text-[11px] text-slate-500">
@@ -507,7 +507,7 @@ function AdminDonorsContent() {
               </div>
               <div>
                 <p className="text-[11px] text-slate-500">Komitmen Bulanan</p>
-                <p className="font-bold text-[#006837] mt-0.5">
+                <p className="font-bold text-nu-green mt-0.5">
                   {selectedDonor.monthly_donation_amount
                     ? formatRupiah(selectedDonor.monthly_donation_amount)
                     : "Tidak ada"}
@@ -519,7 +519,7 @@ function AdminDonorsContent() {
               </div>
               <div>
                 <p className="text-[11px] text-slate-500">Total Donasi Terverifikasi</p>
-                <p className="font-heading font-extrabold text-sm text-[#006837] mt-0.5">
+                <p className="font-heading font-extrabold text-sm text-nu-green mt-0.5">
                   {formatRupiah(selectedDonor.total_donated)}
                 </p>
               </div>
@@ -553,7 +553,7 @@ function AdminDonorsContent() {
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-[11px] text-[#006837]">
+                          <span className="font-mono font-bold text-[11px] text-nu-green">
                             {trx.invoice_number}
                           </span>
                           <Badge

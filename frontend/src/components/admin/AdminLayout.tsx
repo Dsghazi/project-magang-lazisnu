@@ -21,7 +21,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   if (isLoading || !isAuthenticated) {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3 text-slate-500">
-        <Loader2 className="w-7 h-7 animate-spin text-[#006837]" />
+        <Loader2 className="w-7 h-7 animate-spin text-nu-green" />
         <p className="text-xs font-medium">Memverifikasi sesi administrator...</p>
       </div>
     );

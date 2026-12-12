@@ -32,7 +32,7 @@ export function ConfirmDialog({
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
               variant === "danger"
                 ? "bg-rose-50 text-rose-600"
-                : "bg-emerald-50 text-[#006837]"
+                : "bg-emerald-50 text-nu-green"
             }`}
           >
             <AlertTriangle className="w-5 h-5" />

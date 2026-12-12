@@ -39,7 +39,7 @@ export default function DonaturProfilPage() {
     return (
       <div className="flex-1 p-4 space-y-4">
         <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-[#006837] flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-nu-green flex items-center justify-center mx-auto">
             <User className="w-6 h-6" />
           </div>
           <div className="space-y-1">
@@ -249,7 +249,7 @@ function DonaturProfilInner({
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
               Akun Donatur • LAZISNU Jombang
             </span>
             <h2 className="font-heading font-extrabold text-base text-slate-900 truncate">
@@ -268,7 +268,7 @@ function DonaturProfilInner({
       </div>
 
       {/* Ringkasan Donatur */}
-      <div className="bg-gradient-to-br from-[#006837] to-[#0A4D2E] text-white rounded-2xl p-4 shadow-md space-y-3">
+      <div className="bg-gradient-to-br from-nu-green to-nu-green-dark text-white rounded-2xl p-4 shadow-md space-y-3">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-heading font-extrabold text-lg shrink-0">
             {donorAccount.name.charAt(0).toUpperCase()}
@@ -381,7 +381,7 @@ function DonaturProfilInner({
         className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5"
       >
         <div className="flex items-center gap-2">
-          <KeyRound className="w-4 h-4 text-[#006837]" />
+          <KeyRound className="w-4 h-4 text-nu-green" />
           <div>
             <h3 className="font-heading font-bold text-sm text-slate-900">
               Ubah Kata Sandi

@@ -24,6 +24,7 @@ import type {
   PublicContactResponseItem,
   RoleDetail,
   WebsiteSettingGroup,
+  ZakatConfig,
   ZisServiceItem,
 } from "@/types";
 
@@ -142,6 +143,11 @@ export const api = {
     request<{ app: string; status: string; database: string; api_version: string }>("/health"),
 
   getPublicBootstrap: () => request<PublicBootstrapData>("/public/bootstrap"),
+
+  getPublicSettings: () =>
+    request<{ settings: Record<string, string>; zakat_config: ZakatConfig }>(
+      "/public/settings"
+    ),
 
   getPublicFaqs: () => request<FaqItem[]>("/public/faqs"),
 

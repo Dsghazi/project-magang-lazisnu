@@ -30,7 +30,7 @@ export function PaymentMethodSelector({
               onClick={() => onSelect(m.id)}
               className={`w-full flex items-center justify-between gap-2 p-3 rounded-xl border text-left transition cursor-pointer ${
                 active
-                  ? "border-[#006837] bg-emerald-50"
+                  ? "border-nu-green bg-emerald-50"
                   : "border-slate-200 hover:border-emerald-200"
               }`}
             >
@@ -43,10 +43,10 @@ export function PaymentMethodSelector({
                 </p>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-[#006837]">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-nu-green">
                   {m.badge}
                 </span>
-                {active && <CheckCircle2 className="w-4 h-4 text-[#006837]" />}
+                {active && <CheckCircle2 className="w-4 h-4 text-nu-green" />}
               </div>
             </button>
           );
@@ -55,7 +55,7 @@ export function PaymentMethodSelector({
 
       {isQris && (
         <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 text-center space-y-2">
-          <p className="text-[11px] font-bold text-[#006837] inline-flex items-center gap-1.5">
+          <p className="text-[11px] font-bold text-nu-green inline-flex items-center gap-1.5">
             <QrCode className="w-3.5 h-3.5" />
             Foto QRIS Resmi NU Care-LAZISNU Jombang
           </p>

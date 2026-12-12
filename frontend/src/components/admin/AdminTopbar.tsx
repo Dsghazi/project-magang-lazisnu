@@ -17,6 +17,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/admin/content": "Tentang Kami, Banner & Statistik Dampak",
   "/admin/faqs": "Kelola FAQ (Pertanyaan Umum)",
   "/admin/settings": "Pesan Masuk & Pengaturan Website",
+  "/admin/design-system": "Pengaturan Tampilan & Design System",
 };
 
 export function AdminTopbar({ onOpenMobile }: { onOpenMobile: () => void }) {
@@ -45,7 +46,7 @@ export function AdminTopbar({ onOpenMobile }: { onOpenMobile: () => void }) {
           <Menu className="w-5 h-5" />
         </button>
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+          <p className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
             NU Care-LAZISNU Kabupaten Jombang
           </p>
           <h1 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 truncate leading-tight">
@@ -58,21 +59,21 @@ export function AdminTopbar({ onOpenMobile }: { onOpenMobile: () => void }) {
         <Link
           href="/"
           target="_blank"
-          className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-[#006837] bg-slate-100 hover:bg-emerald-50 px-3 py-1.5 rounded-xl transition"
+          className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-nu-green bg-slate-100 hover:bg-emerald-50 px-3 py-1.5 rounded-xl transition"
         >
           <span>Portal Publik</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </Link>
 
         <div className="flex items-center gap-2.5 pl-2 border-l border-slate-200">
-          <div className="w-8 h-8 rounded-full bg-[#006837] text-white font-heading font-bold text-xs flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-full bg-nu-green text-white font-heading font-bold text-xs flex items-center justify-center shrink-0">
             {(user?.name || "A").charAt(0).toUpperCase()}
           </div>
           <div className="hidden md:block leading-tight">
             <p className="text-xs font-bold text-slate-900 max-w-[180px] truncate">
               {user?.name || "Administrator"}
             </p>
-            <p className="text-[10px] font-semibold text-[#D97706]">Administrator Tunggal</p>
+            <p className="text-[10px] font-semibold text-cta-amber">Administrator Tunggal</p>
           </div>
           <button
             type="button"

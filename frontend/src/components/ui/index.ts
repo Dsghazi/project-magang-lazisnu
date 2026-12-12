@@ -7,3 +7,5 @@ export { Input, Textarea, Select } from "./Input";
 export { Modal } from "./Modal";
 export { ProgressBar } from "./ProgressBar";
 export { ConfirmDialog } from "./ConfirmDialog";
+export { Pagination } from "./Pagination";
+export type { PaginationProps } from "./Pagination";

@@ -80,7 +80,7 @@ export default function ZisServiceDetailPage() {
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
             Layanan ZIS Resmi • NU Care-LAZISNU Jombang
           </span>
           <h2 className="font-heading font-extrabold text-base text-slate-900 leading-tight">
@@ -99,7 +99,7 @@ export default function ZisServiceDetailPage() {
               href={`/zis/${t.slug}`}
               className={`py-2 px-1 text-center rounded-lg transition truncate ${
                 active
-                  ? "bg-white text-[#006837] shadow-sm"
+                  ? "bg-white text-nu-green shadow-sm"
                   : "text-slate-500 hover:text-slate-700"
               }`}
             >
@@ -110,7 +110,7 @@ export default function ZisServiceDetailPage() {
       </div>
 
       {/* Hero Summary Card */}
-      <div className="bg-gradient-to-br from-[#0A4D2E] to-[#006837] text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
+      <div className="bg-gradient-to-br from-nu-green-dark to-nu-green text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
         <div className="shrink-0 bg-white/95 rounded-2xl p-1.5 shadow-sm">
           <ZisBagIcon variant={activeSlug} className="w-12 h-12" />
         </div>

@@ -24,7 +24,7 @@ export default function ProgramPage() {
   return (
     <div className="flex-1 p-4 space-y-4">
       <div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
           ZAKAT, INFAQ, SEDEKAH (ZIS)
         </span>
         <h2 className="font-heading font-bold text-base text-slate-900">
@@ -46,17 +46,17 @@ export default function ProgramPage() {
               <ZisBagIcon variant={toBagVariant(s.slug)} className="w-11 h-11 relative z-10" />
             </div>
             <div className="flex-1 min-w-0 relative z-10">
-              <h3 className="font-heading font-bold text-sm text-slate-900 group-hover:text-[#006837] transition-colors">
+              <h3 className="font-heading font-bold text-sm text-slate-900 group-hover:text-nu-green transition-colors">
                 {s.name}
               </h3>
               <p className="text-xs text-slate-600 mt-0.5">{s.short_description}</p>
               {s.nisab_info && (
-                <p className="text-[11px] font-semibold text-[#006837] mt-1.5">
+                <p className="text-[11px] font-semibold text-nu-green mt-1.5">
                   {s.nisab_info}
                 </p>
               )}
             </div>
-            <ArrowRight className="w-4 h-4 text-[#006837] shrink-0 relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+            <ArrowRight className="w-4 h-4 text-nu-green shrink-0 relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         ))}
       </div>

@@ -89,7 +89,7 @@ export function PublicNavbar() {
               className="inline-flex items-center gap-1 sm:gap-1.5 bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold uppercase tracking-wide px-2.5 sm:px-3.5 py-1.5 rounded-full border border-white/25 transition-all duration-200 cursor-pointer"
             >
               {isAuthenticated ? (
-                <span className="w-4 h-4 rounded-full bg-amber-400 text-[#064E3B] text-[9px] font-extrabold flex items-center justify-center shrink-0">
+                <span className="w-4 h-4 rounded-full bg-amber-400 text-nu-green-deep text-[9px] font-extrabold flex items-center justify-center shrink-0">
                   {donorInitial}
                 </span>
               ) : (
@@ -113,8 +113,8 @@ export function PublicNavbar() {
                 {!isAuthenticated ? (
                   <>
                     <div className="px-4 py-3 bg-gradient-to-r from-emerald-50 via-emerald-50/70 to-amber-50/60 border-b border-slate-100">
-                      <p className="inline-flex items-center gap-1.5 font-heading font-extrabold text-xs text-[#006837]">
-                        <Sparkles className="w-3.5 h-3.5 text-[#D97706]" />
+                      <p className="inline-flex items-center gap-1.5 font-heading font-extrabold text-xs text-nu-green">
+                        <Sparkles className="w-3.5 h-3.5 text-cta-amber" />
                         Assalamu&apos;alaikum, Sahabat ZIS
                       </p>
                       <p className="text-[11px] text-slate-500 mt-0.5">
@@ -132,7 +132,7 @@ export function PublicNavbar() {
                         }}
                         className="w-full text-left p-2.5 rounded-xl border border-slate-100 hover:border-emerald-200 hover:bg-emerald-50/70 flex items-center gap-3 cursor-pointer transition group"
                       >
-                        <div className="w-9 h-9 rounded-xl bg-emerald-100 text-[#006837] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        <div className="w-9 h-9 rounded-xl bg-emerald-100 text-nu-green flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                           <LogIn className="w-4 h-4" />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -143,7 +143,7 @@ export function PublicNavbar() {
                             Akses riwayat donasi &amp; Bukti Setor Zakat
                           </p>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#006837] shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-nu-green shrink-0" />
                       </button>
 
                       <button
@@ -155,7 +155,7 @@ export function PublicNavbar() {
                         }}
                         className="w-full text-left p-2.5 rounded-xl border border-slate-100 hover:border-amber-200 hover:bg-amber-50/60 flex items-center gap-3 cursor-pointer transition group"
                       >
-                        <div className="w-9 h-9 rounded-xl bg-amber-100 text-[#D97706] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                        <div className="w-9 h-9 rounded-xl bg-amber-100 text-cta-amber flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                           <UserPlus className="w-4 h-4" />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -166,13 +166,13 @@ export function PublicNavbar() {
                             Buat akun &amp; atur komitmen sedekah rutin
                           </p>
                         </div>
-                        <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-[#D97706] shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-cta-amber shrink-0" />
                       </button>
                     </div>
                   </>
                 ) : (
                   <>
-                    <div className="px-4 py-3.5 bg-gradient-to-r from-[#064E3B] to-[#006837] text-white flex items-center gap-3">
+                    <div className="px-4 py-3.5 bg-gradient-to-r from-nu-green-deep to-nu-green text-white flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-white/20 border border-white/30 font-heading font-extrabold text-sm flex items-center justify-center shrink-0">
                         {donorInitial}
                       </div>
@@ -195,9 +195,9 @@ export function PublicNavbar() {
                         href="/akun"
                         role="menuitem"
                         onClick={() => setAkunOpen(false)}
-                        className="w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#006837] flex items-center gap-2.5 transition"
+                        className="w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-nu-green flex items-center gap-2.5 transition"
                       >
-                        <UserCog className="w-4 h-4 text-[#006837] shrink-0" />
+                        <UserCog className="w-4 h-4 text-nu-green shrink-0" />
                         <span className="flex-1">Profil &amp; Komitmen Saya</span>
                         <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
                       </Link>
@@ -205,9 +205,9 @@ export function PublicNavbar() {
                         href="/donasi-saya"
                         role="menuitem"
                         onClick={() => setAkunOpen(false)}
-                        className="w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-[#006837] flex items-center gap-2.5 transition"
+                        className="w-full px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-emerald-50 hover:text-nu-green flex items-center gap-2.5 transition"
                       >
-                        <Receipt className="w-4 h-4 text-[#006837] shrink-0" />
+                        <Receipt className="w-4 h-4 text-nu-green shrink-0" />
                         <span className="flex-1">Riwayat Donasi &amp; BSZ</span>
                         <ChevronRight className="w-3.5 h-3.5 text-slate-300" />
                       </Link>

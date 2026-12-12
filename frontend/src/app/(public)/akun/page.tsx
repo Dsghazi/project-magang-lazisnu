@@ -211,7 +211,7 @@ function AkunContent() {
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div className="min-w-0">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
             Pengaturan Akun • LAZISNU Jombang
           </span>
           <h2 className="font-heading font-extrabold text-lg text-slate-900 leading-tight">
@@ -307,7 +307,7 @@ function AkunContent() {
               Perubahan langsung tersimpan ke akun donatur Anda
             </p>
           </div>
-          <CheckCircle2 className="w-4 h-4 text-[#006837] shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-nu-green shrink-0" />
         </div>
 
         {/* Sapaan */}
@@ -325,7 +325,7 @@ function AkunContent() {
                   onClick={() => setSalutation(item)}
                   className={`py-2 px-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                     active
-                      ? "bg-[#006837] text-white border-[#006837] shadow-xs"
+                      ? "bg-nu-green text-white border-nu-green shadow-xs"
                       : "bg-slate-50 text-slate-600 border-slate-200 hover:border-emerald-300"
                   }`}
                 >
@@ -349,7 +349,7 @@ function AkunContent() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Nama Lengkap Anda"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
             />
           </div>
         </div>
@@ -368,7 +368,7 @@ function AkunContent() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="08xxxxxxxxxx"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
             />
           </div>
         </div>
@@ -385,7 +385,7 @@ function AkunContent() {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Jl. / Dusun / Desa / Kecamatan, Kab. Jombang"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition resize-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition resize-none"
             />
           </div>
         </div>
@@ -393,7 +393,7 @@ function AkunContent() {
         {/* Komitmen Donasi Bulanan */}
         <div className="rounded-2xl bg-emerald-50/60 border border-emerald-100 p-3.5 space-y-2.5">
           <div className="flex items-center gap-2">
-            <HeartHandshake className="w-4 h-4 text-[#006837] shrink-0" />
+            <HeartHandshake className="w-4 h-4 text-nu-green shrink-0" />
             <label className="block text-xs font-bold text-slate-800">
               Komitmen Donasi Bulanan
             </label>
@@ -409,8 +409,8 @@ function AkunContent() {
                   onClick={() => handlePresetClick(preset)}
                   className={`py-2 px-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
                     active
-                      ? "bg-[#006837] text-white border-[#006837] shadow-xs"
-                      : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-[#006837]"
+                      ? "bg-nu-green text-white border-nu-green shadow-xs"
+                      : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-nu-green"
                   }`}
                 >
                   Rp {preset.toLocaleString("id-ID")}
@@ -429,7 +429,7 @@ function AkunContent() {
               value={monthlyInput}
               onChange={(e) => setMonthlyInput(formatNominalInput(e.target.value))}
               placeholder="Nominal komitmen bulanan (opsional)"
-              className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
             />
           </div>
         </div>
@@ -437,7 +437,7 @@ function AkunContent() {
         <button
           type="submit"
           disabled={savingProfile}
-          className="w-full py-3.5 rounded-xl bg-[#006837] hover:bg-[#0A4D2E] disabled:opacity-60 text-white text-sm font-bold shadow-md shadow-emerald-900/15 inline-flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
+          className="w-full py-3.5 rounded-xl bg-nu-green hover:bg-nu-green-dark disabled:opacity-60 text-white text-sm font-bold shadow-md shadow-emerald-900/15 inline-flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
         >
           <Save className="w-4 h-4" />
           <span>{savingProfile ? "Menyimpan..." : "Simpan Perubahan Profil"}</span>
@@ -450,7 +450,7 @@ function AkunContent() {
         className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3.5"
       >
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <KeyRound className="w-4 h-4 text-[#006837] shrink-0" />
+          <KeyRound className="w-4 h-4 text-nu-green shrink-0" />
           <div>
             <h3 className="font-heading font-bold text-sm text-slate-900">
               Keamanan Akun
@@ -472,7 +472,7 @@ function AkunContent() {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Masukkan kata sandi saat ini..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-3.5 pr-11 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-3.5 pr-11 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
             />
             <button
               type="button"
@@ -496,7 +496,7 @@ function AkunContent() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimal 6 karakter"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-3.5 pr-11 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-3.5 pr-11 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
             />
             <button
               type="button"
@@ -520,7 +520,7 @@ function AkunContent() {
               value={confirmNewPassword}
               onChange={(e) => setConfirmNewPassword(e.target.value)}
               placeholder="Ulangi kata sandi baru..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-3.5 pr-11 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-3.5 pr-11 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
             />
             <button
               type="button"
@@ -549,7 +549,7 @@ function AkunContent() {
           href="/donasi-saya"
           className="w-full px-3.5 py-3 rounded-2xl bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-100 flex items-center gap-3 transition"
         >
-          <div className="w-9 h-9 rounded-xl bg-[#006837] text-white flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-nu-green text-white flex items-center justify-center shrink-0">
             <Receipt className="w-4 h-4" />
           </div>
           <div className="min-w-0 flex-1">
@@ -560,7 +560,7 @@ function AkunContent() {
               Lihat seluruh transaksi &amp; unduh Bukti Setor Zakat
             </p>
           </div>
-          <ChevronRight className="w-4 h-4 text-[#006837] shrink-0" />
+          <ChevronRight className="w-4 h-4 text-nu-green shrink-0" />
         </Link>
 
         <button

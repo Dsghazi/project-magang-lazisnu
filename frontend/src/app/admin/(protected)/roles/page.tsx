@@ -243,7 +243,7 @@ function RolesContent() {
                   onClick={() => handleSelectRole(role)}
                   className={`p-4 rounded-2xl border transition cursor-pointer ${
                     active
-                      ? "bg-white border-[#006837] ring-2 ring-emerald-600/15 shadow-sm"
+                      ? "bg-white border-nu-green ring-2 ring-emerald-600/15 shadow-sm"
                       : "bg-white border-slate-200/80 hover:border-emerald-300"
                   }`}
                 >
@@ -252,8 +252,8 @@ function RolesContent() {
                       <div
                         className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                           active
-                            ? "bg-[#006837] text-white"
-                            : "bg-emerald-50 text-[#006837]"
+                            ? "bg-nu-green text-white"
+                            : "bg-emerald-50 text-nu-green"
                         }`}
                       >
                         <Shield className="w-4 h-4" />
@@ -289,7 +289,7 @@ function RolesContent() {
                         <button
                           type="button"
                           onClick={() => openEditModal(role)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-[#006837] hover:bg-emerald-50 cursor-pointer"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-nu-green hover:bg-emerald-50 cursor-pointer"
                           title="Edit Role"
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -341,7 +341,7 @@ function RolesContent() {
             <CardContent className="space-y-4">
               {isSuperAdminRole && (
                 <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
-                  <Lock className="w-4 h-4 shrink-0 text-[#006837]" />
+                  <Lock className="w-4 h-4 shrink-0 text-nu-green" />
                   <span>
                     Role <strong>Super Admin</strong> dikunci agar sistem selalu memiliki
                     administrator utama dengan akses penuh.
@@ -375,7 +375,7 @@ function RolesContent() {
                           <button
                             type="button"
                             onClick={() => toggleModuleAll(group)}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#006837] hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-nu-green hover:underline cursor-pointer"
                           >
                             <CheckSquare className="w-3.5 h-3.5" />
                             {allChecked ? "Hapus Semua" : "Pilih Semua"}
@@ -403,11 +403,11 @@ function RolesContent() {
                                 checked={checked}
                                 disabled={isSuperAdminRole || !hasPermission("roles.update")}
                                 onChange={() => togglePermission(perm.id)}
-                                className="mt-0.5 accent-[#006837]"
+                                className="mt-0.5 accent-nu-green"
                               />
                               <div className="min-w-0">
                                 <p className="font-semibold text-slate-900">{perm.name}</p>
-                                <p className="font-mono text-[10px] text-[#006837]">
+                                <p className="font-mono text-[10px] text-nu-green">
                                   {perm.slug}
                                 </p>
                                 {perm.description && (

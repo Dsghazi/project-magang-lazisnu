@@ -21,7 +21,7 @@ export default function KabarPage() {
         </div>
         <Link
           href="/galeri"
-          className="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-50 text-[#006837] px-2.5 py-1.5 rounded-xl shrink-0 hover:bg-emerald-100"
+          className="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-50 text-nu-green px-2.5 py-1.5 rounded-xl shrink-0 hover:bg-emerald-100"
         >
           <Images className="w-3.5 h-3.5" />
           Galeri
@@ -44,7 +44,7 @@ export default function KabarPage() {
             />
             <div className="p-3.5">
               <div className="flex items-center gap-2 text-[10px] text-slate-400">
-                <span className="font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded">
+                <span className="font-bold text-nu-green bg-emerald-50 px-2 py-0.5 rounded">
                   {n.category}
                 </span>
                 <span>{n.date}</span>

@@ -363,7 +363,7 @@ export default function AdminPublicationsPage() {
             onClick={() => setTab(id)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
               tab === id
-                ? "bg-[#006837] text-white border-[#006837]"
+                ? "bg-nu-green text-white border-nu-green"
                 : "bg-white text-slate-600 border-slate-200 hover:border-emerald-300"
             }`}
           >
@@ -575,7 +575,7 @@ export default function AdminPublicationsPage() {
                 onChange={(e) =>
                   setNewsForm({ ...newsForm, news_category_id: e.target.value })
                 }
-                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:border-[#006837]"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:border-nu-green"
               >
                 <option value="">Umum</option>
                 {categories.map((c) => (
@@ -597,7 +597,7 @@ export default function AdminPublicationsPage() {
                     status: e.target.value as "published" | "draft",
                   })
                 }
-                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:border-[#006837]"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:border-nu-green"
               >
                 <option value="published">Terbit (Published)</option>
                 <option value="draft">Draft</option>
@@ -622,7 +622,7 @@ export default function AdminPublicationsPage() {
               }
               placeholder="https://... atau unggah file di bawah"
             />
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#006837] bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl cursor-pointer hover:bg-emerald-100">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-nu-green bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl cursor-pointer hover:bg-emerald-100">
               <Upload className="w-3.5 h-3.5" />
               <span>{uploadingNewsImg ? "Mengunggah..." : "Unggah Foto Berita"}</span>
               <input
@@ -690,7 +690,7 @@ export default function AdminPublicationsPage() {
                 }
                 required
               />
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#006837] bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl cursor-pointer hover:bg-emerald-100">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-nu-green bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl cursor-pointer hover:bg-emerald-100">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uploadingGalleryImg ? "Mengunggah..." : "Unggah File Foto"}</span>
                 <input
@@ -735,7 +735,7 @@ export default function AdminPublicationsPage() {
               onChange={(e) =>
                 setGalleryForm({ ...galleryForm, is_active: e.target.checked })
               }
-              className="rounded accent-[#006837]"
+              className="rounded accent-nu-green"
             />
             <span>Tampilkan di halaman Galeri publik</span>
           </label>

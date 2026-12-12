@@ -145,7 +145,7 @@ function CheckoutModalInner({
         {/* Header */}
         <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between bg-white">
           <div>
-            <span className="text-[10px] font-bold text-[#006837] uppercase tracking-wider">
+            <span className="text-[10px] font-bold text-nu-green uppercase tracking-wider">
               Formulir Tunaikan ZIS • NU Care-LAZISNU Jombang
             </span>
             <h3 className="font-heading font-extrabold text-sm text-slate-900">
@@ -168,7 +168,7 @@ function CheckoutModalInner({
           <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
             <div className="flex items-start justify-between gap-2 text-xs">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
                   Kategori Layanan
                 </span>
                 <p className="font-heading font-extrabold text-sm text-slate-900">
@@ -180,7 +180,7 @@ function CheckoutModalInner({
                   </p>
                 )}
               </div>
-              <span className="text-right font-heading font-extrabold text-base text-[#006837] shrink-0">
+              <span className="text-right font-heading font-extrabold text-base text-nu-green shrink-0">
                 {formatRupiah(amount)}
               </span>
             </div>
@@ -193,8 +193,8 @@ function CheckoutModalInner({
                   onClick={() => setAmountInput(formatNominalInput(amt))}
                   className={`py-1.5 px-2 rounded-lg border text-[11px] font-bold transition cursor-pointer ${
                     amount === amt
-                      ? "border-[#006837] bg-[#006837] text-white"
-                      : "border-emerald-200 bg-white text-slate-700 hover:border-[#006837]"
+                      ? "border-nu-green bg-nu-green text-white"
+                      : "border-emerald-200 bg-white text-slate-700 hover:border-nu-green"
                   }`}
                 >
                   {formatRupiah(amt)}
@@ -219,7 +219,7 @@ function CheckoutModalInner({
             {donorAccount ? (
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-2">
                 <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-full bg-emerald-100 text-[#006837] font-bold flex items-center justify-center">
+                  <div className="w-9 h-9 rounded-full bg-emerald-100 text-nu-green font-bold flex items-center justify-center">
                     {donorAccount.name.trim().charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
@@ -227,7 +227,7 @@ function CheckoutModalInner({
                     <p className="text-[11px] text-slate-600">{donorAccount.phone}</p>
                     {donorEmail && <p className="text-[11px] text-slate-600 truncate">{donorEmail}</p>}
                   </div>
-                  <span className="ml-auto text-[10px] font-bold text-[#006837] bg-white rounded-full px-2 py-1">
+                  <span className="ml-auto text-[10px] font-bold text-nu-green bg-white rounded-full px-2 py-1">
                     Akun aktif
                   </span>
                 </div>
@@ -239,7 +239,7 @@ function CheckoutModalInner({
                     type="checkbox"
                     checked={isAnonymous}
                     onChange={(e) => setIsAnonymous(e.target.checked)}
-                    className="rounded accent-[#006837]"
+                    className="rounded accent-nu-green"
                   />
                   <span>Sembunyikan nama saya (<strong>Hamba Allah</strong>)</span>
                 </label>
@@ -256,7 +256,7 @@ function CheckoutModalInner({
                         onClick={() => setSalutation(item)}
                         className={`py-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
                           salutation === item
-                            ? "border-[#006837] bg-emerald-50 text-[#006837]"
+                            ? "border-nu-green bg-emerald-50 text-nu-green"
                             : "border-slate-200 text-slate-600 hover:border-emerald-200"
                         }`}
                       >
@@ -273,14 +273,14 @@ function CheckoutModalInner({
                     value={donorName}
                     disabled={isAnonymous}
                     onChange={(e) => setDonorName(e.target.value)}
-                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-[#006837] disabled:bg-slate-100 disabled:text-slate-400"
+                    className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-nu-green disabled:bg-slate-100 disabled:text-slate-400"
                   />
                   <label className="inline-flex items-center gap-2 mt-2 text-xs text-slate-600 cursor-pointer">
                     <input
                       type="checkbox"
                       checked={isAnonymous}
                       onChange={(e) => setIsAnonymous(e.target.checked)}
-                      className="rounded accent-[#006837]"
+                      className="rounded accent-nu-green"
                     />
                     <span>Sembunyikan nama saya (<strong>Hamba Allah</strong>)</span>
                   </label>
@@ -295,7 +295,7 @@ function CheckoutModalInner({
                       placeholder="081234567890"
                       value={whatsapp}
                       onChange={(e) => setWhatsapp(e.target.value)}
-                      className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-[#006837]"
+                      className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-nu-green"
                     />
                   </div>
                   <div>
@@ -305,7 +305,7 @@ function CheckoutModalInner({
                       placeholder="email@contoh.com"
                       value={donorEmail}
                       onChange={(e) => setDonorEmail(e.target.value)}
-                      className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-[#006837]"
+                      className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-nu-green"
                     />
                   </div>
                 </div>
@@ -321,7 +321,7 @@ function CheckoutModalInner({
                 value={prayer}
                 onChange={(e) => setPrayer(e.target.value)}
                 placeholder="Tulis niat, doa, atau keterangan penunaian ZIS..."
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-[#006837]"
+                className="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs focus:outline-none focus:border-nu-green"
               />
             </div>
           </div>
@@ -329,7 +329,7 @@ function CheckoutModalInner({
           {/* 3. Rekening & Metode Pembayaran */}
           <div className="space-y-2">
             <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-              <CreditCard className="w-3.5 h-3.5 text-[#006837]" />
+              <CreditCard className="w-3.5 h-3.5 text-nu-green" />
               Pilih Rekening Bank / QRIS Resmi
             </h4>
             <PaymentMethodSelector
@@ -344,7 +344,7 @@ function CheckoutModalInner({
             <button
               type="submit"
               disabled={submitting || amount < 10000}
-              className="w-full bg-[#D97706] hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition"
+              className="w-full bg-cta-amber hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
               Tunaikan &amp; Lihat Instruksi ({selectedMethod?.badge})

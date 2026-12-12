@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { api } from "@/lib/api";
+import { normalizeThemeClasses } from "@/lib/format";
 import { useToast } from "@/context/ToastContext";
 import {
   Badge,
@@ -77,7 +78,7 @@ export default function AdminContentPage() {
     action_type: "campaign" as "campaign" | "kalkulator" | "url",
     campaign_slug: "idul-yatama-1448",
     cta_link: "",
-    bg_gradient: "from-[#0A4D2E] via-[#006837] to-emerald-600",
+    bg_gradient: "from-nu-green-dark via-nu-green to-emerald-600",
     image_url: "",
     sort_order: 1,
     is_active: true,
@@ -305,7 +306,7 @@ export default function AdminContentPage() {
             onClick={() => setTab(id)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
               tab === id
-                ? "bg-[#006837] text-white border-[#006837]"
+                ? "bg-nu-green text-white border-nu-green"
                 : "bg-white text-slate-600 border-slate-200 hover:border-emerald-300"
             }`}
           >
@@ -403,7 +404,7 @@ export default function AdminContentPage() {
                           <p className="font-heading font-bold text-sm text-slate-900">
                             {m.name}
                           </p>
-                          <p className="text-xs font-semibold text-[#006837]">
+                          <p className="text-xs font-semibold text-nu-green">
                             {m.position}
                           </p>
                           <p className="text-[11px] text-slate-500 mt-0.5">
@@ -474,7 +475,7 @@ export default function AdminContentPage() {
                         action_type: "campaign",
                         campaign_slug: "idul-yatama-1448",
                         cta_link: "",
-                        bg_gradient: "from-[#0A4D2E] via-[#006837] to-emerald-600",
+                        bg_gradient: "from-nu-green-dark via-nu-green to-emerald-600",
                         image_url: "",
                         sort_order: bundle.banners.length + 1,
                         is_active: true,
@@ -527,7 +528,7 @@ export default function AdminContentPage() {
                               action_type: (b.action_type as "campaign" | "kalkulator" | "url") || "campaign",
                               campaign_slug: b.campaign_slug || "",
                               cta_link: b.cta_link || "",
-                              bg_gradient: b.bg_gradient,
+                              bg_gradient: normalizeThemeClasses(b.bg_gradient),
                               image_url: b.image_url || "",
                               sort_order: b.sort_order,
                               is_active: b.is_active,
@@ -557,7 +558,7 @@ export default function AdminContentPage() {
                 <CardHeader className="flex flex-row items-center justify-between">
                   <div>
                     <CardTitle className="flex items-center gap-2">
-                      <BarChart3 className="w-4 h-4 text-[#006837]" />
+                      <BarChart3 className="w-4 h-4 text-nu-green" />
                       Statistik Jangkauan Dampak
                     </CardTitle>
                     <CardDescription>
@@ -588,7 +589,7 @@ export default function AdminContentPage() {
                       key={s.id}
                       className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2"
                     >
-                      <p className="font-heading text-xl font-extrabold text-[#006837]">
+                      <p className="font-heading text-xl font-extrabold text-nu-green">
                         {s.value}
                       </p>
                       <p className="text-xs font-bold text-slate-800">{s.label}</p>
@@ -714,7 +715,7 @@ export default function AdminContentPage() {
               accept="image/jpeg,image/png,image/webp"
               onChange={handleBannerUpload}
               disabled={uploadingBannerImage}
-              className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-[#006837] hover:file:bg-emerald-100"
+              className="block w-full text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-nu-green hover:file:bg-emerald-100"
             />
             {uploadingBannerImage && <p className="text-xs text-slate-500">Mengunggah foto...</p>}
             {bannerForm.image_url && (

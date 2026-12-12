@@ -29,7 +29,7 @@ export function DonorAuthGuard({ children }: { children: React.ReactNode }) {
   if (!donorAuthReady || !donorAccount) {
     return (
       <div className="flex-1 p-6 flex flex-col items-center justify-center gap-2.5 text-xs text-slate-500 min-h-[260px]">
-        <Loader2 className="w-5 h-5 animate-spin text-[#006837]" />
+        <Loader2 className="w-5 h-5 animate-spin text-nu-green" />
         <span>
           {isLoggingOut
             ? "Mengalihkan ke halaman utama..."

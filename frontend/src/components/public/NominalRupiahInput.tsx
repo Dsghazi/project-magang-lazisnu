@@ -45,7 +45,7 @@ export function NominalRupiahInput({
           className={`w-full border rounded-xl pl-9 pr-3.5 py-2.5 text-sm font-bold text-slate-900 focus:outline-none ${
             error
               ? "border-rose-400 focus:border-rose-500 bg-rose-50/30"
-              : "border-slate-300 focus:border-[#006837]"
+              : "border-slate-300 focus:border-nu-green"
           }`}
         />
       </div>

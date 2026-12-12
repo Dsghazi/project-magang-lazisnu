@@ -12,6 +12,7 @@ import {
   HelpCircle,
   LayoutDashboard,
   Newspaper,
+  Palette,
   ReceiptText,
   Settings,
   Users,
@@ -73,6 +74,11 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     label: "Pesan & Pengaturan",
     icon: Settings,
   },
+  {
+    href: "/admin/design-system",
+    label: "Design System & Tampilan",
+    icon: Palette,
+  },
 ];
 
 export function AdminSidebar({
@@ -85,7 +91,7 @@ export function AdminSidebar({
   const pathname = usePathname();
 
   const renderContent = () => (
-    <div className="flex flex-col h-full bg-[#0A4D2E] text-white">
+    <div className="flex flex-col h-full bg-nu-green-dark text-white">
       {/* Brand Header */}
       <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
         <Link href="/admin" className="flex items-center gap-2.5" onClick={onCloseMobile}>
@@ -139,13 +145,13 @@ export function AdminSidebar({
               onClick={onCloseMobile}
               className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold transition ${
                 active
-                  ? "bg-white text-[#006837] shadow-sm font-bold"
+                  ? "bg-white text-nu-green shadow-sm font-bold"
                   : "text-emerald-100 hover:bg-white/10 hover:text-white"
               }`}
             >
               <Icon
                 className={`w-4 h-4 shrink-0 ${
-                  active ? "text-[#D97706]" : "text-emerald-200"
+                  active ? "text-cta-amber" : "text-emerald-200"
                 }`}
               />
               <span className="truncate">{item.label}</span>

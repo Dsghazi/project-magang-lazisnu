@@ -71,19 +71,19 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-between p-4 sm:p-8">
+    <div className="min-h-screen bg-surface flex flex-col justify-between p-4 sm:p-8">
       {/* Top Bar */}
       <div className="max-w-5xl w-full mx-auto flex items-center justify-between">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-xs font-bold text-[#006837] hover:text-[#0A4D2E] bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-xs transition"
+          className="inline-flex items-center gap-2 text-xs font-bold text-nu-green hover:text-nu-green-dark bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-xs transition"
         >
           <ArrowLeft className="w-4 h-4" />
           Kembali ke Beranda Publik
         </Link>
 
-        <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-[#006837] bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#D97706]" />
+        <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-bold text-nu-green bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+          <ShieldCheck className="w-3.5 h-3.5 text-cta-amber" />
           Portal Resmi Pengelola ZIS
         </span>
       </div>
@@ -92,13 +92,13 @@ export default function AdminLoginPage() {
       <div className="max-w-md w-full mx-auto my-8">
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden">
           {/* Top Green & Gold Accent Header */}
-          <div className="h-2 bg-gradient-to-r from-[#0A4D2E] via-[#006837] to-[#D97706]" />
+          <div className="h-2 bg-gradient-to-r from-nu-green-dark via-nu-green to-cta-amber" />
 
           <div className="p-6 sm:p-8 space-y-6">
             <div className="flex items-center gap-3.5">
               <LazisnuEmblem />
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-widest text-[#D97706]">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-cta-amber">
                   PCNU Kabupaten Jombang
                 </p>
                 <h1 className="font-heading font-extrabold text-lg text-slate-900 leading-tight">
@@ -129,7 +129,7 @@ export default function AdminLoginPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="superadmin@lazisnujombang.org"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15"
                   />
                 </div>
               </div>
@@ -146,7 +146,7 @@ export default function AdminLoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Masukkan kata sandi administrator"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15"
                   />
                   <button
                     type="button"
@@ -166,7 +166,7 @@ export default function AdminLoginPage() {
 
             <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
               <span>Akses Pengelola Terverifikasi</span>
-              <Link href="/" className="font-semibold text-[#006837] hover:underline">
+              <Link href="/" className="font-semibold text-nu-green hover:underline">
                 Buka Portal Publik →
               </Link>
             </div>

@@ -59,7 +59,7 @@ function DonasiSayaContent() {
       {/* Identitas Akun Donatur Terautentikasi */}
       <div className="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-full bg-emerald-100 text-[#006837] font-heading font-extrabold text-sm flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-full bg-emerald-100 text-nu-green font-heading font-extrabold text-sm flex items-center justify-center shrink-0">
             {avatarInitial}
           </div>
           <div className="min-w-0">
@@ -67,7 +67,7 @@ function DonasiSayaContent() {
               <p className="font-heading font-bold text-xs text-slate-900 truncate">
                 {donorAccount.name}
               </p>
-              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-[#006837] bg-emerald-50 px-1.5 py-0.5 rounded-full shrink-0">
+              <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-nu-green bg-emerald-50 px-1.5 py-0.5 rounded-full shrink-0">
                 <ShieldCheck className="w-2.5 h-2.5" />
                 Terverifikasi
               </span>
@@ -107,7 +107,7 @@ function DonasiSayaContent() {
             </p>
             <Link
               href="/"
-              className="inline-block mt-3 bg-[#006837] hover:bg-[#0A4D2E] text-white text-xs font-bold px-4 py-2 rounded-full transition"
+              className="inline-block mt-3 bg-nu-green hover:bg-nu-green-dark text-white text-xs font-bold px-4 py-2 rounded-full transition"
             >
               Pilih Program Donasi
             </Link>
@@ -144,7 +144,7 @@ function DonasiSayaContent() {
                       className={`font-bold px-2 py-0.5 rounded ${
                         uiStatus === "cancelled"
                           ? "text-slate-500 bg-slate-100"
-                          : "text-[#006837] bg-emerald-50"
+                          : "text-nu-green bg-emerald-50"
                       }`}
                     >
                       {d.trxId}
@@ -153,7 +153,7 @@ function DonasiSayaContent() {
                       <span
                         className={`px-2 py-0.5 rounded-full font-bold ${
                           uiStatus === "confirmed"
-                            ? "bg-emerald-100 text-[#006837]"
+                            ? "bg-emerald-100 text-nu-green"
                             : uiStatus === "cancelled"
                             ? "bg-rose-50 text-rose-600 border border-rose-200/70"
                             : uiStatus === "rejected"
@@ -191,7 +191,7 @@ function DonasiSayaContent() {
                       className={
                         uiStatus === "cancelled"
                           ? "text-slate-400 line-through"
-                          : "text-[#006837]"
+                          : "text-nu-green"
                       }
                     >
                       {formatRupiah(d.amount)}
@@ -200,7 +200,7 @@ function DonasiSayaContent() {
 
                   {uiStatus === "pending" && (
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[#006837]">
+                      <span className="text-[11px] font-semibold text-nu-green">
                         Lanjutkan pembayaran →
                       </span>
                       <button

@@ -243,7 +243,7 @@ function AdminUsersContent() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#006837]"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-nu-green"
             />
           </div>
           <Select
@@ -309,14 +309,14 @@ function AdminUsersContent() {
                     <tr key={u.id} className="hover:bg-slate-50/70 transition">
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-emerald-50 text-[#006837] font-heading font-bold flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-emerald-50 text-nu-green font-heading font-bold flex items-center justify-center shrink-0">
                             {u.name.charAt(0).toUpperCase()}
                           </div>
                           <div>
                             <p className="font-bold text-slate-900">
                               {u.name}{" "}
                               {isSelf && (
-                                <span className="text-[10px] font-semibold text-[#006837] bg-emerald-50 px-1.5 py-0.5 rounded ml-1">
+                                <span className="text-[10px] font-semibold text-nu-green bg-emerald-50 px-1.5 py-0.5 rounded ml-1">
                                   Anda
                                 </span>
                               )}
@@ -361,7 +361,7 @@ function AdminUsersContent() {
                               <button
                                 type="button"
                                 onClick={() => openEditModal(u)}
-                                className="p-2 rounded-lg text-slate-500 hover:text-[#006837] hover:bg-emerald-50 transition cursor-pointer"
+                                className="p-2 rounded-lg text-slate-500 hover:text-nu-green hover:bg-emerald-50 transition cursor-pointer"
                                 title="Edit Admin"
                               >
                                 <Pencil className="w-4 h-4" />
@@ -482,7 +482,7 @@ function AdminUsersContent() {
                     key={r.id}
                     className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
                       checked
-                        ? "border-[#006837] bg-emerald-50/70"
+                        ? "border-nu-green bg-emerald-50/70"
                         : "border-slate-200 hover:border-emerald-300"
                     }`}
                   >
@@ -490,7 +490,7 @@ function AdminUsersContent() {
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleRoleId(r.id)}
-                      className="mt-0.5 accent-[#006837]"
+                      className="mt-0.5 accent-nu-green"
                     />
                     <div className="text-xs">
                       <p className="font-bold text-slate-900">{r.name}</p>
@@ -512,7 +512,7 @@ function AdminUsersContent() {
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="accent-[#006837]"
+              className="accent-nu-green"
             />
             <span>Status akun aktif (diizinkan masuk ke Dashboard Admin)</span>
           </label>

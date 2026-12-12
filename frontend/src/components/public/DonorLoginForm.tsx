@@ -88,7 +88,7 @@ export function DonorLoginForm({
               if (errorMsg) setErrorMsg(null);
             }}
             placeholder="nama@email.com"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
           />
         </div>
       </div>
@@ -109,7 +109,7 @@ export function DonorLoginForm({
               if (errorMsg) setErrorMsg(null);
             }}
             placeholder="Masukkan kata sandi..."
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-11 py-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-11 py-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
           />
           <button
             type="button"
@@ -129,7 +129,7 @@ export function DonorLoginForm({
       <button
         type="submit"
         disabled={submitting}
-        className="cta-glow-btn w-full py-3.5 rounded-xl bg-[#006837] hover:bg-[#0A4D2E] disabled:opacity-60 text-white font-bold text-sm shadow-md shadow-emerald-900/15 inline-flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
+        className="cta-glow-btn w-full py-3.5 rounded-xl bg-nu-green hover:bg-nu-green-dark disabled:opacity-60 text-white font-bold text-sm shadow-md shadow-emerald-900/15 inline-flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
       >
         {submitting ? (
           <>
@@ -151,7 +151,7 @@ export function DonorLoginForm({
             <button
               type="button"
               onClick={onSwitchToRegister}
-              className="font-bold text-[#006837] hover:underline cursor-pointer"
+              className="font-bold text-nu-green hover:underline cursor-pointer"
             >
               Daftar di sini
             </button>
@@ -159,7 +159,7 @@ export function DonorLoginForm({
             <Link
               href={registerHref}
               onClick={onNavigateRegister}
-              className="font-bold text-[#006837] hover:underline"
+              className="font-bold text-nu-green hover:underline"
             >
               Daftar di sini
             </Link>

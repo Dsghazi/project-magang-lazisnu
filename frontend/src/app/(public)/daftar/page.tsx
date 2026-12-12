@@ -38,7 +38,7 @@ function DaftarContent() {
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div className="min-w-0">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-[#006837] flex items-center gap-1.5">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-nu-green flex items-center gap-1.5">
             <Link href="/" className="hover:underline">
               BERANDA
             </Link>

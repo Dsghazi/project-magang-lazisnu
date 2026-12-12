@@ -104,7 +104,7 @@ function ActivityLogsContent() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#006837]"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-nu-green"
             />
           </div>
 
@@ -199,7 +199,7 @@ function ActivityLogsContent() {
                       <button
                         type="button"
                         onClick={() => setInspectLog(log)}
-                        className="p-2 rounded-lg text-slate-500 hover:text-[#006837] hover:bg-emerald-50 transition cursor-pointer"
+                        className="p-2 rounded-lg text-slate-500 hover:text-nu-green hover:bg-emerald-50 transition cursor-pointer"
                         title="Lihat Detail Log"
                       >
                         <Eye className="w-4 h-4" />
@@ -294,7 +294,7 @@ function ActivityLogsContent() {
 
             <div>
               <p className="font-bold text-slate-700 mb-1 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-[#006837]" />
+                <Activity className="w-3.5 h-3.5 text-nu-green" />
                 Metadata Perubahan (JSON)
               </p>
               <pre className="font-mono text-[11px] bg-slate-900 text-emerald-300 p-3.5 rounded-xl overflow-x-auto max-h-60">
