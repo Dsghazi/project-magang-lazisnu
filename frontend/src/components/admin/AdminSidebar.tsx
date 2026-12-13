@@ -92,7 +92,6 @@ export function AdminSidebar({
 
   const renderContent = () => (
     <div className="flex flex-col h-full bg-nu-green-dark text-white">
-      {/* Brand Header */}
       <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2">
         <Link href="/admin" className="flex items-center gap-2.5" onClick={onCloseMobile}>
           <div className="w-10 h-10 rounded-xl bg-white border border-amber-400/60 p-0.5 flex items-center justify-center overflow-hidden shadow-xs shrink-0">
@@ -123,7 +122,6 @@ export function AdminSidebar({
         </button>
       </div>
 
-      {/* 7 Main Modules Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
         <p className="px-3 text-[10px] font-bold uppercase tracking-wider text-emerald-300/80 mb-2">
           Menu Pengelolaan Portal
@@ -160,7 +158,6 @@ export function AdminSidebar({
         })}
       </nav>
 
-      {/* Footer Public Link */}
       <div className="p-3 border-t border-white/10">
         <Link
           href="/"
@@ -176,12 +173,10 @@ export function AdminSidebar({
 
   return (
     <>
-      {/* Desktop Fixed Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 border-r border-emerald-950/10">
         <div className="sticky top-0 h-screen">{renderContent()}</div>
       </aside>
 
-      {/* Mobile & Tablet Slide-over Drawer */}
       {mobileOpen && (
         <div
           className="fixed inset-0 z-50 lg:hidden bg-slate-900/50 backdrop-blur-[1px] flex"

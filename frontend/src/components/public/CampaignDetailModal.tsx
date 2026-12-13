@@ -32,7 +32,6 @@ export function CampaignDetailModal() {
         className="w-full max-w-[480px] bg-white h-full flex flex-col overflow-hidden animate-slide-up relative"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Sticky Detail Header */}
         <div className="sticky top-0 z-10 bg-white/95 backdrop-blur border-b border-slate-100 px-4 py-3 flex items-center justify-between">
           <button
             type="button"
@@ -55,9 +54,7 @@ export function CampaignDetailModal() {
           </button>
         </div>
 
-        {/* Scrollable Body */}
         <div className="flex-1 overflow-y-auto pb-24">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={detailCampaign.image}
             alt={detailCampaign.title}
@@ -112,7 +109,6 @@ export function CampaignDetailModal() {
               </div>
             </div>
 
-            {/* Lembaga Penggalang Terverifikasi */}
             <div className="flex items-center gap-3 p-3 rounded-xl border border-slate-100">
               <div className="w-10 h-10 rounded-xl bg-white border border-emerald-100 shadow-xs p-0.5 flex items-center justify-center overflow-hidden shrink-0">
                 <Image
@@ -134,7 +130,6 @@ export function CampaignDetailModal() {
               </div>
             </div>
 
-            {/* Sub-tabs Cerita / Kabar / Donatur */}
             <div className="grid grid-cols-3 border-b border-slate-200 text-xs font-bold text-center">
               <button
                 type="button"
@@ -213,7 +208,6 @@ export function CampaignDetailModal() {
           </div>
         </div>
 
-        {/* Sticky Bottom Donate CTA */}
         <div className="absolute bottom-0 inset-x-0 bg-white border-t border-slate-200 p-3 flex gap-2.5">
           <button
             type="button"

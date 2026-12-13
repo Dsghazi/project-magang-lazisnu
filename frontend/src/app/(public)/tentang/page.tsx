@@ -90,7 +90,6 @@ export default function TentangPage() {
         </a>
       </div>
 
-      {/* Menu Informasi Lembaga (Modul Anggota 4) */}
       <div className="bg-white rounded-2xl border border-slate-100 shadow-sm divide-y divide-slate-100 overflow-hidden">
         <Link
           href="/profil"
@@ -153,7 +152,6 @@ export default function TentangPage() {
         </Link>
       </div>
 
-      {/* Panduan Pasang di Android (Rekonstruksi dari zip) */}
       <div
         id="pasang-app"
         className="bg-amber-50 border border-amber-200 rounded-2xl p-4 space-y-2"

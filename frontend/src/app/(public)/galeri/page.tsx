@@ -92,7 +92,6 @@ export default function GaleriPage() {
               key={item.id}
               className="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.image} alt={item.title} className="w-full h-28 object-cover" />
               <div className="p-2.5">
                 <span className="text-[9px] font-bold text-nu-green bg-emerald-50 px-1.5 py-0.5 rounded">

@@ -238,7 +238,6 @@ function DonaturProfilInner({
 
   return (
     <div className="flex-1 p-4 space-y-4">
-      {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <Link
@@ -267,7 +266,6 @@ function DonaturProfilInner({
         </button>
       </div>
 
-      {/* Ringkasan Donatur */}
       <div className="bg-gradient-to-br from-nu-green to-nu-green-dark text-white rounded-2xl p-4 shadow-md space-y-3">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-heading font-extrabold text-lg shrink-0">
@@ -310,7 +308,6 @@ function DonaturProfilInner({
         </Link>
       </div>
 
-      {/* Form Edit Profil */}
       <form
         onSubmit={handleSaveProfile}
         className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5"
@@ -375,7 +372,6 @@ function DonaturProfilInner({
         </Button>
       </form>
 
-      {/* Form Ubah Kata Sandi */}
       <form
         onSubmit={handleChangePassword}
         className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5"

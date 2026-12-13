@@ -228,14 +228,12 @@ export function DesignSystemShowcase() {
   const [showAdvancedColors, setShowAdvancedColors] = useState(false);
   const [confirmResetOpen, setConfirmResetOpen] = useState(false);
 
-  // UI Catalog interactive demo states
   const [modalOpen, setModalOpen] = useState(false);
   const [demoCategory, setDemoCategory] = useState("Semua");
   const [demoPage, setDemoPage] = useState(1);
   const [demoLoading, setDemoLoading] = useState(false);
   const demoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Batalkan pratinjau yang belum disimpan jika admin berpindah menu & bersihkan timer demo
   useEffect(() => {
     return () => {
       resetPreview();
@@ -275,7 +273,6 @@ export function DesignSystemShowcase() {
 
   return (
     <div className="space-y-5">
-      {/* Header Banner */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 living-emerald-surface text-white rounded-3xl p-5 sm:p-6 shadow-md">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">
@@ -322,7 +319,6 @@ export function DesignSystemShowcase() {
         </div>
       </div>
 
-      {/* Mode Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex flex-wrap gap-2">
           <button
@@ -358,7 +354,6 @@ export function DesignSystemShowcase() {
         )}
       </div>
 
-      {/* Unsaved Live Preview Alert */}
       {isDirty && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2.5 text-amber-900">
@@ -397,9 +392,7 @@ export function DesignSystemShowcase() {
 
       {activeTab === "customizer" ? (
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-          {/* Kolom Kiri: Pengaturan yang Mudah Diatur Pengurus */}
           <div className="xl:col-span-7 space-y-5">
-            {/* 1. Preset Tema Instan */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -465,7 +458,6 @@ export function DesignSystemShowcase() {
               </CardContent>
             </Card>
 
-            {/* 2. Warna Utama Website */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -489,7 +481,6 @@ export function DesignSystemShowcase() {
                   ))}
                 </div>
 
-                {/* Warna Lanjutan (Accordion) */}
                 <div className="pt-2 border-t border-slate-100">
                   <button
                     type="button"
@@ -524,7 +515,6 @@ export function DesignSystemShowcase() {
               </CardContent>
             </Card>
 
-            {/* 3. Tipografi & Gaya Sudut Kartu */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -611,7 +601,6 @@ export function DesignSystemShowcase() {
             </Card>
           </div>
 
-          {/* Kolom Kanan: Pratinjau Langsung Website Publik */}
           <div className="xl:col-span-5 xl:sticky xl:top-20 space-y-3">
             <Card>
               <CardHeader className="pb-3">
@@ -629,10 +618,8 @@ export function DesignSystemShowcase() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-0">
-                {/* Mini Mobile Shell Preview */}
                 <div className="p-3 rounded-2xl public-shell-backdrop border border-slate-200">
                   <div className="mx-auto max-w-[360px] rounded-2xl bg-surface shadow-lg border border-slate-200/80 overflow-hidden">
-                    {/* Mini Navbar */}
                     <div className="living-emerald-surface text-white px-3.5 py-2.5 flex items-center justify-between">
                       <div>
                         <p className="font-heading font-bold text-xs leading-tight">
@@ -646,7 +633,6 @@ export function DesignSystemShowcase() {
                     </div>
 
                     <div className="p-3 space-y-3">
-                      {/* Mini Hero Banner */}
                       <div className="rounded-2xl bg-gradient-to-r from-nu-green-dark via-nu-green to-emerald-600 text-white p-3.5 space-y-2 shadow-sm">
                         <span className="inline-block text-[9px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full">
                           Program Unggulan
@@ -662,7 +648,6 @@ export function DesignSystemShowcase() {
                         </button>
                       </div>
 
-                      {/* Mini ZIS Cards */}
                       <div className="grid grid-cols-2 gap-2">
                         <div className="zis-card rounded-xl p-2.5">
                           <p className="font-heading font-bold text-[11px] text-slate-900">
@@ -682,7 +667,6 @@ export function DesignSystemShowcase() {
                         </div>
                       </div>
 
-                      {/* Mini Campaign Card + Progress */}
                       <div className="bg-white rounded-2xl border border-slate-100 p-3 space-y-2 shadow-xs">
                         <div className="flex items-center justify-between text-[10px]">
                           <span className="font-bold bg-emerald-50 text-nu-green px-2 py-0.5 rounded-full">
@@ -703,7 +687,6 @@ export function DesignSystemShowcase() {
                         </div>
                       </div>
 
-                      {/* Mini Pagination Preview */}
                       <div className="flex items-center justify-center gap-1 pt-0.5">
                         <span className="w-6 h-6 rounded-lg bg-nu-green text-white text-[10px] font-bold flex items-center justify-center">
                           1
@@ -723,7 +706,6 @@ export function DesignSystemShowcase() {
           </div>
         </div>
       ) : (
-        /* Tab 2: Katalog Komponen UI & Ringkasan Token */
         <div className="space-y-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
@@ -886,7 +868,6 @@ export function DesignSystemShowcase() {
             </CardContent>
           </Card>
 
-          {/* Ringkasan Token CSS Aktif */}
           <Card>
             <CardHeader>
               <CardTitle>5. Ringkasan Token Variabel CSS Aktif</CardTitle>

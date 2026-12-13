@@ -63,12 +63,10 @@ export function CancelDonationModal({
         className="popup-card-living w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Indikator geser untuk mobile bottom sheet */}
         <div className="sm:hidden flex justify-center pt-2.5">
           <span className="w-10 h-1 rounded-full bg-slate-200" />
         </div>
 
-        {/* Header */}
         <div className="px-5 pt-4 pb-3 flex items-start justify-between gap-3 border-b border-slate-100">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-100 text-rose-600 flex items-center justify-center shrink-0">
@@ -98,7 +96,6 @@ export function CancelDonationModal({
         </div>
 
         <div className="px-5 py-4 pb-6 space-y-4">
-          {/* Ringkasan Transaksi */}
           <div className="rounded-2xl bg-slate-50 border border-slate-200/80 p-3.5 space-y-2 text-xs">
             <div className="flex items-center justify-between gap-2">
               <span className="text-slate-500">Kode Transaksi</span>
@@ -120,7 +117,6 @@ export function CancelDonationModal({
             </div>
           </div>
 
-          {/* Pilihan Alasan Singkat (Opsional) */}
           <div className="space-y-2">
             <p className="text-xs font-semibold text-slate-700">
               Alasan Pembatalan{" "}
@@ -150,7 +146,6 @@ export function CancelDonationModal({
             </div>
           </div>
 
-          {/* Tombol Aksi */}
           <div className="grid grid-cols-2 gap-2.5 pt-1">
             <button
               type="button"

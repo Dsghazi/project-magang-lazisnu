@@ -1,10 +1,3 @@
-/**
- * Generator Excel Native (.xlsx / OOXML) murni TypeScript tanpa dependensi eksternal.
- * Menghasilkan workbook multi-sheet dengan lebar kolom otomatis, header hijau NU,
- * zebra rows, border rapi, format angka/Rupiah asli, freeze header, dan auto-filter
- * sehingga langsung terbaca rapi di Microsoft Excel, WPS Office, maupun LibreOffice Calc.
- */
-
 export type ExcelCellFormat = "text" | "number" | "currency" | "percent";
 
 export type ExcelRowVariant =
@@ -61,7 +54,6 @@ function crc32(bytes: Uint8Array): number {
 }
 
 function escapeXml(raw: string): string {
-  // Hapus karakter kontrol ilegal XML 1.0 agar file selalu valid di Excel/WPS
   const sanitized = raw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "");
   return sanitized
     .replace(/&/g, "&amp;")
@@ -125,7 +117,6 @@ class StyleRegistry {
   private specs: XfSpec[] = [];
 
   constructor() {
-    // Style 0 bawaan wajib ada pada index 0
     this.register({
       fontId: 0,
       fillId: 0,
@@ -334,7 +325,6 @@ function estimateDisplayLength(cell: ExcelCell): number {
     return Math.round(val).toLocaleString("id-ID").length + 1;
   }
   const str = String(val);
-  // Batasi agar kolom deskripsi/doa panjang tidak membuat kolom terlalu lebar
   return Math.min(str.length, 44);
 }
 
@@ -402,7 +392,6 @@ function buildWorksheetXml(
             ? "right"
             : "left");
 
-      // Jangan hitung baris yang di-merge (judul/section) ke lebar kolom individu A
       if (!row.mergeAcross) {
         const est = estimateDisplayLength({ ...cell, format }) + (row.variant === "header" ? 4 : 3);
         if (est > colLengths[colIdx]) {
@@ -501,8 +490,8 @@ function createZipStore(entries: ZipEntryInput[]): Uint8Array {
     const lv = new DataView(localHeader.buffer);
     lv.setUint32(0, 0x04034b50, true);
     lv.setUint16(4, 20, true);
-    lv.setUint16(6, 0x0800, true); // UTF-8 filename
-    lv.setUint16(8, 0, true); // STORE
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, 0, true);
     lv.setUint16(10, dosTime, true);
     lv.setUint16(12, dosDate, true);
     lv.setUint32(14, crc, true);

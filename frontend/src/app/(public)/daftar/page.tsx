@@ -28,7 +28,6 @@ function DaftarContent() {
 
   return (
     <div className="flex-1 bg-slate-50/70 p-4 pb-32 space-y-4">
-      {/* Header Navigation */}
       <div className="flex items-center gap-2.5 pt-0.5">
         <Link
           href="/"
@@ -51,7 +50,6 @@ function DaftarContent() {
         </div>
       </div>
 
-      {/* Info Banner */}
       <div className="rounded-2xl living-emerald-surface text-white p-4 shadow-sm flex items-start gap-3">
         <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
           <ShieldCheck className="w-5 h-5 text-amber-300" />
@@ -67,7 +65,6 @@ function DaftarContent() {
         </div>
       </div>
 
-      {/* Registration Form Card */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
         <DonorRegisterForm
           onSuccess={() => router.replace(safeRedirect)}

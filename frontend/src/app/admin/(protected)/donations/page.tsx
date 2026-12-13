@@ -707,7 +707,6 @@ function AdminDonationsContent() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-xl font-extrabold text-slate-900">
@@ -729,7 +728,6 @@ function AdminDonationsContent() {
         </div>
       </div>
 
-      {/* Rekap Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardContent className="flex items-center justify-between gap-3">
@@ -802,7 +800,6 @@ function AdminDonationsContent() {
         </Card>
       </div>
 
-      {/* Ringkasan Rekap per Jenis Layanan */}
       {recap.byCategory.length > 0 && (
         <Card>
           <CardContent className="p-4">
@@ -844,7 +841,6 @@ function AdminDonationsContent() {
         </Card>
       )}
 
-      {/* Filters */}
       <Card>
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -896,7 +892,6 @@ function AdminDonationsContent() {
         </CardContent>
       </Card>
 
-      {/* Transactions Table */}
       <Card>
         <CardContent className="p-0 overflow-x-auto">
           {loading ? (
@@ -1007,7 +1002,6 @@ function AdminDonationsContent() {
         </CardContent>
       </Card>
 
-      {/* Detail, Bukti Transfer & Cetak BSZ Modal */}
       <Modal
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
@@ -1016,7 +1010,6 @@ function AdminDonationsContent() {
       >
         {selected && (
           <div className="space-y-4">
-            {/* BSZ Digital Preview */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-2 text-xs">
               <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                 <div>
@@ -1099,7 +1092,6 @@ function AdminDonationsContent() {
               )}
             </div>
 
-            {/* Bukti Transfer dari Konfirmasi Pembayaran */}
             <div className="p-4 rounded-2xl border border-slate-200 space-y-2 text-xs">
               <p className="font-bold text-slate-800 flex items-center gap-1.5">
                 <FileCheck2 className="w-4 h-4 text-nu-green" />
@@ -1127,7 +1119,6 @@ function AdminDonationsContent() {
                     return (
                       <div className="space-y-1.5">
                         {/\.(jpg|jpeg|png|webp)$/i.test(resolvedProofUrl) && (
-                          // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={resolvedProofUrl}
                             alt="Bukti transfer"
@@ -1149,7 +1140,6 @@ function AdminDonationsContent() {
               )}
             </div>
 
-            {/* Actions */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
               <Button
                 type="button"

@@ -70,7 +70,6 @@ export default function ZisServiceDetailPage() {
 
   return (
     <div className="flex-1 p-4 space-y-4">
-      {/* Top Bar */}
       <div className="flex items-center gap-2.5">
         <Link
           href="/"
@@ -89,7 +88,6 @@ export default function ZisServiceDetailPage() {
         </div>
       </div>
 
-      {/* 4-Tab Switcher matching Beranda */}
       <div className="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
         {ZIS_TABS.map((t) => {
           const active = t.slug === activeSlug;
@@ -109,7 +107,6 @@ export default function ZisServiceDetailPage() {
         })}
       </div>
 
-      {/* Hero Summary Card */}
       <div className="bg-gradient-to-br from-nu-green-dark to-nu-green text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
         <div className="shrink-0 bg-white/95 rounded-2xl p-1.5 shadow-sm">
           <ZisBagIcon variant={activeSlug} className="w-12 h-12" />
@@ -127,7 +124,6 @@ export default function ZisServiceDetailPage() {
         </div>
       </div>
 
-      {/* Active ZIS Calculator / Form */}
       {activeSlug === "zakat-fitrah" && <ZakatFitrahPanel key="zakat-fitrah" />}
       {activeSlug === "zakat-maal" && <ZakatMaalPanel key="zakat-maal" />}
       {activeSlug === "sedekah" && <SedekahPanel key="sedekah" />}

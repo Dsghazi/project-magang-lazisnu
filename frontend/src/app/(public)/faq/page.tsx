@@ -29,7 +29,6 @@ export default function FaqPage() {
         }
       })
       .catch(() => {
-        // Fallback ke data.faqs (bootstrap atau LAZISNU_FALLBACK_DATA)
       });
     return () => {
       cancelled = true;
@@ -88,7 +87,6 @@ export default function FaqPage() {
         </p>
       </div>
 
-      {/* Category Filter Pills */}
       <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
         {categories.map((cat) => (
           <button
@@ -104,7 +102,6 @@ export default function FaqPage() {
         ))}
       </div>
 
-      {/* Grouped Accordion Cards */}
       {groupedFaqs.length === 0 ? (
         <div className="bg-white rounded-2xl p-6 text-center border border-slate-100 text-xs text-slate-500">
           Belum ada pertanyaan FAQ pada kategori ini.

@@ -320,6 +320,5 @@ export function writeCachedTheme(theme: ThemeConfig): void {
   try {
     window.localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(theme));
   } catch {
-    // ignore storage quota errors
   }
 }

@@ -219,13 +219,13 @@ class RoleController extends BaseApiController
     {
         return match ($module) {
             'dashboard' => 'Dashboard Utama',
-            'users' => 'Manajemen Akun Admin (Anggota 1)',
-            'roles' => 'Role & Permission (Anggota 1)',
-            'settings' => 'Pengaturan Website (Anggota 1)',
-            'activity_logs' => 'Log Aktivitas (Anggota 1)',
-            'zis' => 'Homepage & Layanan ZIS (Anggota 2)',
-            'donations' => 'Kampanye & Transaksi Donasi (Anggota 3)',
-            'content' => 'Berita, Galeri & Profil (Anggota 4)',
+            'users' => 'Manajemen Akun Admin',
+            'roles' => 'Role & Permission',
+            'settings' => 'Pengaturan Website',
+            'activity_logs' => 'Log Aktivitas',
+            'zis' => 'Homepage & Layanan ZIS',
+            'donations' => 'Kampanye & Transaksi Donasi',
+            'content' => 'Berita, Galeri & Profil',
             default => ucfirst(str_replace('_', ' ', $module)),
         };
     }

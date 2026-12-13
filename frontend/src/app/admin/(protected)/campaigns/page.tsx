@@ -324,12 +324,10 @@ export default function AdminCampaignsPage() {
         </Button>
       </div>
 
-      {/* Filter Bar: Status Aktif / Tidak Aktif + Kategori + Pencarian */}
       <div ref={listTopRef} className="scroll-mt-20">
         <Card>
           <CardContent className="p-4 space-y-3.5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-              {/* Status Filter Tabs */}
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 mr-1">
                   <Filter className="w-3.5 h-3.5 text-nu-green" />
@@ -371,7 +369,6 @@ export default function AdminCampaignsPage() {
                 })}
               </div>
 
-              {/* Search Input */}
               <div className="flex items-center gap-2 w-full lg:w-72">
                 <div className="relative flex-1">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -408,7 +405,6 @@ export default function AdminCampaignsPage() {
               </div>
             </div>
 
-            {/* Category Filter Pills */}
             <div className="flex items-center gap-2 overflow-x-auto pb-0.5 no-scrollbar pt-2 border-t border-slate-100">
               <span className="text-[11px] font-bold text-slate-500 shrink-0">
                 Kategori:
@@ -485,7 +481,6 @@ export default function AdminCampaignsPage() {
                     <div className="flex gap-3.5">
                       <div className="w-24 h-24 rounded-xl bg-slate-100 overflow-hidden shrink-0">
                         {c.image_url ? (
-                          // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={c.image_url}
                             alt={c.title}
@@ -583,7 +578,6 @@ export default function AdminCampaignsPage() {
         </div>
       )}
 
-      {/* Create / Edit Campaign Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -725,7 +719,6 @@ export default function AdminCampaignsPage() {
         </form>
       </Modal>
 
-      {/* Campaign Updates Modal */}
       <Modal
         open={Boolean(updateTarget)}
         onClose={() => setUpdateTarget(null)}

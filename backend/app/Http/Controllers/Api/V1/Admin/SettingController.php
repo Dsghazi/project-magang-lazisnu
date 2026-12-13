@@ -47,7 +47,6 @@ class SettingController extends BaseApiController
         'zis_niat_sedekah' => ['group' => 'zakat', 'type' => 'textarea', 'label' => 'Ajakan & Niat Sedekah', 'is_public' => true],
         'zis_niat_fidyah' => ['group' => 'zakat', 'type' => 'textarea', 'label' => 'Bacaan Niat Fidyah (Latin)', 'is_public' => true],
         'payment_methods_json' => ['group' => 'payment', 'type' => 'textarea', 'label' => 'Daftar Rekening & QRIS Resmi (JSON)', 'is_public' => true],
-        // Appearance / Design System
         'primary_color' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Utama Website (--nu-green)', 'is_public' => true],
         'theme_green_dark' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Gelap Sidebar & Hover (--nu-green-dark)', 'is_public' => true],
         'theme_green_deep' => ['group' => 'appearance', 'type' => 'color', 'label' => 'Warna Kontras Gelap (--nu-green-deep)', 'is_public' => true],

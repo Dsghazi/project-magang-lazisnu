@@ -44,7 +44,6 @@ export default function KontakPage() {
         }
       })
       .catch(() => {
-        // Fallback ke data.contact_responses (bootstrap atau LAZISNU_FALLBACK_DATA)
       });
     return () => {
       cancelled = true;
@@ -90,7 +89,6 @@ export default function KontakPage() {
 
   return (
     <div className="flex-1 p-4 pb-24 space-y-4">
-      {/* Header Judul */}
       <div>
         <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
           Layanan Pengunjung • NU Care-LAZISNU Jombang
@@ -103,7 +101,6 @@ export default function KontakPage() {
         </p>
       </div>
 
-      {/* Info Sekretariat & WhatsApp */}
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
         <div className="space-y-2 text-xs">
           <a
@@ -138,7 +135,6 @@ export default function KontakPage() {
         </a>
       </div>
 
-      {/* Formulir Kirim Pesan Langsung */}
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-4">
         <div>
           <h3 className="font-heading font-bold text-sm text-slate-900">
@@ -195,7 +191,6 @@ export default function KontakPage() {
         </form>
       </div>
 
-      {/* Sub-bagian Tanggapan Resmi Admin */}
       <section className="space-y-3 pt-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -222,7 +217,6 @@ export default function KontakPage() {
                 key={item.id}
                 className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3"
               >
-                {/* Pesan Pengunjung */}
                 <div className="space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
@@ -250,7 +244,6 @@ export default function KontakPage() {
                   </p>
                 </div>
 
-                {/* Kotak Balasan Resmi Admin */}
                 <div className="bg-emerald-50/80 border-l-4 border-nu-green rounded-r-xl p-3 space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-nu-green">

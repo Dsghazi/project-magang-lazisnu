@@ -37,7 +37,6 @@ export function DonorLogoutModal() {
         className="popup-card-living w-full sm:max-w-sm bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Indikator geser mobile */}
         <div className="sm:hidden flex justify-center pt-2.5">
           <span className="w-10 h-1 rounded-full bg-slate-200" />
         </div>

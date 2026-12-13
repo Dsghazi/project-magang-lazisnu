@@ -13,11 +13,6 @@ import { DonorLogoutModal } from "@/components/public/DonorLogoutModal";
 import { DonorRegisterModal } from "@/components/public/DonorRegisterModal";
 import { ReceiptModal } from "@/components/public/ReceiptModal";
 
-/**
- * Layout Utama Website Publik — Mobile-Web Responsive Shell (ala Kitabisa.com)
- * - Di HP/Smartphone: full-width 100% seperti aplikasi native
- * - Di Tablet/Desktop: centered max-w-[480px] dengan backdrop lembut & elevasi bersih
- */
 export function PublicShell({ children }: { children: React.ReactNode }) {
   return (
     <PublicDataProvider>

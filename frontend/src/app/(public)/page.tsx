@@ -83,7 +83,6 @@ export default function HomePage() {
   });
   const programSectionRef = useRef<HTMLElement>(null);
 
-  // Auto-slide banner tiap 5 detik (sama seperti prototipe tim)
   useEffect(() => {
     if (data.banners.length <= 1) return;
     const timer = setInterval(() => {
@@ -182,7 +181,6 @@ export default function HomePage() {
 
   return (
     <div className="flex-1">
-      {/* Pencarian Beranda Awal */}
       <section className="living-emerald-surface px-3 sm:px-4 pt-0.5 pb-3">
         <form
           role="search"
@@ -215,7 +213,6 @@ export default function HomePage() {
       </section>
 
       {isSearching ? (
-        /* Panel Hasil Pencarian Langsung */
         <section className="px-4 py-4 space-y-4 bg-slate-50 min-h-[60vh]">
           <div className="flex items-center justify-between gap-2">
             <div className="min-w-0">
@@ -264,7 +261,6 @@ export default function HomePage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {/* Hasil Layanan ZIS & Kalkulator */}
               {(searchResults.zis.length > 0 || searchResults.showCalculator) && (
                 <div className="space-y-2">
                   <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-nu-green">
@@ -314,7 +310,6 @@ export default function HomePage() {
                 </div>
               )}
 
-              {/* Hasil Program / Kampanye Donasi */}
               {searchResults.campaigns.length > 0 && (
                 <div className="space-y-2">
                   <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-nu-green">
@@ -330,7 +325,6 @@ export default function HomePage() {
                           className="campaign-card group flex gap-3 bg-white p-2.5 rounded-2xl border border-slate-100 shadow-sm cursor-pointer"
                         >
                           <div className="w-24 h-22 rounded-xl overflow-hidden bg-slate-200 shrink-0 relative">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img
                               src={c.image}
                               alt={c.title}
@@ -381,7 +375,6 @@ export default function HomePage() {
                 </div>
               )}
 
-              {/* Hasil Kabar & Berita */}
               {searchResults.news.length > 0 && (
                 <div className="space-y-2">
                   <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-nu-green">
@@ -412,7 +405,6 @@ export default function HomePage() {
                 </div>
               )}
 
-              {/* Hasil FAQ / Bantuan */}
               {searchResults.faqs.length > 0 && (
                 <div className="space-y-2">
                   <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-nu-green">
@@ -444,7 +436,6 @@ export default function HomePage() {
         </section>
       ) : (
         <>
-          {/* Hero Carousel Banner */}
           <section className="bg-gradient-to-b from-nu-green to-slate-50 pt-1 pb-3 px-4">
         <div className="relative overflow-hidden rounded-2xl shadow-lg bg-emerald-900 ring-1 ring-white/15">
           <div
@@ -489,7 +480,6 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Carousel Dots */}
           <div className="absolute bottom-2.5 left-1/2 -translate-x-1/2 flex gap-1.5">
             {data.banners.map((b, idx) => (
               <button
@@ -506,7 +496,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Layanan ZIS (4 Kategori Utama sesuai lazisnujombang.org) */}
       <section className="px-4 py-5 bg-gradient-to-b from-white to-emerald-50/30 border-b border-slate-100">
         <div className="text-center mb-4">
           <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-nu-green bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-full">
@@ -536,7 +525,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Program Mendesak (Horizontal Scroll ala Kitabisa) */}
       <section className="py-4 bg-white mt-2 border-y border-slate-100">
         <div className="px-4 flex items-center justify-between mb-3">
           <div>
@@ -565,7 +553,6 @@ export default function HomePage() {
                 className="campaign-card group w-[245px] shrink-0 snap-start bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden cursor-pointer"
               >
                 <div className="relative h-28 bg-slate-200 overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={c.image}
                     alt={c.title}
@@ -607,7 +594,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Dampak & Transparansi Penyaluran Jombang */}
       <section className="mx-4 my-3 p-4 rounded-2xl living-emerald-surface text-white shadow-md ring-1 ring-white/15">
         <div className="flex items-center justify-between gap-2 mb-2">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
@@ -627,7 +613,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Filter Kategori + Daftar Program Pilihan */}
       <section
         id="program-kebaikan"
         ref={programSectionRef}
@@ -650,7 +635,6 @@ export default function HomePage() {
           </Link>
         </div>
 
-        {/* Category Pills */}
         <div className="flex gap-2 overflow-x-auto px-4 pb-3 no-scrollbar">
           {data.categories.map((cat) => (
             <button
@@ -666,7 +650,6 @@ export default function HomePage() {
           ))}
         </div>
 
-        {/* Vertical Campaign Cards */}
         <div className="px-4 space-y-3">
           {filteredCampaigns.length === 0 ? (
             <div className="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
@@ -688,7 +671,6 @@ export default function HomePage() {
                     className="campaign-card group flex gap-3 bg-white p-2.5 rounded-2xl border border-slate-100 shadow-sm cursor-pointer"
                   >
                     <div className="w-28 h-24 rounded-xl overflow-hidden bg-slate-200 shrink-0 relative">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={c.image}
                         alt={c.title}

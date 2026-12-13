@@ -618,7 +618,6 @@ function AdminDonorsContent() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-xl font-extrabold text-slate-900">
@@ -640,7 +639,6 @@ function AdminDonorsContent() {
         </div>
       </div>
 
-      {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardContent className="flex items-center justify-between gap-3">
@@ -711,7 +709,6 @@ function AdminDonorsContent() {
         </Card>
       </div>
 
-      {/* Filters */}
       <Card>
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -772,7 +769,6 @@ function AdminDonorsContent() {
         </CardContent>
       </Card>
 
-      {/* Table */}
       <Card>
         <CardContent className="p-0 overflow-x-auto">
           {loading ? (
@@ -888,7 +884,6 @@ function AdminDonorsContent() {
         </CardContent>
       </Card>
 
-      {/* Pagination */}
       {(meta.last_page ?? 1) > 1 && (
         <div className="flex items-center justify-between text-xs text-slate-600">
           <span>
@@ -915,7 +910,6 @@ function AdminDonorsContent() {
         </div>
       )}
 
-      {/* Detail Modal */}
       <Modal
         open={detailOpen}
         onClose={() => setDetailOpen(false)}

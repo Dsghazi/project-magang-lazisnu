@@ -35,7 +35,6 @@ export default function KabarPage() {
             href={`/berita/${n.slug}`}
             className="block bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm hover:border-emerald-200 transition"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={n.image}
               alt={n.title}

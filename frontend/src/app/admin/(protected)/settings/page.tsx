@@ -83,7 +83,6 @@ export default function AdminSettingsPage() {
 
   const [tab, setTab] = useState<"messages" | "website" | "account">("messages");
 
-  // Contact Messages
   const [messages, setMessages] = useState<ContactMessageItem[]>([]);
   const [msgFilter, setMsgFilter] = useState<string>("all");
   const [loadingMsgs, setLoadingMsgs] = useState(true);
@@ -92,7 +91,6 @@ export default function AdminSettingsPage() {
   const [replyIsPublic, setReplyIsPublic] = useState(true);
   const [sendingReply, setSendingReply] = useState(false);
 
-  // Website Settings & Payment Methods
   const [groups, setGroups] = useState<WebsiteSettingGroup[]>([]);
   const [values, setValues] = useState<Record<string, string>>({});
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethodItem[]>(
@@ -101,7 +99,6 @@ export default function AdminSettingsPage() {
   const [loadingSettings, setLoadingSettings] = useState(true);
   const [savingSettings, setSavingSettings] = useState(false);
 
-  // Admin Profile & Password
   const [profileForm, setProfileForm] = useState({
     name: user?.name || "",
     email: user?.email || "",
@@ -161,7 +158,6 @@ export default function AdminSettingsPage() {
             setPaymentMethods(parsed);
           }
         } catch {
-          // keep defaults
         }
       }
     } catch (err) {
@@ -350,7 +346,6 @@ export default function AdminSettingsPage() {
         </p>
       </div>
 
-      {/* Tabs */}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -397,7 +392,6 @@ export default function AdminSettingsPage() {
         </button>
       </div>
 
-      {/* Tab 1: Contact Messages */}
       {tab === "messages" && (
         <div className="space-y-4">
           <div className="flex flex-wrap gap-1.5">
@@ -509,7 +503,6 @@ export default function AdminSettingsPage() {
                         {m.message}
                       </p>
 
-                      {/* Tampilan Balasan Tersimpan */}
                       {m.admin_reply && !isReplying && (
                         <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -559,7 +552,6 @@ export default function AdminSettingsPage() {
                         </div>
                       )}
 
-                      {/* Form Balas Pesan Interaktif */}
                       {isReplying && (
                         <form
                           onSubmit={(e) => handleSendReply(e, m.id)}
@@ -618,7 +610,6 @@ export default function AdminSettingsPage() {
         </div>
       )}
 
-      {/* Tab 2: Website Settings & Bank Accounts */}
       {tab === "website" && (
         <form onSubmit={handleSaveWebsite} className="space-y-5">
           <div className="flex justify-end">
@@ -628,7 +619,6 @@ export default function AdminSettingsPage() {
             </Button>
           </div>
 
-          {/* Shortcut to Appearance / Design System */}
           <Card className="border-emerald-200/80 bg-emerald-50/50">
             <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-start gap-3">
@@ -654,7 +644,6 @@ export default function AdminSettingsPage() {
             </CardContent>
           </Card>
 
-          {/* Official Bank & QRIS Accounts */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
@@ -805,7 +794,6 @@ export default function AdminSettingsPage() {
                           />
                         </label>
                         {pm.qr_image && (
-                          // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={pm.qr_image}
                             alt="Preview QRIS"
@@ -820,7 +808,6 @@ export default function AdminSettingsPage() {
             </CardContent>
           </Card>
 
-          {/* Website Settings Groups */}
           {loadingSettings ? (
             <div className="h-44 rounded-2xl bg-white border border-slate-200 animate-pulse" />
           ) : (
@@ -891,7 +878,6 @@ export default function AdminSettingsPage() {
         </form>
       )}
 
-      {/* Tab 3: Single Administrator Profile & Password */}
       {tab === "account" && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <Card>

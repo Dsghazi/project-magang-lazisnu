@@ -1,10 +1,5 @@
 import type { PublicBootstrapData } from "@/types";
 
-/**
- * Data Master Fallback NU Care-LAZISNU Kabupaten Jombang
- * Direkonstruksi dari prototipe tim (project-magang-lazisnu-master/js/data.js).
- * Otomatis digantikan oleh data live dari Laravel REST API (/api/v1/public/bootstrap) saat backend aktif.
- */
 export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
   settings: {
     site_name: "NU Care-LAZISNU Jombang",
@@ -377,21 +372,17 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
     },
   ],
   organization_members: [
-    // 1. Pelindung
     { id: 1, name: "Rais Syuriyah PCNU Kabupaten Jombang", position: "Pelindung", division: "Pelindung" },
     { id: 2, name: "Ketua Tanfidziyah PCNU Kabupaten Jombang", position: "Pelindung", division: "Pelindung" },
-    // 2. Penasehat
     { id: 3, name: "KH. M. Zaimuddin Widjaya As'ad, S.U.", position: "Penasehat", division: "Penasehat" },
     { id: 4, name: "Dr. H. Muhajir Ma'shum, S.Pd., M.Ag.", position: "Penasehat", division: "Penasehat" },
     { id: 5, name: "KH Ahmad Ghozali Fadli, M.Pdi.", position: "Penasehat", division: "Penasehat" },
     { id: 6, name: "Ahmad Badawi, S.Pd.I.", position: "Penasehat", division: "Penasehat" },
     { id: 7, name: "H. Agung Wicaksono, ST.", position: "Penasehat", division: "Penasehat" },
-    // 3. Pembina
     { id: 8, name: "H. Masrukhin, M.Pd.I.", position: "Pembina", division: "Pembina" },
     { id: 9, name: "Muhammad Miftahus Saidin, M.Pd.", position: "Pembina", division: "Pembina" },
     { id: 10, name: "M. Zakki Abd Shomad, S.TH.", position: "Pembina", division: "Pembina" },
     { id: 11, name: "Ahmad Suhaib, S.E.", position: "Pembina", division: "Pembina" },
-    // 4. Pengurus Harian Inti
     { id: 12, name: "Hj. Eka Susanti", position: "Ketua", division: "Pengurus Harian Inti" },
     { id: 13, name: "Muhammad Fatih Surur", position: "Wakil Ketua", division: "Pengurus Harian Inti" },
     { id: 14, name: "Hj. Tatiek Faricha", position: "Wakil Ketua", division: "Pengurus Harian Inti" },
@@ -401,11 +392,9 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
     { id: 18, name: "Rahma Vera Windyaningrum, M.Pd.", position: "Bendahara", division: "Pengurus Harian Inti" },
     { id: 19, name: "Arif Rohmatus Salam, SE., MM., C.LM.", position: "Wakil Bendahara", division: "Pengurus Harian Inti" },
     { id: 20, name: "Risha Damayanti", position: "Wakil Bendahara", division: "Pengurus Harian Inti" },
-    // 5. Bidang Kesekretariatan & Database
     { id: 21, name: "Luluk Mu'rifah, S.Pd., S.Sos.", position: "Koordinator", division: "Bidang Kesekretariatan & Database" },
     { id: 22, name: "Rohmatul Ainiyah, S.Keb.", position: "Anggota", division: "Bidang Kesekretariatan & Database" },
     { id: 23, name: "Nur Kholifah", position: "Anggota", division: "Bidang Kesekretariatan & Database" },
-    // 6. Bidang Fundraising & Kerjasama
     { id: 24, name: "Edy Musyadad", position: "Koordinator", division: "Bidang Fundraising & Kerjasama" },
     { id: 25, name: "Mazidatul Faizah, M.Si.", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
     { id: 26, name: "Ema Rahmawati, S.Fil., M.A.", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
@@ -414,12 +403,10 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
     { id: 29, name: "Nur Zakiyah, M.Pd.I.", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
     { id: 30, name: "Ahmad Farhan", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
     { id: 31, name: "Moh Ali", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
-    // 7. Bidang Pendistribusian dan Pendayagunaan
     { id: 32, name: "Muhammad Dzulkhoiri, S.Pd., M.Pd.I.", position: "Koordinator", division: "Bidang Pendistribusian dan Pendayagunaan" },
     { id: 33, name: "Muhammad Nur Hidayat", position: "Anggota", division: "Bidang Pendistribusian dan Pendayagunaan" },
     { id: 34, name: "Sa'dulloh", position: "Anggota", division: "Bidang Pendistribusian dan Pendayagunaan" },
     { id: 35, name: "Sakroni", position: "Anggota", division: "Bidang Pendistribusian dan Pendayagunaan" },
-    // 8. Bidang Humas dan Komunikasi Publik
     { id: 36, name: "Sadad Al Aziz, S.Hum.", position: "Koordinator", division: "Bidang Humas dan Komunikasi Publik" },
     { id: 37, name: "Masruroh", position: "Anggota", division: "Bidang Humas dan Komunikasi Publik" },
     { id: 38, name: "Nur Rohman Jaddab", position: "Anggota", division: "Bidang Humas dan Komunikasi Publik" },

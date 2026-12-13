@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -29,6 +30,8 @@ class AdminSystemApiTest extends TestCase
         ]);
 
         $response->assertOk()->assertJsonPath('success', true);
+
+        Auth::forgetGuards();
 
         return $response->json('data.token');
     }
@@ -100,7 +103,6 @@ class AdminSystemApiTest extends TestCase
     {
         $token = $this->loginAs('konten@lazisnujombang.org');
 
-        // Admin Konten can view dashboard
         $this->withToken($token)
             ->getJson('/api/v1/admin/dashboard/summary')
             ->assertOk()
@@ -115,7 +117,6 @@ class AdminSystemApiTest extends TestCase
                 ],
             ]);
 
-        // Admin Konten CANNOT manage users, roles, or settings
         $this->withToken($token)->getJson('/api/v1/admin/users')->assertForbidden();
         $this->withToken($token)->getJson('/api/v1/admin/roles')->assertForbidden();
         $this->withToken($token)->getJson('/api/v1/admin/settings')->assertForbidden();
@@ -127,7 +128,6 @@ class AdminSystemApiTest extends TestCase
         $token = $this->loginAs('superadmin@lazisnujombang.org');
         $zisRole = Role::query()->where('slug', 'admin-zis')->firstOrFail();
 
-        // Create admin user
         $create = $this->withToken($token)->postJson('/api/v1/admin/users', [
             'name' => 'Admin Baru Jombang',
             'email' => 'baru@lazisnujombang.org',
@@ -140,7 +140,6 @@ class AdminSystemApiTest extends TestCase
         $create->assertCreated()->assertJsonPath('data.email', 'baru@lazisnujombang.org');
         $createdId = $create->json('data.id');
 
-        // Update admin user
         $this->withToken($token)->putJson("/api/v1/admin/users/{$createdId}", [
             'name' => 'Admin Baru Diperbarui',
             'email' => 'baru@lazisnujombang.org',
@@ -149,24 +148,20 @@ class AdminSystemApiTest extends TestCase
             'role_ids' => [$zisRole->id],
         ])->assertOk()->assertJsonPath('data.name', 'Admin Baru Diperbarui');
 
-        // Toggle status
         $this->withToken($token)
             ->patchJson("/api/v1/admin/users/{$createdId}/toggle-status")
             ->assertOk()
             ->assertJsonPath('data.is_active', false);
 
-        // Inactive admin cannot login
         $this->postJson('/api/v1/auth/login', [
             'email' => 'baru@lazisnujombang.org',
             'password' => 'SecretPass123!',
         ])->assertForbidden();
 
-        // Delete created user
         $this->withToken($token)
             ->deleteJson("/api/v1/admin/users/{$createdId}")
             ->assertOk();
 
-        // Cannot delete self
         $selfId = User::query()->where('email', 'superadmin@lazisnujombang.org')->value('id');
         $this->withToken($token)
             ->deleteJson("/api/v1/admin/users/{$selfId}")
@@ -179,7 +174,6 @@ class AdminSystemApiTest extends TestCase
         $dashPerm = Permission::query()->where('slug', 'dashboard.view')->firstOrFail();
         $reportsPerm = Permission::query()->where('slug', 'reports.view')->firstOrFail();
 
-        // Create custom role
         $roleRes = $this->withToken($token)->postJson('/api/v1/admin/roles', [
             'name' => 'Auditor Eksternal',
             'description' => 'Hanya dapat melihat dashboard dan laporan',
@@ -188,17 +182,14 @@ class AdminSystemApiTest extends TestCase
         $roleRes->assertCreated()->assertJsonPath('data.slug', 'auditor-eksternal');
         $roleId = $roleRes->json('data.id');
 
-        // Sync permissions
         $this->withToken($token)->putJson("/api/v1/admin/roles/{$roleId}/permissions", [
             'permission_ids' => [$dashPerm->id, $reportsPerm->id],
         ])->assertOk()->assertJsonCount(2, 'data.permissions');
 
-        // Delete custom role succeeds, deleting system role fails
         $this->withToken($token)->deleteJson("/api/v1/admin/roles/{$roleId}")->assertOk();
         $superRoleId = Role::query()->where('slug', 'super-admin')->value('id');
         $this->withToken($token)->deleteJson("/api/v1/admin/roles/{$superRoleId}")->assertUnprocessable();
 
-        // Update website settings including appearance / design system tokens
         $this->withToken($token)->putJson('/api/v1/admin/settings', [
             'settings' => [
                 ['key' => 'zakat_fitrah_per_person', 'value' => '47000'],
@@ -214,7 +205,6 @@ class AdminSystemApiTest extends TestCase
             ->assertJsonPath('data.flat.primary_color', '#047857')
             ->assertJsonPath('data.flat.theme_font_heading', 'Poppins');
 
-        // Validation rejects invalid hex color or radius scale
         $this->withToken($token)->putJson('/api/v1/admin/settings', [
             'settings' => [
                 ['key' => 'primary_color', 'value' => 'bukan-hex'],
@@ -227,7 +217,6 @@ class AdminSystemApiTest extends TestCase
             ],
         ])->assertUnprocessable();
 
-        // Public settings endpoint exposes updated appearance tokens
         $this->getJson('/api/v1/public/settings')
             ->assertOk()
             ->assertJsonPath('data.settings.primary_color', '#047857')
@@ -235,7 +224,6 @@ class AdminSystemApiTest extends TestCase
             ->assertJsonPath('data.settings.theme_font_heading', 'Poppins')
             ->assertJsonPath('data.settings.theme_radius_scale', 'rounded');
 
-        // Activity logs capture the updates
         $this->withToken($token)
             ->getJson('/api/v1/admin/activity-logs?module=settings')
             ->assertOk()
@@ -266,20 +254,26 @@ class AdminSystemApiTest extends TestCase
             ->assertJsonPath('data.method_id', 'bsi');
 
         $trxId = $response->json('data.trx_id');
+        $accessKey = $response->json('data.access_key');
+        $this->assertNotEmpty($accessKey);
 
         $this->getJson("/api/v1/public/donations/{$trxId}")
+            ->assertForbidden();
+
+        $this->withHeader('X-Donation-Access', $accessKey)
+            ->getJson("/api/v1/public/donations/{$trxId}")
             ->assertOk()
             ->assertJsonPath('data.trx_id', $trxId)
             ->assertJsonPath('data.amount', 180000);
 
-        $this->postJson("/api/v1/public/donations/{$trxId}/confirm-payment", [
-            'proof_note' => 'Transfer via BSI Mobile an Ahmad Muzakki',
-        ])
+        $this->withHeader('X-Donation-Access', $accessKey)
+            ->postJson("/api/v1/public/donations/{$trxId}/confirm-payment", [
+                'proof_note' => 'Transfer via BSI Mobile an Ahmad Muzakki',
+            ])
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.payment_proof_note', 'Transfer via BSI Mobile an Ahmad Muzakki');
 
-        // Single super admin can manage ZIS, campaigns, verify donations, publications, content & messages
         $token = $this->loginAs('superadmin@lazisnujombang.org');
 
         $this->withToken($token)->getJson('/api/v1/admin/zis-services')->assertOk();
@@ -298,13 +292,11 @@ class AdminSystemApiTest extends TestCase
 
     public function test_donor_profile_and_admin_donor_management_with_dashboard_analytics(): void
     {
-        // Admin cannot log in via donor endpoint
         $this->postJson('/api/v1/public/donors/login', [
-            'email' => 'superadmin@lazisnujombang.org',
+            'identifier' => 'superadmin@lazisnujombang.org',
             'password' => 'Lazisnu2026!',
         ])->assertForbidden();
 
-        // Donor registers account
         $regRes = $this->postJson('/api/v1/public/donors/register', [
             'name' => 'Siti Aminah',
             'phone' => '081234567001',
@@ -318,7 +310,6 @@ class AdminSystemApiTest extends TestCase
         $donorToken = $regRes->json('data.token');
         $donorId = $regRes->json('data.donor.id');
 
-        // Authenticated donor submits donation -> user_id linked
         $this->withToken($donorToken)->postJson('/api/v1/public/donations', [
             'campaign_slug' => 'idul-yatama-1448',
             'amount' => 100000,
@@ -329,7 +320,6 @@ class AdminSystemApiTest extends TestCase
             'donor_email' => 'siti.aminah@example.com',
         ])->assertCreated();
 
-        // Donor views & updates profile
         $this->withToken($donorToken)
             ->getJson('/api/v1/public/donors/me')
             ->assertOk()
@@ -347,7 +337,6 @@ class AdminSystemApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.donor.name', 'Siti Aminah Updated');
 
-        // Admin views donors & toggles status, plus checks dashboard analytics
         $adminToken = $this->loginAs('superadmin@lazisnujombang.org');
 
         $this->withToken($adminToken)

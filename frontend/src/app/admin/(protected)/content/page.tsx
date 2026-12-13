@@ -45,7 +45,6 @@ export default function AdminContentPage() {
   });
   const [loading, setLoading] = useState(true);
 
-  // Profiles state
   const [profileForms, setProfileForms] = useState<
     Record<string, { title: string; content: string }>
   >({});
@@ -53,7 +52,6 @@ export default function AdminContentPage() {
 
   const [divisionFilter, setDivisionFilter] = useState<string>("Semua");
 
-  // Member modal state
   const [memberModalOpen, setMemberModalOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<
     (OrganizationMemberItem & { sort_order: number; is_active: boolean }) | null
@@ -67,7 +65,6 @@ export default function AdminContentPage() {
   });
   const [savingMember, setSavingMember] = useState(false);
 
-  // Banner modal state
   const [bannerModalOpen, setBannerModalOpen] = useState(false);
   const [editingBanner, setEditingBanner] = useState<
     (BannerItem & { sort_order: number; is_active: boolean }) | null
@@ -88,7 +85,6 @@ export default function AdminContentPage() {
   const [savingBanner, setSavingBanner] = useState(false);
   const [uploadingBannerImage, setUploadingBannerImage] = useState(false);
 
-  // Statistic modal state
   const [statModalOpen, setStatModalOpen] = useState(false);
   const [editingStat, setEditingStat] = useState<
     (ImpactStatisticItem & { sort_order: number; is_active: boolean }) | null
@@ -158,7 +154,6 @@ export default function AdminContentPage() {
     }
   };
 
-  // Members
   const handleSaveMember = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingMember(true);
@@ -182,7 +177,6 @@ export default function AdminContentPage() {
     }
   };
 
-  // Banners
   const handleSaveBanner = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingBanner(true);
@@ -234,7 +228,6 @@ export default function AdminContentPage() {
     }
   };
 
-  // Statistics
   const handleSaveStat = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingStat(true);
@@ -293,7 +286,6 @@ export default function AdminContentPage() {
         </p>
       </div>
 
-      {/* Tabs */}
       <div className="flex flex-wrap gap-2">
         {(
           [
@@ -322,7 +314,6 @@ export default function AdminContentPage() {
         <div className="h-56 rounded-2xl bg-white border border-slate-200 animate-pulse" />
       ) : (
         <>
-          {/* Tab 1: Profiles */}
           {tab === "profiles" && (
             <div className="space-y-4">
               {(["tentang", "visi", "misi"] as const).map((key) => {
@@ -374,7 +365,6 @@ export default function AdminContentPage() {
             </div>
           )}
 
-          {/* Tab 2: Organization Members */}
           {tab === "members" && (() => {
             const divisionList: { name: string; count: number }[] = [];
             const countMap = new Map<string, number>();
@@ -499,10 +489,8 @@ export default function AdminContentPage() {
             );
           })()}
 
-          {/* Tab 3: Banners & Impact Statistics */}
           {tab === "home" && (
             <div className="space-y-6">
-              {/* Banners */}
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <div>
@@ -601,7 +589,6 @@ export default function AdminContentPage() {
                 </CardContent>
               </Card>
 
-              {/* Statistics */}
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <div>
@@ -677,7 +664,6 @@ export default function AdminContentPage() {
         </>
       )}
 
-      {/* Member Modal */}
       <Modal
         open={memberModalOpen}
         onClose={() => setMemberModalOpen(false)}
@@ -723,7 +709,6 @@ export default function AdminContentPage() {
         </form>
       </Modal>
 
-      {/* Banner Modal */}
       <Modal
         open={bannerModalOpen}
         onClose={() => setBannerModalOpen(false)}
@@ -818,7 +803,6 @@ export default function AdminContentPage() {
         </form>
       </Modal>
 
-      {/* Statistic Modal */}
       <Modal
         open={statModalOpen}
         onClose={() => setStatModalOpen(false)}

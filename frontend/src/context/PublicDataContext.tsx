@@ -5,7 +5,6 @@ import React, {
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
 } from "react";
 import { usePathname, useRouter } from "next/navigation";
@@ -41,7 +40,6 @@ interface PublicDataContextValue {
   isApiConnected: boolean;
   selectedCategory: string;
   setSelectedCategory: (cat: string) => void;
-  // Campaign detail & Checkout modals (Kitabisa-style flow)
   detailCampaign: CampaignItem | null;
   openCampaignDetail: (campaignOrSlug: CampaignItem | string) => void;
   closeCampaignDetail: () => void;
@@ -56,7 +54,6 @@ interface PublicDataContextValue {
   closeCheckout: () => void;
   receiptRecord: LocalDonationRecord | null;
   closeReceipt: () => void;
-  // Donor Account & Pop-Up Modals (Login, Register, Logout, Feedback)
   donorAccount: DonorProfile | null;
   donorStats: DonorAccountStats | null;
   donorAuthReady: boolean;
@@ -80,7 +77,6 @@ interface PublicDataContextValue {
   refreshDonorProfile: () => Promise<void>;
   updateDonorProfile: (updates: Partial<DonorProfile>) => DonorProfile | null;
   logoutDonor: () => void;
-  // Interactive actions
   myDonations: LocalDonationRecord[];
   aamiinLiked: Record<string, boolean>;
   toggleAamiin: (prayerId: string) => Promise<void>;
@@ -140,11 +136,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const [donorLogoutConfirmOpen, setDonorLogoutConfirmOpen] = useState<boolean>(false);
   const [authPopupNotice, setAuthPopupNotice] =
     useState<DonorAuthPopupNotice | null>(null);
-  const optimisticContributionsRef = useRef<
-    Record<string, { campaignSlug: string; amount: number }>
-  >({});
 
-  // Load persisted local state & live Laravel API bootstrap
   useEffect(() => {
     let cancelled = false;
 
@@ -165,13 +157,11 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
             setStoredDonorToken(null);
           }
         } else if (!getStoredDonorToken()) {
-          // A profile cache without its Sanctum token is not an authenticated session.
           window.localStorage.removeItem(DONOR_SESSION_KEY);
           setDonorAccount(null);
           setMyDonations([]);
         }
       } catch {
-        // ignore storage errors
       } finally {
         if (!cancelled) {
           setDonorAuthReady(true);
@@ -180,7 +170,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     });
 
     const handleStorageSync = (e: StorageEvent) => {
-      // Keep separate tabs in sync when the donor token is revoked on logout.
       if (e.key === "lazisnu_donor_token" && !e.newValue) {
         setDonorAccount(null);
         setDonorStats(null);
@@ -188,7 +177,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         try {
           window.localStorage.removeItem(DONOR_SESSION_KEY);
         } catch {
-          // Ignore storage failures.
         }
         return;
       }
@@ -231,7 +219,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         }
       })
       .catch(() => {
-        // Fallback smoothly to LAZISNU_FALLBACK_DATA when Laravel API is offline
         if (!cancelled) setIsApiConnected(false);
       });
 
@@ -350,7 +337,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       try {
         window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(donor));
       } catch {
-        // The API token remains the source of authentication.
       }
 
       if (mode !== "silent") {
@@ -402,7 +388,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       try {
         window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(res.data.donor));
       } catch {
-        // Ignore cache write failures; the server remains authoritative.
       }
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
@@ -413,16 +398,17 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         try {
           window.localStorage.removeItem(DONOR_SESSION_KEY);
         } catch {
-          // Ignore storage failures.
         }
       }
-      // Network errors do not invalidate a persistent token.
     }
   }, []);
 
   useEffect(() => {
     if (!donorAuthReady || !getStoredDonorToken()) return;
-    void refreshDonorProfile();
+    const t = setTimeout(() => {
+      void refreshDonorProfile();
+    }, 0);
+    return () => clearTimeout(t);
   }, [donorAuthReady, donorRefreshKey, refreshDonorProfile]);
 
   const updateDonorProfile = useCallback(
@@ -433,7 +419,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       try {
         window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(updated));
       } catch {
-        // ignore
       }
       return updated;
     },
@@ -447,12 +432,10 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     const prevName = donorAccount?.name;
     setDonorLogoutConfirmOpen(false);
 
-    // Revoke the current Sanctum token on the server before clearing it locally.
     if (getStoredDonorToken()) {
       try {
         await api.logoutDonor();
       } catch {
-        // Local logout must still work when the API is unreachable.
       }
     }
 
@@ -468,7 +451,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     try {
       window.localStorage.removeItem(DONOR_SESSION_KEY);
     } catch {
-      // ignore
     }
 
     setAuthPopupNotice({
@@ -487,7 +469,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       try {
         window.localStorage.setItem(AAMIIN_KEY, JSON.stringify(updated));
       } catch {
-        // ignore
       }
 
       if (nextLiked) {
@@ -580,8 +561,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       trxId: string,
       payload: { proofFile?: File | null; proofNote?: string; accessKey?: string | null }
     ): Promise<LocalDonationRecord | null> => {
-      // Guest transactions may still submit a proof. Account-owned records
-      // are protected by the backend and require the matching donor token.
       const res = await api.confirmPublicPayment(trxId, payload);
       const currentRecord = myDonations.find((item) => item.trxId === trxId) ?? null;
       const updatedRecord = currentRecord

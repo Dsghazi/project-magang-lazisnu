@@ -3,11 +3,6 @@
 import React, { useId } from "react";
 import { formatNominalInput, parseNominalInput } from "@/lib/format";
 
-/**
- * Rupiah input for Admin forms:
- * - Displays dot-separated thousands ("1.000.000") while typing
- * - Emits pure integer `number` values via `onChangeNumber`
- */
 export function AdminRupiahInput({
   label,
   value,

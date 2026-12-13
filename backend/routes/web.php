@@ -7,8 +7,6 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Fallback resmi penyajian file disk publik (/storage/...) agar tidak pernah terkena 403 signed-route Laravel
-// meskipun symlink public/storage belum terbuat atau diakses melalui proxy Next.js.
 Route::get('/storage/{path}', function (string $path) {
     $normalized = ltrim(str_replace('\\', '/', $path), '/');
     abort_if($normalized === '' || str_contains($normalized, '..'), 403);

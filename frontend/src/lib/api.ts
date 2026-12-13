@@ -138,7 +138,6 @@ async function request<T>(
 }
 
 export const api = {
-  // ==================== PUBLIC ====================
   getHealth: () =>
     request<{ app: string; status: string; database: string; api_version: string }>("/health"),
 
@@ -374,7 +373,6 @@ export const api = {
       donorAuth: true,
     }),
 
-  // ==================== AUTH (ANGGOTA 1) ====================
   login: (email: string, password: string) =>
     request<AuthSession>("/auth/login", {
       method: "POST",
@@ -408,7 +406,6 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  // ==================== ADMIN DASHBOARD (ANGGOTA 1) ====================
   getDashboardSummary: (params?: { year?: number; zis_type?: string }) => {
     const qs = new URLSearchParams();
     if (params?.year) qs.set("year", String(params.year));
@@ -417,7 +414,6 @@ export const api = {
     return request<DashboardSummary>(`/admin/dashboard/summary${suffix}`, { auth: true });
   },
 
-  // ==================== ADMIN DONORS ====================
   getAdminDonors: (params?: {
     search?: string;
     status?: string;
@@ -447,7 +443,6 @@ export const api = {
       auth: true,
     }),
 
-  // ==================== ADMIN USERS (ANGGOTA 1) ====================
   getAdminUsers: (params?: {
     search?: string;
     role?: string;
@@ -508,7 +503,6 @@ export const api = {
       auth: true,
     }),
 
-  // ==================== ROLES & PERMISSIONS (ANGGOTA 1) ====================
   getRoles: () => request<RoleDetail[]>("/admin/roles", { auth: true }),
 
   getPermissions: () =>
@@ -556,7 +550,6 @@ export const api = {
       auth: true,
     }),
 
-  // ==================== WEBSITE SETTINGS (ANGGOTA 1) ====================
   getSettings: () =>
     request<{ grouped: WebsiteSettingGroup[]; flat: Record<string, string> }>(
       "/admin/settings",
@@ -573,7 +566,6 @@ export const api = {
       }
     ),
 
-  // ==================== ACTIVITY LOGS (ANGGOTA 1) ====================
   getActivityLogs: (params?: {
     search?: string;
     module?: string;
@@ -591,7 +583,6 @@ export const api = {
     return request<ActivityLogItem[]>(`/admin/activity-logs${suffix}`, { auth: true });
   },
 
-  // ==================== ZIS SERVICES ====================
   getAdminZisServices: () =>
     request< (ZisServiceItem & { is_active: boolean; sort_order: number })[] >("/admin/zis-services", { auth: true }),
 
@@ -612,7 +603,6 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  // ==================== CAMPAIGNS ====================
   getAdminCampaigns: () => request<AdminCampaignItem[]>("/admin/campaigns", { auth: true }),
 
   createAdminCampaign: (body: {
@@ -680,7 +670,6 @@ export const api = {
     });
   },
 
-  // ==================== DONATIONS & VERIFICATION ====================
   getAdminDonations: (params?: { status?: string; zis_type?: string; search?: string }) => {
     const qs = new URLSearchParams();
     if (params?.status) qs.set("status", params.status);
@@ -702,7 +691,6 @@ export const api = {
       auth: true,
     }),
 
-  // ==================== PUBLICATIONS (NEWS, CATEGORIES, GALLERIES) ====================
   getAdminNews: () => request<AdminNewsItem[]>("/admin/news", { auth: true }),
 
   createAdminNews: (body: {
@@ -802,7 +790,6 @@ export const api = {
     });
   },
 
-  // ==================== CONTENT (PROFILES, MEMBERS, BANNERS, STATS) ====================
   getAdminContent: () => request<AdminContentBundle>("/admin/content", { auth: true }),
 
   updateAdminProfileSection: (
@@ -933,7 +920,6 @@ export const api = {
   deleteAdminStatistic: (id: number | string) =>
     request<null>(`/admin/content/statistics/${id}`, { method: "DELETE", auth: true }),
 
-  // ==================== CONTACT MESSAGES ====================
   getAdminContactMessages: (status?: string) => {
     const suffix = status && status !== "all" ? `?status=${encodeURIComponent(status)}` : "";
     return request<ContactMessageItem[]>(`/admin/contact-messages${suffix}`, { auth: true });
@@ -962,7 +948,6 @@ export const api = {
   deleteAdminContactMessage: (id: number) =>
     request<null>(`/admin/contact-messages/${id}`, { method: "DELETE", auth: true }),
 
-  // ==================== ADMIN FAQ ====================
   getAdminFaqs: (params?: { category?: string; search?: string }) => {
     const query = new URLSearchParams();
     if (params?.category && params.category !== "Semua") {

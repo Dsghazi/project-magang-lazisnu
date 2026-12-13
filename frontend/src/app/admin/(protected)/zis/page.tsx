@@ -159,7 +159,6 @@ export default function AdminZisModulePage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-xl font-extrabold text-slate-900">
@@ -180,7 +179,6 @@ export default function AdminZisModulePage() {
         </Link>
       </div>
 
-      {/* Form 1: Standar Nominal & Bacaan Niat */}
       <form onSubmit={handleSaveConfig}>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-3">
@@ -256,7 +254,6 @@ export default function AdminZisModulePage() {
         </Card>
       </form>
 
-      {/* Form 2: 4 Layanan Utama ZIS */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {services.map((srv) => (
           <Card key={srv.id}>

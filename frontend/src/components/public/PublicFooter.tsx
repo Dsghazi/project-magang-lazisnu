@@ -20,7 +20,6 @@ export function PublicFooter() {
 
   return (
     <footer className="mt-auto bg-white border-t border-slate-200/80 px-4 pt-5 pb-6 text-xs text-slate-600">
-      {/* Brand Summary */}
       <div className="flex items-start gap-2.5">
         <div className="w-10 h-10 rounded-xl bg-white border border-emerald-100 shadow-xs p-0.5 flex items-center justify-center overflow-hidden shrink-0">
           <Image
@@ -41,7 +40,6 @@ export function PublicFooter() {
         </div>
       </div>
 
-      {/* Address (Klik langsung menuju Google Maps) */}
       <a
         href={officeMapsHref}
         target="_blank"
@@ -56,7 +54,6 @@ export function PublicFooter() {
         </span>
       </a>
 
-      {/* Quick Links Grid (All 4 Team Modules Connected) */}
       <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-slate-100 text-[11px]">
         <div className="space-y-1.5">
           <p className="font-bold text-slate-800">Layanan ZIS</p>
@@ -87,7 +84,6 @@ export function PublicFooter() {
         </div>
       </div>
 
-      {/* Action & System Links */}
       <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
         <a
           href={waHref}

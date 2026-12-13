@@ -78,7 +78,6 @@ export function PublicNavbar() {
           </div>
         </Link>
 
-        {/* Akun (Masuk / Daftar / Profil) + Menu Admin di samping Akun */}
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="relative" ref={dropdownRef}>
             <button

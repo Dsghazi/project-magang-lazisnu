@@ -3,7 +3,6 @@
 import React, { useId } from "react";
 import { formatNominalInput } from "@/lib/format";
 
-/** Reusable dot-formatted Indonesian Rupiah numeric text input. */
 export function NominalRupiahInput({
   label,
   value,

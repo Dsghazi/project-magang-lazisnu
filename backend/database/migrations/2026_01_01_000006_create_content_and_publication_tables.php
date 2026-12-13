@@ -33,7 +33,7 @@ return new class extends Migration
         Schema::create('galleries', function (Blueprint $table) {
             $table->id();
             $table->string('title');
-            $table->string('type', 20)->default('photo')->index(); // photo, video
+            $table->string('type', 20)->default('photo')->index();
             $table->string('media_url');
             $table->string('thumbnail_url')->nullable();
             $table->text('caption')->nullable();
@@ -78,7 +78,7 @@ return new class extends Migration
             $table->string('phone', 30)->nullable();
             $table->string('subject');
             $table->text('message');
-            $table->string('status', 30)->default('unread')->index(); // unread, read, replied
+            $table->string('status', 30)->default('unread')->index();
             $table->timestamp('replied_at')->nullable();
             $table->timestamps();
         });

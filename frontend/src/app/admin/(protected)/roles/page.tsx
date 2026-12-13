@@ -48,14 +48,12 @@ function RolesContent() {
   const [loading, setLoading] = useState(true);
   const [savingMatrix, setSavingMatrix] = useState(false);
 
-  // Role modal
   const [modalOpen, setModalOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<RoleDetail | null>(null);
   const [roleName, setRoleName] = useState("");
   const [roleDescription, setRoleDescription] = useState("");
   const [savingRole, setSavingRole] = useState(false);
 
-  // Delete dialog
   const [deletingRole, setDeletingRole] = useState<RoleDetail | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -233,7 +231,6 @@ function RolesContent() {
         <div className="h-64 rounded-2xl bg-white border border-slate-200 animate-pulse" />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Left: Roles List */}
           <div className="lg:col-span-4 space-y-2.5">
             {roles.map((role) => {
               const active = role.id === selectedRoleId;
@@ -312,7 +309,6 @@ function RolesContent() {
             })}
           </div>
 
-          {/* Right: Permission Matrix */}
           <Card className="lg:col-span-8">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
@@ -429,7 +425,6 @@ function RolesContent() {
         </div>
       )}
 
-      {/* Create / Edit Role Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}

@@ -47,7 +47,6 @@ function writeLocalDonors(list: LocalDonorAccountRecord[]): void {
   try {
     window.localStorage.setItem(LOCAL_DONORS_KEY, JSON.stringify(list));
   } catch {
-    // ignore storage errors
   }
 }
 

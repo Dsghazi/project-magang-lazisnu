@@ -34,7 +34,6 @@ export default function AdminPublicationsPage() {
   const [galleries, setGalleries] = useState<GalleryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // News modal state
   const [newsModalOpen, setNewsModalOpen] = useState(false);
   const [editingNews, setEditingNews] = useState<AdminNewsItem | null>(null);
   const [newsForm, setNewsForm] = useState({
@@ -49,12 +48,10 @@ export default function AdminPublicationsPage() {
   const [savingNews, setSavingNews] = useState(false);
   const [uploadingNewsImg, setUploadingNewsImg] = useState(false);
 
-  // Category state
   const [catName, setCatName] = useState("");
   const [catDesc, setCatDesc] = useState("");
   const [savingCat, setSavingCat] = useState(false);
 
-  // Gallery modal state
   const [galleryModalOpen, setGalleryModalOpen] = useState(false);
   const [editingGallery, setEditingGallery] = useState<GalleryItem | null>(null);
   const [galleryForm, setGalleryForm] = useState({
@@ -68,7 +65,6 @@ export default function AdminPublicationsPage() {
   const [savingGallery, setSavingGallery] = useState(false);
   const [uploadingGalleryImg, setUploadingGalleryImg] = useState(false);
 
-  // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<
     | { kind: "news"; item: AdminNewsItem }
     | { kind: "category"; item: NewsCategoryItem }
@@ -105,7 +101,6 @@ export default function AdminPublicationsPage() {
     return () => clearTimeout(t);
   }, [loadAll]);
 
-  // News handlers
   const openCreateNews = () => {
     setEditingNews(null);
     setNewsForm({
@@ -190,7 +185,6 @@ export default function AdminPublicationsPage() {
     }
   };
 
-  // Category handlers
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!catName.trim()) return;
@@ -214,7 +208,6 @@ export default function AdminPublicationsPage() {
     }
   };
 
-  // Gallery handlers
   const openCreateGallery = (type: "photo" | "video") => {
     setEditingGallery(null);
     setGalleryForm({
@@ -347,7 +340,6 @@ export default function AdminPublicationsPage() {
         )}
       </div>
 
-      {/* Sub-tabs */}
       <div className="flex flex-wrap gap-2">
         {(
           [
@@ -377,14 +369,12 @@ export default function AdminPublicationsPage() {
         <div className="h-56 rounded-2xl bg-white border border-slate-200 animate-pulse" />
       ) : (
         <>
-          {/* Tab 1: Berita */}
           {tab === "news" && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {newsList.map((n) => (
                 <Card key={n.id} className="overflow-hidden flex flex-col">
                   <div className="h-36 bg-slate-100 overflow-hidden">
                     {n.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={n.image_url}
                         alt={n.title}
@@ -432,7 +422,6 @@ export default function AdminPublicationsPage() {
             </div>
           )}
 
-          {/* Tab 2: Kategori Berita */}
           {tab === "categories" && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               <Card>
@@ -490,14 +479,12 @@ export default function AdminPublicationsPage() {
             </div>
           )}
 
-          {/* Tab 3 & 4: Galeri Foto & Video */}
           {(tab === "photo" || tab === "video") && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {(tab === "photo" ? photos : videos).map((g) => (
                 <Card key={g.id} className="overflow-hidden flex flex-col">
                   {g.type === "photo" ? (
                     <div className="h-40 bg-slate-100 overflow-hidden">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={g.media_url}
                         alt={g.title}
@@ -551,7 +538,6 @@ export default function AdminPublicationsPage() {
         </>
       )}
 
-      {/* News Modal */}
       <Modal
         open={newsModalOpen}
         onClose={() => setNewsModalOpen(false)}
@@ -660,7 +646,6 @@ export default function AdminPublicationsPage() {
         </form>
       </Modal>
 
-      {/* Gallery Modal */}
       <Modal
         open={galleryModalOpen}
         onClose={() => setGalleryModalOpen(false)}

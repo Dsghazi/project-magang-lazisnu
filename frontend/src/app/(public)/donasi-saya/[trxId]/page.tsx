@@ -57,7 +57,11 @@ function DonationDetailContent() {
     if (!trxId) return;
     let cancelled = false;
     const accessKey = new URLSearchParams(window.location.search).get("access_key");
-    setDonationAccessKey(accessKey);
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        setDonationAccessKey(accessKey);
+      }
+    });
     api
       .getPublicDonation(trxId, accessKey || undefined)
       .then((res) => {
@@ -89,7 +93,6 @@ function DonationDetailContent() {
         }
       })
       .catch(() => {
-        // Keep local fallback when API is offline or transaction is local-only
       })
       .finally(() => {
         if (!cancelled) setResolvedTrxId(trxId);
@@ -151,7 +154,6 @@ function DonationDetailContent() {
         accessKey: donationAccessKey,
       });
 
-      // Reload the saved server record; never display a local-only proof as if uploaded.
       const latest = await api.getPublicDonation(record.trxId, donationAccessKey || undefined);
       setRemoteRecord({
         trxId: latest.data.trx_id,
@@ -241,7 +243,6 @@ function DonationDetailContent() {
 
   return (
     <div className="flex-1 p-4 pb-28 space-y-4">
-      {/* Header */}
       <div className="flex items-center gap-2.5">
         <Link
           href="/donasi-saya"
@@ -262,7 +263,6 @@ function DonationDetailContent() {
         </div>
       </div>
 
-      {/* Status Card */}
       <div
         className={`text-white rounded-2xl p-4 shadow-sm space-y-2 ${
           isCancelled
@@ -347,7 +347,6 @@ function DonationDetailContent() {
         </div>
       ) : (
         <>
-          {/* 1. Instruksi Pembayaran */}
           <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
             <h3 className="font-heading font-bold text-sm text-slate-900">
               Detail Instruksi Pembayaran
@@ -370,7 +369,6 @@ function DonationDetailContent() {
                     Scan Foto QRIS Resmi di Bawah Ini
                   </p>
                   <div className="bg-white rounded-2xl p-2.5 inline-block border border-slate-200 shadow-xs">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={matchedMethod?.qr_image || "/images/qris-lazisnu-jombang.svg"}
                       alt="Foto QRIS NU Care-LAZISNU Kabupaten Jombang"
@@ -461,7 +459,6 @@ function DonationDetailContent() {
             )}
           </div>
 
-          {/* 2. Konfirmasi Pembayaran (Unggah Bukti Transfer) */}
           <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-1.5">
@@ -491,7 +488,6 @@ function DonationDetailContent() {
                     return (
                       <div className="space-y-1.5">
                         {/\.(jpg|jpeg|png|webp)$/i.test(resolvedProofUrl) && (
-                          // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={resolvedProofUrl}
                             alt="Bukti transfer terunggah"
@@ -538,7 +534,6 @@ function DonationDetailContent() {
                 </label>
                 {proofPreview && (
                   <div className="mt-2 rounded-xl overflow-hidden border border-slate-200 max-h-48">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={proofPreview}
                       alt="Pratinjau bukti transfer"
@@ -574,7 +569,6 @@ function DonationDetailContent() {
         </>
       )}
 
-      {/* 3. Bukti Transaksi Digital (BSZ) */}
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-1.5">
@@ -666,7 +660,5 @@ function DonationDetailContent() {
 }
 
 export default function DonationDetailPage() {
-  // One-time transaction detail remains available to guest donors.
-  // Account-owned transactions are protected by the API owner check.
   return <DonationDetailContent />;
 }

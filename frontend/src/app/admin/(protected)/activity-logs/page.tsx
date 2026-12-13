@@ -91,7 +91,6 @@ function ActivityLogsContent() {
         </Button>
       </div>
 
-      {/* Filters */}
       <Card>
         <CardContent className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div className="sm:col-span-2 relative">
@@ -142,7 +141,6 @@ function ActivityLogsContent() {
         </CardContent>
       </Card>
 
-      {/* Logs Table */}
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -239,7 +237,6 @@ function ActivityLogsContent() {
         )}
       </Card>
 
-      {/* Detail Inspector Modal */}
       <Modal
         open={Boolean(inspectLog)}
         onClose={() => setInspectLog(null)}

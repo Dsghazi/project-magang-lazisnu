@@ -66,7 +66,6 @@ export default function KampanyePage() {
         </p>
       </div>
 
-      {/* Category Pills */}
       <div className="space-y-2">
         <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           {data.categories.map((cat) => (
@@ -81,7 +80,6 @@ export default function KampanyePage() {
           ))}
         </div>
 
-        {/* Status Filter Pills */}
         <div className="flex flex-wrap items-center gap-1.5">
           {(
             [
@@ -161,7 +159,6 @@ export default function KampanyePage() {
                   className="campaign-card group bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden cursor-pointer"
                 >
                   <div className="overflow-hidden bg-slate-200 relative">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={c.image}
                       alt={c.title}

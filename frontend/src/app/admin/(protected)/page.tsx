@@ -151,7 +151,6 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
       <div className="rounded-3xl bg-gradient-to-r from-nu-green-dark via-nu-green to-emerald-700 text-white p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
           <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 px-3 py-0.5 rounded-full text-amber-200">
@@ -178,7 +177,6 @@ export default function AdminDashboardPage() {
         </Button>
       </div>
 
-      {/* Main KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <Card>
           <CardContent className="space-y-3">
@@ -276,7 +274,6 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-      {/* ZIS Breakdown Row */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
@@ -313,7 +310,6 @@ export default function AdminDashboardPage() {
         </CardContent>
       </Card>
 
-      {/* Charts Row: Monthly Trend + Category Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between">
@@ -380,7 +376,6 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-      {/* Grafik Pendapatan Per Bulan (12 Bulan) & Per Tahun */}
       <Card>
         <CardHeader className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
@@ -579,10 +574,8 @@ export default function AdminDashboardPage() {
         </CardContent>
       </Card>
 
-      {/* Analisa Data & Insight Pengelolaan ZIS */}
       {analytics && (
         <div className="space-y-6">
-          {/* 4 Kartu Insight Utama */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <Card>
               <CardContent className="space-y-1.5">
@@ -639,7 +632,6 @@ export default function AdminDashboardPage() {
             </Card>
           </div>
 
-          {/* Metode Pembayaran + Top Donatur */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
@@ -721,7 +713,6 @@ export default function AdminDashboardPage() {
             </Card>
           </div>
 
-          {/* Tindak Lanjut Operasional: Kampanye Mendesak & Donatur Rutin */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
@@ -832,7 +823,6 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* Recent Donations */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>

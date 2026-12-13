@@ -72,7 +72,6 @@ export default function AdminLoginPage() {
 
   return (
     <div className="min-h-screen bg-surface flex flex-col justify-between p-4 sm:p-8">
-      {/* Top Bar */}
       <div className="max-w-5xl w-full mx-auto flex items-center justify-between">
         <Link
           href="/"
@@ -88,10 +87,8 @@ export default function AdminLoginPage() {
         </span>
       </div>
 
-      {/* Main Centered Auth Card */}
       <div className="max-w-md w-full mx-auto my-8">
         <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden">
-          {/* Top Green & Gold Accent Header */}
           <div className="h-2 bg-gradient-to-r from-nu-green-dark via-nu-green to-cta-amber" />
 
           <div className="p-6 sm:p-8 space-y-6">
@@ -174,7 +171,6 @@ export default function AdminLoginPage() {
         </div>
       </div>
 
-      {/* Footer */}
       <div className="max-w-5xl w-full mx-auto text-center text-[11px] text-slate-400">
         © 2026 NU Care-LAZISNU PCNU Kabupaten Jombang • Gedung PC. NU CARE, Jl. Gatot Subroto, Jombang
       </div>

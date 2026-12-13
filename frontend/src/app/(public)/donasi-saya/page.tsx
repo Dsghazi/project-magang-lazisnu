@@ -56,7 +56,6 @@ function DonasiSayaContent() {
         </div>
       </div>
 
-      {/* Identitas Akun Donatur Terautentikasi */}
       <div className="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-full bg-emerald-100 text-nu-green font-heading font-extrabold text-sm flex items-center justify-center shrink-0">

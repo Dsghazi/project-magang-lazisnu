@@ -623,7 +623,6 @@ class PublicPortalController extends BaseApiController
         ]);
 
         $identifier = trim($validated['identifier']);
-        /** @var User|null $user */
         $user = User::query()->where('email', $identifier)->first();
 
         if (! $user) {
@@ -658,7 +657,6 @@ class PublicPortalController extends BaseApiController
 
     public function donorMe(Request $request): JsonResponse
     {
-        /** @var User $donor */
         $donor = $request->user();
         if ($donor->user_type !== 'donor') {
             return $this->error('Akses khusus akun donatur.', 403);
@@ -668,8 +666,6 @@ class PublicPortalController extends BaseApiController
             ->where(function ($q) use ($donor) {
                 $q->where('user_id', $donor->id);
 
-                // Claim legacy guest transactions only when they have no owner
-                // and the logged-in account uses the same unique email address.
                 if ($donor->email && ! str_ends_with($donor->email, '@donatur.lazisnujombang.local')) {
                     $q->orWhere(function ($legacy) use ($donor) {
                         $legacy->whereNull('user_id')->where('donor_email', $donor->email);
@@ -677,8 +673,6 @@ class PublicPortalController extends BaseApiController
                 }
             });
 
-        // Stats are aggregated across every transaction; the history list is
-        // intentionally capped to the latest 50 rows for page performance.
         $donorStats = [
             'total_transactions' => (clone $donorDonationsQuery)->count(),
             'verified_transactions' => (clone $donorDonationsQuery)->where('status', 'verified')->count(),
@@ -693,7 +687,6 @@ class PublicPortalController extends BaseApiController
 
         $paymentMethods = $this->resolvePaymentMethods();
 
-        // Link eligible legacy donations to this account after the email match above.
         Donation::query()
             ->whereNull('user_id')
             ->whereIn('id', $donations->pluck('id'))
@@ -713,7 +706,6 @@ class PublicPortalController extends BaseApiController
 
     public function updateDonorProfile(Request $request): JsonResponse
     {
-        /** @var User $donor */
         $donor = $request->user();
         if ($donor->user_type !== 'donor') {
             return $this->error('Akses khusus akun donatur.', 403);
@@ -751,7 +743,6 @@ class PublicPortalController extends BaseApiController
 
     public function updateDonorPassword(Request $request): JsonResponse
     {
-        /** @var User $donor */
         $donor = $request->user();
         if ($donor->user_type !== 'donor') {
             return $this->error('Akses khusus akun donatur.', 403);
@@ -782,7 +773,6 @@ class PublicPortalController extends BaseApiController
 
     public function cancelDonation(Request $request, string $invoiceNumber): JsonResponse
     {
-        /** @var User|null $donor */
         $donor = $request->user('sanctum');
         if (! $donor || $donor->user_type !== 'donor') {
             return $this->error('Silakan masuk menggunakan akun donatur untuk membatalkan transaksi.', 401);

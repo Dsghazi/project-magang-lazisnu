@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CreditCard, Loader2, X } from "lucide-react";
 import { usePublicData, type CheckoutOptions } from "@/context/PublicDataContext";
@@ -18,12 +18,12 @@ const PRESET_AMOUNTS = [25000, 50000, 100000, 250000, 500000, 1000000];
 const SALUTATIONS: DonorSalutation[] = ["Bapak", "Ibu", "Saudara", "Saudari"];
 
 export function CheckoutModal() {
-  const { checkoutCampaign, checkoutPresetAmount, checkoutOptions } = usePublicData();
+  const { checkoutCampaign, checkoutPresetAmount, checkoutOptions, donorAccount } = usePublicData();
   if (!checkoutCampaign) return null;
 
   return (
     <CheckoutModalInner
-      key={`${checkoutCampaign.slug}-${checkoutPresetAmount}-${checkoutOptions?.zisType || "campaign"}-${checkoutOptions?.note || ""}`}
+      key={`${checkoutCampaign.slug}-${checkoutPresetAmount}-${checkoutOptions?.zisType || "campaign"}-${checkoutOptions?.note || ""}-${donorAccount?.id || donorAccount?.phone || "guest"}`}
       checkoutCampaign={checkoutCampaign}
       initialAmount={checkoutPresetAmount >= 10000 ? checkoutPresetAmount : 50000}
       checkoutOptions={checkoutOptions}
@@ -57,17 +57,6 @@ function CheckoutModalInner({
       : ""
   );
   const [prayer, setPrayer] = useState<string>(checkoutOptions?.note || "");
-
-  useEffect(() => {
-    if (!donorAccount) return;
-    setDonorName(donorAccount.name || "");
-    setWhatsapp(donorAccount.phone || "");
-    setDonorEmail(
-      donorAccount.email && !donorAccount.email.endsWith("@donatur.lazisnujombang.local")
-        ? donorAccount.email
-        : ""
-    );
-  }, [donorAccount]);
   const [methodId, setMethodId] = useState<string>(
     data.payment_methods[0]?.id || "qris"
   );
@@ -142,7 +131,6 @@ function CheckoutModalInner({
         className="w-full max-w-[480px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between bg-white">
           <div>
             <span className="text-[10px] font-bold text-nu-green uppercase tracking-wider">
@@ -162,9 +150,7 @@ function CheckoutModalInner({
           </button>
         </div>
 
-        {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-4 overflow-y-auto space-y-4">
-          {/* 1. Ringkasan Layanan & Nominal */}
           <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
             <div className="flex items-start justify-between gap-2 text-xs">
               <div>
@@ -210,7 +196,6 @@ function CheckoutModalInner({
             />
           </div>
 
-          {/* 2. Data Muzakki / Donatur */}
           <div className="space-y-3">
             <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-500">
               Data Muzakki / Donatur
@@ -326,7 +311,6 @@ function CheckoutModalInner({
             </div>
           </div>
 
-          {/* 3. Rekening & Metode Pembayaran */}
           <div className="space-y-2">
             <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <CreditCard className="w-3.5 h-3.5 text-nu-green" />
@@ -339,7 +323,6 @@ function CheckoutModalInner({
             />
           </div>
 
-          {/* Submit */}
           <div className="pt-1 sticky bottom-0 bg-white pb-1">
             <button
               type="submit"

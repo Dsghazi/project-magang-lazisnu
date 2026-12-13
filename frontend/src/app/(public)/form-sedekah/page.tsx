@@ -172,13 +172,11 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
 
   const [jenis, setJenis] = useState<JenisZis>(initialJenis);
 
-  // Helper calculator state — Zakat Fitrah
   const [jiwa, setJiwa] = useState<number>(1);
   const [customFitrahRate, setCustomFitrahRate] = useState<string | null>(null);
   const fitrahRateInput = customFitrahRate ?? formatNominalInput(defaultFitrahRate);
   const fitrahRate = parseNominalInput(fitrahRateInput);
 
-  // Helper calculator state — Zakat Maal
   const [maalMode, setMaalMode] = useState<"harta" | "penghasilan" | "manual">("harta");
   const [maalSavings, setMaalSavings] = useState<string>(() => formatNominalInput(100000000));
   const [maalGold, setMaalGold] = useState<string>(() => formatNominalInput(50000000));
@@ -187,13 +185,11 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
   const [profesiBonus, setProfesiBonus] = useState<string>(() => formatNominalInput(0));
   const [profesiDebt, setProfesiDebt] = useState<string>(() => formatNominalInput(0));
 
-  // Helper calculator state — Fidyah
   const [days, setDays] = useState<number>(1);
   const [customFidyahRate, setCustomFidyahRate] = useState<string | null>(null);
   const fidyahRateInput = customFidyahRate ?? formatNominalInput(defaultFidyahRate);
   const fidyahRate = parseNominalInput(fidyahRateInput);
 
-  // Final Donation Amount (dot-formatted string)
   const getDefaultNominalForJenis = (targetJenis: JenisZis): string => {
     if (targetJenis === "zakat fitrah") {
       return formatNominalInput(Math.max(1, jiwa) * fitrahRate);
@@ -229,7 +225,6 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
     getDefaultNominalForJenis(initialJenis)
   );
 
-  // Muzakki / Donor fields
   const [salutation, setSalutation] = useState<DonorSalutation>("Bapak");
   const [donorName, setDonorName] = useState<string>("");
   const [isAnonymous, setIsAnonymous] = useState<boolean>(false);
@@ -245,7 +240,6 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
     JENIS_OPTIONS.find((item) => item.value === jenis) || JENIS_OPTIONS[2];
   const parsedAmount = parseNominalInput(nominalInput);
 
-  // Maal derived values
   const maalGross =
     maalMode === "harta"
       ? parseNominalInput(maalSavings) + parseNominalInput(maalGold)
@@ -395,7 +389,6 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
 
   return (
     <div className="flex-1 p-4 space-y-4">
-      {/* Header Navigation */}
       <div className="flex items-center gap-2.5">
         <Link
           href="/"
@@ -414,7 +407,6 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
         </div>
       </div>
 
-      {/* Hero Service Card */}
       <div className="bg-gradient-to-br from-nu-green-dark to-nu-green text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
         <div className="shrink-0 bg-white/95 rounded-2xl p-1.5 shadow-sm">
           <ZisBagIcon variant={activeMeta.bagVariant} className="w-12 h-12" />
@@ -433,7 +425,6 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* 1. Pilihan Jenis Zakat / Sedekah */}
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
           <div>
             <label
@@ -477,7 +468,6 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
           </div>
         </div>
 
-        {/* 2. Blok Bantu Hitung Dinamis & Niat */}
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5">
           <div className="flex items-center gap-2">
             <Calculator className="w-4 h-4 text-nu-green" />
@@ -768,7 +758,6 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
           )}
         </div>
 
-        {/* 3. Formulir Data Muzakki / Donatur & Nominal Akhir */}
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5">
           <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-500">
             Nominal &amp; Data Muzakki / Donatur
@@ -869,7 +858,6 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
           </div>
         </div>
 
-        {/* 4. Metode Pembayaran */}
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2.5">
           <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
             <CreditCard className="w-3.5 h-3.5 text-nu-green" />
@@ -883,7 +871,6 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
           />
         </div>
 
-        {/* 5. Ringkasan & Tombol Tunaikan Sekarang */}
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between text-xs">
             <span className="text-emerald-900 font-medium">

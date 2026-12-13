@@ -47,7 +47,6 @@ export function DonorAuthFeedbackModal() {
         className="popup-card-living w-full max-w-[360px] bg-white rounded-3xl overflow-hidden text-center"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Ambient Banner */}
         <div
           className={`relative px-6 pt-6 pb-4 ${
             isLogin
@@ -116,7 +115,6 @@ export function DonorAuthFeedbackModal() {
           </div>
         </div>
 
-        {/* Message & CTA */}
         <div className="px-6 pb-5 space-y-3.5">
           <div className="space-y-1">
             <h3 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 leading-snug">
@@ -152,7 +150,6 @@ export function DonorAuthFeedbackModal() {
           </button>
         </div>
 
-        {/* Living Auto-Close Countdown Bar */}
         <div className="h-1 w-full bg-slate-100 overflow-hidden">
           <div
             className={`popup-timer-bar h-full w-full ${

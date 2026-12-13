@@ -245,7 +245,6 @@ function FaqManagerContent() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading font-extrabold text-xl text-slate-900 flex items-center gap-2">
@@ -262,7 +261,6 @@ function FaqManagerContent() {
         </Button>
       </div>
 
-      {/* Filter & Search Bar */}
       <Card>
         <CardContent className="p-4 flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
@@ -290,7 +288,6 @@ function FaqManagerContent() {
         </CardContent>
       </Card>
 
-      {/* FAQ Table / List */}
       <Card>
         <CardContent className="p-0">
           {loading ? (
@@ -395,7 +392,6 @@ function FaqManagerContent() {
         </CardContent>
       </Card>
 
-      {/* Modal Tambah / Edit FAQ */}
       <Modal
         open={modalOpen}
         onClose={() => {
@@ -517,7 +513,6 @@ function FaqManagerContent() {
         </form>
       </Modal>
 
-      {/* Confirm Delete */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Hapus FAQ?"

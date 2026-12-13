@@ -88,7 +88,6 @@ export function ZakatFitrahPanel() {
 
   return (
     <div className="space-y-4">
-      {/* Penjelasan & Niat */}
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
         <div className="flex items-start gap-2.5">
           <Info className="w-4 h-4 text-nu-green shrink-0 mt-0.5" />
@@ -124,7 +123,6 @@ export function ZakatFitrahPanel() {
         </div>
       </div>
 
-      {/* Kalkulator & Aksi */}
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5">
         <StepperCounter
           label="Jumlah Jiwa (Anggota Keluarga)"
@@ -192,7 +190,6 @@ export function ZakatMaalPanel() {
 
   const [mode, setMode] = useState<"harta" | "penghasilan">("harta");
 
-  // Mode Harta (Tabungan, Emas, Aset Niaga, Hutang)
   const [savingsInput, setSavingsInput] = useState<string>(() =>
     formatNominalInput(100000000)
   );
@@ -206,7 +203,6 @@ export function ZakatMaalPanel() {
     formatNominalInput(0)
   );
 
-  // Mode Penghasilan / Profesi
   const [incomeInput, setIncomeInput] = useState<string>(() =>
     formatNominalInput(12000000)
   );
@@ -237,7 +233,6 @@ export function ZakatMaalPanel() {
 
   return (
     <div className="space-y-4">
-      {/* Pilihan Jenis & Penjelasan Nishab/Haul */}
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
         <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
           <button
@@ -288,7 +283,6 @@ export function ZakatMaalPanel() {
         </div>
       </div>
 
-      {/* Input Harta / Penghasilan */}
       <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
         {mode === "harta" ? (
           <>
@@ -333,7 +327,6 @@ export function ZakatMaalPanel() {
           </>
         )}
 
-        {/* Hasil Perhitungan */}
         <div
           className={`p-3.5 rounded-xl border space-y-2 ${
             isWajib

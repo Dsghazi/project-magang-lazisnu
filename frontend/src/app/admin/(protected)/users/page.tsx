@@ -44,13 +44,11 @@ function AdminUsersContent() {
   const [meta, setMeta] = useState<ApiMeta>({});
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
 
-  // Form Modal
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
   const [name, setName] = useState("");
@@ -62,7 +60,6 @@ function AdminUsersContent() {
   const [formErrors, setFormErrors] = useState<Record<string, string[]>>({});
   const [saving, setSaving] = useState(false);
 
-  // Delete dialog
   const [deletingUser, setDeletingUser] = useState<AdminUser | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -212,7 +209,6 @@ function AdminUsersContent() {
 
   return (
     <div className="space-y-5">
-      {/* Header & Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-xl font-extrabold text-slate-900">
@@ -230,7 +226,6 @@ function AdminUsersContent() {
         )}
       </div>
 
-      {/* Filters */}
       <Card>
         <CardContent className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div className="sm:col-span-2 relative">
@@ -276,7 +271,6 @@ function AdminUsersContent() {
         </CardContent>
       </Card>
 
-      {/* Users Table */}
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -398,7 +392,6 @@ function AdminUsersContent() {
           </table>
         </div>
 
-        {/* Pagination */}
         {(meta.last_page || 1) > 1 && (
           <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span>
@@ -426,7 +419,6 @@ function AdminUsersContent() {
         )}
       </Card>
 
-      {/* Create / Edit Modal */}
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}

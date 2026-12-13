@@ -201,7 +201,6 @@ function AkunContent() {
 
   return (
     <div className="flex-1 bg-slate-50/70 p-4 pb-32 space-y-4">
-      {/* Header Navigation */}
       <div className="flex items-center gap-2.5">
         <Link
           href="/"
@@ -220,7 +219,6 @@ function AkunContent() {
         </div>
       </div>
 
-      {/* 1. Kartu Identitas Donatur & Progres Komitmen Bulan Berjalan */}
       <div className="living-emerald-surface text-white rounded-3xl p-4 sm:p-5 shadow-md ring-1 ring-white/15 space-y-4">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-12 h-12 rounded-2xl bg-white/20 border border-white/30 font-heading font-extrabold text-lg flex items-center justify-center shrink-0 shadow-inner">
@@ -253,7 +251,6 @@ function AkunContent() {
           </div>
         </div>
 
-        {/* Progres Komitmen Bulan Berjalan */}
         <div className="rounded-2xl bg-white/12 border border-white/15 p-3.5 space-y-2">
           <div className="flex items-center justify-between gap-2 text-[11px]">
             <span className="font-semibold text-emerald-100">
@@ -293,7 +290,6 @@ function AkunContent() {
         </div>
       </div>
 
-      {/* 2. Form Edit Profil & Komitmen Bulanan */}
       <form
         onSubmit={handleProfileSave}
         className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4"
@@ -310,7 +306,6 @@ function AkunContent() {
           <CheckCircle2 className="w-4 h-4 text-nu-green shrink-0" />
         </div>
 
-        {/* Sapaan */}
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-700">
             Sapaan
@@ -336,7 +331,6 @@ function AkunContent() {
           </div>
         </div>
 
-        {/* Nama Lengkap */}
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-700">
             Nama Lengkap
@@ -354,7 +348,6 @@ function AkunContent() {
           </div>
         </div>
 
-        {/* Nomor WhatsApp */}
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-700">
             Nomor WhatsApp
@@ -373,7 +366,6 @@ function AkunContent() {
           </div>
         </div>
 
-        {/* Alamat Rumah */}
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-700">
             Alamat Rumah
@@ -390,7 +382,6 @@ function AkunContent() {
           </div>
         </div>
 
-        {/* Komitmen Donasi Bulanan */}
         <div className="rounded-2xl bg-emerald-50/60 border border-emerald-100 p-3.5 space-y-2.5">
           <div className="flex items-center gap-2">
             <HeartHandshake className="w-4 h-4 text-nu-green shrink-0" />
@@ -444,7 +435,6 @@ function AkunContent() {
         </button>
       </form>
 
-      {/* 3. Keamanan (Ganti Kata Sandi) */}
       <form
         onSubmit={handlePasswordSave}
         className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3.5"
@@ -543,7 +533,6 @@ function AkunContent() {
         </button>
       </form>
 
-      {/* 4. Aksi Cepat */}
       <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-3 space-y-2">
         <Link
           href="/donasi-saya"

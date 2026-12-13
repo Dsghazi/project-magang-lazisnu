@@ -135,7 +135,6 @@ export function DonorRegisterForm({
         </div>
       )}
 
-      {/* Sapaan */}
       <div className="space-y-1.5">
         <label className="block text-xs font-semibold text-slate-700">
           Sapaan
@@ -161,7 +160,6 @@ export function DonorRegisterForm({
         </div>
       </div>
 
-      {/* Nama Lengkap */}
       <div className="space-y-1.5">
         <label className="block text-xs font-semibold text-slate-700">
           Nama Lengkap <span className="text-rose-500">*</span>
@@ -180,7 +178,6 @@ export function DonorRegisterForm({
         </div>
       </div>
 
-      {/* Email & WhatsApp */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-700">
@@ -220,7 +217,6 @@ export function DonorRegisterForm({
         </div>
       </div>
 
-      {/* Kata Sandi & Konfirmasi */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <label className="block text-xs font-semibold text-slate-700">
@@ -285,7 +281,6 @@ export function DonorRegisterForm({
         </div>
       </div>
 
-      {/* Alamat Rumah */}
       <div className="space-y-1.5">
         <label className="block text-xs font-semibold text-slate-700">
           Alamat Rumah <span className="font-normal text-slate-400">(opsional)</span>
@@ -302,7 +297,6 @@ export function DonorRegisterForm({
         </div>
       </div>
 
-      {/* Komitmen Donasi Per Bulan */}
       <div className="rounded-2xl bg-emerald-50/60 border border-emerald-100 p-3.5 space-y-2.5">
         <div className="flex items-center gap-2">
           <HeartHandshake className="w-4 h-4 text-nu-green shrink-0" />
@@ -347,7 +341,6 @@ export function DonorRegisterForm({
         </div>
       </div>
 
-      {/* Submit CTA */}
       <div className="pt-1 space-y-3">
         <button
           type="submit"

@@ -17,8 +17,6 @@ export interface ApiResponse<T> {
   errors?: Record<string, string[]>;
 }
 
-// ==================== AUTH & RBAC (ANGGOTA 1) ====================
-
 export interface RoleSummary {
   id: number;
   name: string;
@@ -223,8 +221,6 @@ export interface DashboardSummary {
     metrics: { label: string; value: number }[];
   }[];
 }
-
-// ==================== PUBLIC PORTAL & TEAM MODULES ====================
 
 export interface ZakatConfig {
   gold_price_per_gram: number;

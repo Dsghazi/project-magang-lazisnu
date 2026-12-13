@@ -2,11 +2,6 @@ export function cn(...classes: (string | undefined | null | false)[]): string {
   return classes.filter(Boolean).join(" ");
 }
 
-/**
- * Ubah URL absolut localhost:8000/storage/... atau localhost/storage/...
- * menjadi path relatif /storage/... agar diteruskan mulus lewat proxy Next.js
- * baik saat dibuka di localhost maupun lewat IP LAN (HP/Tablet).
- */
 export function normalizeStorageUrl(url?: string | null): string {
   const raw = (url || "").trim();
   if (!raw) return "";
@@ -22,10 +17,6 @@ export function normalizeStorageUrl(url?: string | null): string {
   return raw;
 }
 
-/**
- * Konversi kelas Tailwind gradien hex lama dari database (mis. from-[#0A4D2E] via-[#006837])
- * ke token variabel tema (from-nu-green-dark via-nu-green) agar banner lama tetap tampil normal.
- */
 export function normalizeThemeClasses(classes: string | null | undefined): string {
   if (!classes) return "from-nu-green-dark via-nu-green to-emerald-600";
   return classes
@@ -43,7 +34,6 @@ export function formatRupiah(amount: number | string | null | undefined): string
   return "Rp " + num.toLocaleString("id-ID");
 }
 
-/** Format raw input into dot-separated Indonesian nominal string (e.g. "1.000.000"). */
 export function formatNominalInput(raw: string | number): string {
   const digits = String(raw).replace(/\D/g, "");
   if (!digits) return "";
@@ -51,7 +41,6 @@ export function formatNominalInput(raw: string | number): string {
   return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
-/** Parse dot-formatted nominal string into a pure non-negative integer. */
 export function parseNominalInput(formatted: string): number {
   const digits = formatted.replace(/\D/g, "");
   if (!digits) return 0;

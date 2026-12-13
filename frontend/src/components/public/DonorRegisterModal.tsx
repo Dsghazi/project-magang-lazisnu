@@ -33,12 +33,10 @@ export function DonorRegisterModal() {
         className="popup-card-living w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Indikator geser untuk mobile bottom sheet */}
         <div className="sm:hidden flex justify-center pt-2.5 shrink-0">
           <span className="w-10 h-1 rounded-full bg-slate-200" />
         </div>
 
-        {/* Header Pop-Up Daftar */}
         <div className="px-5 sm:px-6 pt-4 pb-4 bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/60 flex items-start justify-between gap-3 border-b border-slate-100 shrink-0">
           <div className="flex items-start gap-3">
             <div className="popup-aura-amber shrink-0 mt-0.5">

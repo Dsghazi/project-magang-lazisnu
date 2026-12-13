@@ -22,7 +22,6 @@ export default function BeritaDetailPage() {
       </Link>
 
       <article className="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={article.image}
           alt={article.title}

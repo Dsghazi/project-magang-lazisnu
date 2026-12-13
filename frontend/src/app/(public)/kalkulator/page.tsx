@@ -43,7 +43,6 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
   const wealth = parseNominalInput(wealthInput);
   const debt = parseNominalInput(debtInput);
 
-  // Calculate result dynamically based on active tab & live zakat settings
   let total = 0;
   let badgeText = "Wajib Zakat";
   let badgeColor = "bg-emerald-600 text-white";
@@ -95,7 +94,6 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
           Hitung kewajiban zakat Anda sesuai standar nisab Kabupaten Jombang
         </p>
 
-        {/* Sub-tabs */}
         <div className="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl mt-3 text-xs font-semibold">
           {(
             [
@@ -120,7 +118,6 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
           ))}
         </div>
 
-        {/* Dynamic Form */}
         <div className="mt-4 space-y-3">
           {tab === "penghasilan" && (
             <>
@@ -191,7 +188,6 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
           )}
         </div>
 
-        {/* Result Box */}
         <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-emerald-900">

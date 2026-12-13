@@ -60,7 +60,6 @@ export function PaymentMethodSelector({
             Foto QRIS Resmi NU Care-LAZISNU Jombang
           </p>
           <div className="bg-white rounded-xl p-2 inline-block border border-emerald-100 shadow-xs">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={qrSrc}
               alt="QRIS NU Care-LAZISNU Kabupaten Jombang"

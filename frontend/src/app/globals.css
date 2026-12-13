@@ -1,10 +1,5 @@
 @import "tailwindcss";
 
-/* ==========================================================================
-   NU Care-LAZISNU Kabupaten Jombang — Global Design Tokens & Living Effects
-   Redesign CSS: Halus, Slow/Hidup, Berdimensi & Ramah Aksesibilitas
-   ========================================================================== */
-
 :root {
   --nu-green: #006837;
   --nu-green-dark: #0a4d2e;
@@ -62,7 +57,6 @@ h4,
   font-family: var(--font-heading-family);
 }
 
-/* Sembunyikan scrollbar pada slider horizontal agar rapi di Android/iOS */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -71,10 +65,6 @@ h4,
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
-
-/* ==========================================================================
-   Keyframes Slow & Hidup (Ambient, Breathing, Floating, Shimmer)
-   ========================================================================== */
 
 @keyframes slowGradientFlow {
   0%,
@@ -193,10 +183,6 @@ h4,
   }
 }
 
-/* ==========================================================================
-   Shell & Header / Banner Living Surfaces
-   ========================================================================== */
-
 .public-shell-backdrop {
   background: radial-gradient(
     ellipse at top,
@@ -272,10 +258,6 @@ h4,
   transform: scale(0.97);
 }
 
-/* ==========================================================================
-   Ikon Menu Cepat & Kartu Layanan ZIS (Slow, Hidup, Berdimensi)
-   ========================================================================== */
-
 .quick-icon {
   width: 46px;
   height: 46px;
@@ -327,7 +309,6 @@ h4,
   animation-delay: 0.36s;
 }
 
-/* Efek kilau cahaya diagonal lembut saat hover */
 .zis-card::before {
   content: "";
   position: absolute;
@@ -349,7 +330,6 @@ h4,
   z-index: 1;
 }
 
-/* Garis aksen gradien hijau-emas di bawah kartu saat hover */
 .zis-card::after {
   content: "";
   position: absolute;
@@ -399,7 +379,6 @@ h4,
   outline-offset: 2px;
 }
 
-/* Halo cahaya lembut & animasi slow float pada ikon ZIS */
 .zis-icon-wrap {
   position: relative;
   display: flex;
@@ -440,7 +419,6 @@ h4,
   animation-duration: 2.8s;
 }
 
-/* Animasi slow/hidup internal di dalam SVG ZisBagIcon */
 .zis-svg {
   animation: slowFloat 5.6s ease-in-out infinite;
   transform-origin: center;
@@ -473,10 +451,6 @@ h4,
   transform-origin: center bottom;
   animation: slowSteam 3.8s ease-in-out infinite;
 }
-
-/* ==========================================================================
-   Pill Filter Kategori
-   ========================================================================== */
 
 .cat-pill {
   white-space: nowrap;
@@ -514,10 +488,6 @@ h4,
   box-shadow: 0 5px 14px color-mix(in srgb, var(--nu-green) 28%, transparent);
 }
 
-/* ==========================================================================
-   Progress Bar Animasi + Kilau Halus Lambat
-   ========================================================================== */
-
 .progress-fill {
   position: relative;
   overflow: hidden;
@@ -533,10 +503,6 @@ h4,
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.44), transparent);
   animation: progressShine 3.6s ease-in-out infinite;
 }
-
-/* ==========================================================================
-   Kartu Kampanye, Kartu Doa & Modal
-   ========================================================================== */
 
 .animate-slide-up {
   animation: slideUp 0.38s var(--ease-silk) forwards;
@@ -595,10 +561,6 @@ h4,
   box-shadow: 0 4px 12px rgba(0, 104, 55, 0.28);
   animation: softPulseGlow 2.8s ease-out infinite;
 }
-
-/* ==========================================================================
-   Pop-Up Akun Donatur (Login, Daftar, Logout & Notifikasi) — Slow & Hidup
-   ========================================================================== */
 
 @keyframes popupBackdropFade {
   from {
@@ -725,10 +687,6 @@ h4,
   transform-origin: left center;
   animation: popupTimerShrink 3.6s linear forwards;
 }
-
-/* ==========================================================================
-   Aksesibilitas: Hormati preferensi pengurangan gerak pengguna
-   ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .living-emerald-surface,
