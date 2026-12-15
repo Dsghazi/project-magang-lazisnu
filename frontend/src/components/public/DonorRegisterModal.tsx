@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import Image from "next/image";
-import { Sparkles, X } from "lucide-react";
+import { X } from "lucide-react";
 import { DonorRegisterForm } from "@/components/public/DonorRegisterForm";
 import { usePublicData } from "@/context/PublicDataContext";
 
@@ -30,17 +30,17 @@ export function DonorRegisterModal() {
       onClick={closeDonorRegister}
     >
       <div
-        className="popup-card-living w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] flex flex-col"
+        className="popup-card-living w-full sm:max-w-lg bg-white rounded-t-2xl sm:rounded-2xl overflow-hidden max-h-[92vh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sm:hidden flex justify-center pt-2.5 shrink-0">
           <span className="w-10 h-1 rounded-full bg-slate-200" />
         </div>
 
-        <div className="px-5 sm:px-6 pt-4 pb-4 bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/60 flex items-start justify-between gap-3 border-b border-slate-100 shrink-0">
+        <div className="px-5 sm:px-6 pt-4 pb-4 bg-slate-50 flex items-start justify-between gap-3 border-b border-slate-200/80 shrink-0">
           <div className="flex items-start gap-3">
-            <div className="popup-aura-amber shrink-0 mt-0.5">
-              <div className="popup-icon-float w-11 h-11 rounded-2xl bg-white border border-amber-200/80 shadow-sm p-1 flex items-center justify-center overflow-hidden">
+            <div className="shrink-0 mt-0.5">
+              <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center overflow-hidden">
                 <Image
                   src="/images/logo-lazisnu-jombang.webp"
                   alt="Logo NU Care-LAZISNU Kabupaten Jombang"
@@ -51,17 +51,14 @@ export function DonorRegisterModal() {
               </div>
             </div>
             <div className="space-y-0.5">
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-cta-amber-hover bg-amber-100/80 px-2 py-0.5 rounded-full">
-                <Sparkles className="w-3 h-3" /> Sahabat ZIS Baru
-              </span>
               <h3
                 id="donor-register-modal-title"
-                className="font-heading font-extrabold text-lg text-slate-900 leading-snug"
+                className="font-heading font-bold text-lg text-slate-900 leading-snug"
               >
                 Daftar Akun Donatur
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Buat akun resmi untuk menyimpan riwayat ZIS &amp; komitmen sedekah rutin
+                Simpan riwayat donasi, Kartu NPWZ &amp; komitmen sedekah rutin
               </p>
             </div>
           </div>

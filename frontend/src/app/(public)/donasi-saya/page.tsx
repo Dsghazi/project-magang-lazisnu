@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, ShieldCheck, Trash2, XCircle } from "lucide-react";
+import { BadgeCheck, LogOut, ShieldCheck, Trash2, XCircle } from "lucide-react";
 import { CancelDonationModal } from "@/components/public/CancelDonationModal";
 import { DonorAuthGuard } from "@/components/public/DonorAuthGuard";
 import { usePublicData } from "@/context/PublicDataContext";
@@ -71,11 +71,20 @@ function DonasiSayaContent() {
                 Terverifikasi
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 truncate mt-0.5">
+            <p className="text-xs text-slate-500 truncate mt-0.5">
               {donorAccount.email || donorAccount.phone}
             </p>
+            {donorAccount.npwz && (
+              <Link
+                href="/npwz"
+                className="inline-flex items-center gap-1 text-[11px] font-mono font-bold text-nu-green hover:underline mt-0.5"
+              >
+                <BadgeCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={2.3} />
+                <span>{donorAccount.npwz}</span>
+              </Link>
+            )}
             {donorAccount.address && (
-              <p className="text-[10px] text-slate-400 truncate">
+              <p className="text-[11px] text-slate-400 truncate">
                 {donorAccount.address}
               </p>
             )}
@@ -166,7 +175,7 @@ function DonasiSayaContent() {
                           ? "Dibatalkan"
                           : uiStatus === "rejected"
                           ? "Ditolak"
-                          : "Instruksi Bayar"}
+                          : "Menunggu Pembayaran"}
                       </span>
                       <span className="text-slate-400">{d.date}</span>
                     </div>

@@ -102,7 +102,7 @@ export function ZakatFitrahPanel() {
         </div>
 
         <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3.5 space-y-1.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-nu-green">
+          <p className="text-xs font-bold text-nu-green">
             Bacaan Niat Zakat Fitrah (Diri Sendiri &amp; Keluarga)
           </p>
           <p

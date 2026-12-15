@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, Lock, ShieldCheck } from "lucide-react";
+import { ArrowLeft, Lock } from "lucide-react";
 import { DonorLoginForm } from "@/components/public/DonorLoginForm";
 import { usePublicData } from "@/context/PublicDataContext";
 import { resolveSafeRedirect } from "@/lib/donorAuth";
@@ -37,8 +37,8 @@ function DonaturLoginContent() {
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-            Portal Donatur Resmi
+          <p className="font-heading font-bold text-sm text-slate-900">
+            Akun Donatur
           </p>
           <p className="text-xs text-slate-500 truncate">
             NU Care-LAZISNU Kabupaten Jombang
@@ -46,14 +46,11 @@ function DonaturLoginContent() {
         </div>
       </div>
 
-      <div className="max-w-md mx-auto bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-sm space-y-4">
-        <div className="space-y-1.5">
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-nu-green bg-emerald-50 px-2.5 py-0.5 rounded-full">
-            <ShieldCheck className="w-3 h-3" /> Akun Donatur
-          </span>
-          <h2 className="font-heading font-extrabold text-xl text-slate-900">
+      <div className="max-w-md mx-auto bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
+        <div className="space-y-1">
+          <h1 className="font-heading font-bold text-lg text-slate-900">
             Masuk Akun Donatur
-          </h2>
+          </h1>
           <p className="text-xs text-slate-500 leading-relaxed">
             Pantau riwayat ZIS dan unduh Bukti Setor Zakat (BSZ) Anda.
           </p>

@@ -22,6 +22,7 @@ class DonorController extends BaseApiController
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('npwz', 'like', "%{$search}%")
                     ->orWhere('address', 'like', "%{$search}%");
             });
         }
@@ -207,6 +208,8 @@ class DonorController extends BaseApiController
             'name' => $donor->name,
             'email' => $isAutoEmail ? null : $donor->email,
             'phone' => $donor->phone,
+            'npwz' => $donor->npwz,
+            'npwz_registered_at' => $donor->npwz_registered_at?->toISOString(),
             'address' => $donor->address,
             'monthly_donation_amount' => $donor->monthly_donation_amount,
             'is_active' => $donor->is_active,

@@ -73,22 +73,20 @@ export default function ZisServiceDetailPage() {
       <div className="flex items-center gap-2.5">
         <Link
           href="/"
-          className="p-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+          className="p-2 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
           aria-label="Kembali ke beranda"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" strokeWidth={2.4} />
         </Link>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-            Layanan ZIS Resmi • NU Care-LAZISNU Jombang
-          </span>
-          <h2 className="font-heading font-extrabold text-base text-slate-900 leading-tight">
+          <h1 className="font-heading font-bold text-lg text-slate-900 leading-tight">
             {apiService?.name || tabMeta.title}
-          </h2>
+          </h1>
+          <p className="text-xs text-slate-500">NU Care-LAZISNU Kab. Jombang</p>
         </div>
       </div>
 
-      <div className="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+      <div className="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
         {ZIS_TABS.map((t) => {
           const active = t.slug === activeSlug;
           return (
@@ -97,8 +95,8 @@ export default function ZisServiceDetailPage() {
               href={`/zis/${t.slug}`}
               className={`py-2 px-1 text-center rounded-lg transition truncate ${
                 active
-                  ? "bg-white text-nu-green shadow-sm"
-                  : "text-slate-500 hover:text-slate-700"
+                  ? "bg-white text-nu-green shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
               }`}
             >
               {t.label}
@@ -107,18 +105,18 @@ export default function ZisServiceDetailPage() {
         })}
       </div>
 
-      <div className="bg-gradient-to-br from-nu-green-dark to-nu-green text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
-        <div className="shrink-0 bg-white/95 rounded-2xl p-1.5 shadow-sm">
+      <div className="bg-nu-green text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
+        <div className="shrink-0 bg-white rounded-2xl p-1 shadow-xs">
           <ZisBagIcon variant={activeSlug} className="w-12 h-12" />
         </div>
         <div className="min-w-0 space-y-1">
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-white/15 px-2 py-0.5 rounded-full">
-            <CheckCircle2 className="w-3 h-3" /> Amanah &amp; Transparan PCNU Jombang
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/15 px-2.5 py-0.5 rounded-full">
+            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2.4} /> Amanah &amp; Transparan PCNU Jombang
           </span>
-          <h3 className="font-heading text-base font-extrabold leading-snug">
+          <h2 className="font-heading text-base font-bold leading-snug">
             {apiService?.name || tabMeta.title}
-          </h3>
-          <p className="text-[11px] text-emerald-100 leading-relaxed">
+          </h2>
+          <p className="text-xs text-emerald-100 leading-relaxed">
             {apiService?.description || apiService?.short_description || tabMeta.subtitle}
           </p>
         </div>

@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import Image from "next/image";
-import { ShieldCheck, X } from "lucide-react";
+import { X } from "lucide-react";
 import { DonorLoginForm } from "@/components/public/DonorLoginForm";
 import { usePublicData } from "@/context/PublicDataContext";
 
@@ -29,17 +29,17 @@ export function DonorLoginModal() {
       onClick={closeDonorLogin}
     >
       <div
-        className="popup-card-living w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl overflow-hidden max-h-[92vh] overflow-y-auto"
+        className="popup-card-living w-full sm:max-w-md bg-white rounded-t-2xl sm:rounded-2xl overflow-hidden max-h-[92vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sm:hidden flex justify-center pt-2.5">
           <span className="w-10 h-1 rounded-full bg-slate-200" />
         </div>
 
-        <div className="px-5 sm:px-6 pt-4 pb-4 bg-gradient-to-br from-emerald-50/90 via-white to-amber-50/40 flex items-start justify-between gap-3 border-b border-slate-100">
+        <div className="px-5 sm:px-6 pt-4 pb-4 bg-slate-50 flex items-start justify-between gap-3 border-b border-slate-200/80">
           <div className="flex items-start gap-3">
-            <div className="popup-aura-emerald shrink-0 mt-0.5">
-              <div className="popup-icon-float w-11 h-11 rounded-2xl bg-white border border-emerald-100 shadow-sm p-1 flex items-center justify-center overflow-hidden">
+            <div className="shrink-0 mt-0.5">
+              <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 p-1 flex items-center justify-center overflow-hidden">
                 <Image
                   src="/images/logo-lazisnu-jombang.webp"
                   alt="Logo NU Care-LAZISNU Kabupaten Jombang"
@@ -50,12 +50,9 @@ export function DonorLoginModal() {
               </div>
             </div>
             <div className="space-y-0.5">
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-nu-green bg-emerald-100/70 px-2 py-0.5 rounded-full">
-                <ShieldCheck className="w-3 h-3" /> Portal Donatur
-              </span>
               <h3
                 id="donor-login-modal-title"
-                className="font-heading font-extrabold text-lg text-slate-900 leading-snug"
+                className="font-heading font-bold text-lg text-slate-900 leading-snug"
               >
                 Masuk Akun Donatur
               </h3>

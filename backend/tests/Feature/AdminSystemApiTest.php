@@ -31,6 +31,7 @@ class AdminSystemApiTest extends TestCase
 
         $response->assertOk()->assertJsonPath('success', true);
 
+        $this->flushHeaders();
         Auth::forgetGuards();
 
         return $response->json('data.token');
@@ -69,7 +70,12 @@ class AdminSystemApiTest extends TestCase
         $response->assertCreated()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.donor_name', 'Budi Santoso')
-            ->assertJsonPath('data.amount', 150000);
+            ->assertJsonPath('data.base_amount', 150000);
+
+        $uniqueCode = (int) $response->json('data.unique_code');
+        $this->assertGreaterThanOrEqual(101, $uniqueCode);
+        $this->assertLessThanOrEqual(999, $uniqueCode);
+        $this->assertSame(150000 + $uniqueCode, (int) $response->json('data.amount'));
 
         $donationId = $response->json('data.id');
 
@@ -250,8 +256,13 @@ class AdminSystemApiTest extends TestCase
             ->assertJsonPath('data.zis_type', 'zakat_fitrah')
             ->assertJsonPath('data.zis_service_name', 'Zakat Fitrah')
             ->assertJsonPath('data.donor_salutation', 'Bapak')
-            ->assertJsonPath('data.amount', 180000)
+            ->assertJsonPath('data.base_amount', 180000)
             ->assertJsonPath('data.method_id', 'bsi');
+
+        $uniqueCode = (int) $response->json('data.unique_code');
+        $expectedTotal = 180000 + $uniqueCode;
+        $this->assertGreaterThanOrEqual(101, $uniqueCode);
+        $this->assertSame($expectedTotal, (int) $response->json('data.amount'));
 
         $trxId = $response->json('data.trx_id');
         $accessKey = $response->json('data.access_key');
@@ -264,7 +275,9 @@ class AdminSystemApiTest extends TestCase
             ->getJson("/api/v1/public/donations/{$trxId}")
             ->assertOk()
             ->assertJsonPath('data.trx_id', $trxId)
-            ->assertJsonPath('data.amount', 180000);
+            ->assertJsonPath('data.base_amount', 180000)
+            ->assertJsonPath('data.unique_code', $uniqueCode)
+            ->assertJsonPath('data.amount', $expectedTotal);
 
         $this->withHeader('X-Donation-Access', $accessKey)
             ->postJson("/api/v1/public/donations/{$trxId}/confirm-payment", [
@@ -309,8 +322,10 @@ class AdminSystemApiTest extends TestCase
         $regRes->assertCreated()->assertJsonPath('data.donor.name', 'Siti Aminah');
         $donorToken = $regRes->json('data.token');
         $donorId = $regRes->json('data.donor.id');
+        $donorNpwz = $regRes->json('data.donor.npwz');
+        $this->assertMatchesRegularExpression('/^NPWZ-3517-\d{4}-\d{6}$/', (string) $donorNpwz);
 
-        $this->withToken($donorToken)->postJson('/api/v1/public/donations', [
+        $donationRes = $this->withToken($donorToken)->postJson('/api/v1/public/donations', [
             'campaign_slug' => 'idul-yatama-1448',
             'amount' => 100000,
             'payment_method' => 'qris',
@@ -318,7 +333,18 @@ class AdminSystemApiTest extends TestCase
             'is_anonymous' => false,
             'donor_whatsapp' => '081234567001',
             'donor_email' => 'siti.aminah@example.com',
-        ])->assertCreated();
+        ]);
+        $donationRes->assertCreated()
+            ->assertJsonPath('data.donor_npwz', $donorNpwz)
+            ->assertJsonPath('data.base_amount', 100000);
+
+        $this->getJson("/api/v1/public/npwz/verify/{$donorNpwz}")
+            ->assertOk()
+            ->assertJsonPath('data.valid', true)
+            ->assertJsonPath('data.npwz', $donorNpwz);
+
+        $this->getJson('/api/v1/public/npwz/verify/NPWZ-3517-2026-999999')
+            ->assertNotFound();
 
         $this->withToken($donorToken)
             ->getJson('/api/v1/public/donors/me')
@@ -388,5 +414,74 @@ class AdminSystemApiTest extends TestCase
         } finally {
             $disk->delete($relativePath);
         }
+    }
+
+    public function test_optional_campaign_story_banner_url_and_unique_transfer_codes(): void
+    {
+        $token = $this->loginAs('superadmin@lazisnujombang.org');
+
+        $campaignRes = $this->withToken($token)->postJson('/api/v1/admin/campaigns', [
+            'title' => 'Program Poster Gambar Saja',
+            'category' => 'Yatim & Dhuafa',
+            'location' => 'Kabupaten Jombang',
+            'badge' => 'Program Baru',
+            'image_url' => 'https://example.com/poster.jpg',
+            'show_overlay_text' => false,
+            'story' => '',
+            'target_amount' => 10000000,
+            'days_left' => 20,
+            'status' => 'active',
+        ]);
+        $campaignRes->assertCreated()
+            ->assertJsonPath('data.story', '')
+            ->assertJsonPath('data.show_overlay_text', false);
+
+        $slug = $campaignRes->json('data.slug');
+        $this->getJson("/api/v1/public/campaigns/{$slug}")
+            ->assertOk()
+            ->assertJsonPath('data.story', '')
+            ->assertJsonPath('data.show_overlay_text', false);
+
+        $bannerRes = $this->withToken($token)->postJson('/api/v1/admin/content/banners', [
+            'tag' => '',
+            'title' => 'Banner Gambar Klik Langsung',
+            'subtitle' => '',
+            'cta_text' => '',
+            'action_type' => 'url',
+            'cta_link' => 'https://lazisnujombang.org/kampanye',
+            'image_url' => 'https://example.com/banner.jpg',
+            'show_text' => false,
+            'sort_order' => 4,
+            'is_active' => true,
+        ]);
+        $bannerRes->assertCreated()
+            ->assertJsonPath('data.cta_link', 'https://lazisnujombang.org/kampanye')
+            ->assertJsonPath('data.show_text', false);
+
+        $this->flushHeaders();
+        Auth::forgetGuards();
+
+        $d1 = $this->postJson('/api/v1/public/donations', [
+            'campaign_slug' => 'idul-yatama-1448',
+            'amount' => 50000,
+            'payment_method' => 'bsi',
+            'donor_name' => 'Donatur Satu',
+            'is_anonymous' => false,
+            'donor_whatsapp' => '081234560001',
+        ])->assertCreated();
+
+        $d2 = $this->postJson('/api/v1/public/donations', [
+            'campaign_slug' => 'idul-yatama-1448',
+            'amount' => 50000,
+            'payment_method' => 'bsi',
+            'donor_name' => 'Donatur Dua',
+            'is_anonymous' => false,
+            'donor_whatsapp' => '081234560002',
+        ])->assertCreated();
+
+        $this->assertNotSame(
+            (int) $d1->json('data.unique_code'),
+            (int) $d2->json('data.unique_code')
+        );
     }
 }

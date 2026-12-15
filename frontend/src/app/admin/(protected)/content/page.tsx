@@ -73,12 +73,13 @@ export default function AdminContentPage() {
     tag: "",
     title: "",
     subtitle: "",
-    cta_text: "Donasi Sekarang",
-    action_type: "campaign" as "campaign" | "kalkulator" | "url",
-    campaign_slug: "idul-yatama-1448",
-    cta_link: "",
-    bg_gradient: "from-nu-green-dark via-nu-green to-emerald-600",
+    cta_text: "Selengkapnya",
+    action_type: "url" as "campaign" | "kalkulator" | "url",
+    campaign_slug: "",
+    cta_link: "/kampanye",
+    bg_gradient: "from-nu-green-dark to-nu-green",
     image_url: "",
+    show_text: true,
     sort_order: 1,
     is_active: true,
   });
@@ -508,11 +509,12 @@ export default function AdminContentPage() {
                         title: "",
                         subtitle: "",
                         cta_text: "Donasi Sekarang",
-                        action_type: "campaign",
-                        campaign_slug: "idul-yatama-1448",
-                        cta_link: "",
-                        bg_gradient: "from-nu-green-dark via-nu-green to-emerald-600",
+                        action_type: "url",
+                        campaign_slug: "",
+                        cta_link: "/kampanye",
+                        bg_gradient: "from-nu-green-dark to-nu-green",
                         image_url: "",
+                        show_text: true,
                         sort_order: bundle.banners.length + 1,
                         is_active: true,
                       });
@@ -538,16 +540,22 @@ export default function AdminContentPage() {
                           />
                         )}
                         <div className="space-y-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <Badge variant="emerald">{b.tag}</Badge>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {b.tag && <Badge variant="emerald">{b.tag}</Badge>}
                           <Badge variant={b.is_active ? "sky" : "slate"}>
                             {b.is_active ? "Aktif" : "Nonaktif"}
                           </Badge>
+                          {b.show_text === false && (
+                            <Badge variant="amber">Gambar Saja</Badge>
+                          )}
                         </div>
                         <p className="font-heading font-bold text-sm text-slate-900">
                           {b.title}
                         </p>
-                        <p className="text-slate-500">{b.subtitle}</p>
+                        {b.subtitle && <p className="text-slate-500">{b.subtitle}</p>}
+                        <p className="text-[11px] font-medium text-nu-green truncate">
+                          Link: {b.cta_link || (b.action_type === "kalkulator" ? "/kalkulator" : b.campaign_slug ? `/kampanye/${b.campaign_slug}` : "/kampanye")}
+                        </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -557,15 +565,16 @@ export default function AdminContentPage() {
                           onClick={() => {
                             setEditingBanner(b);
                             setBannerForm({
-                              tag: b.tag,
+                              tag: b.tag || "",
                               title: b.title,
                               subtitle: b.subtitle || "",
-                              cta_text: b.cta_text,
-                              action_type: (b.action_type as "campaign" | "kalkulator" | "url") || "campaign",
+                              cta_text: b.cta_text || "",
+                              action_type: (b.action_type as "campaign" | "kalkulator" | "url") || "url",
                               campaign_slug: b.campaign_slug || "",
-                              cta_link: b.cta_link || "",
-                              bg_gradient: normalizeThemeClasses(b.bg_gradient),
+                              cta_link: b.cta_link || (b.action_type === "kalkulator" ? "/kalkulator" : b.campaign_slug ? `/kampanye/${b.campaign_slug}` : ""),
+                              bg_gradient: normalizeThemeClasses(b.bg_gradient || "from-nu-green-dark to-nu-green"),
                               image_url: b.image_url || "",
+                              show_text: b.show_text !== false,
                               sort_order: b.sort_order,
                               is_active: b.is_active,
                             });
@@ -715,32 +724,47 @@ export default function AdminContentPage() {
         title={editingBanner ? "Edit Banner Beranda" : "Tambah Banner Beranda"}
       >
         <form onSubmit={handleSaveBanner} className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <Input
-              label="Tag Label"
-              value={bannerForm.tag}
-              onChange={(e) => setBannerForm({ ...bannerForm, tag: e.target.value })}
-              required
-            />
-            <Input
-              label="Teks Tombol CTA"
-              value={bannerForm.cta_text}
-              onChange={(e) => setBannerForm({ ...bannerForm, cta_text: e.target.value })}
-              required
-            />
-          </div>
           <Input
             label="Judul Banner"
             value={bannerForm.title}
             onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
             required
           />
-          <Textarea
-            label="Subjudul"
-            rows={2}
-            value={bannerForm.subtitle}
-            onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })}
-          />
+          <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={bannerForm.show_text}
+              onChange={(e) =>
+                setBannerForm({ ...bannerForm, show_text: e.target.checked })
+              }
+              className="rounded accent-nu-green"
+            />
+            <span>Tampilkan teks &amp; tombol CTA di atas gambar banner</span>
+          </label>
+          {bannerForm.show_text && (
+            <>
+              <div className="grid grid-cols-2 gap-3">
+                <Input
+                  label="Tag Label (Opsional)"
+                  value={bannerForm.tag}
+                  onChange={(e) => setBannerForm({ ...bannerForm, tag: e.target.value })}
+                  placeholder="Program Unggulan"
+                />
+                <Input
+                  label="Teks Tombol CTA (Opsional)"
+                  value={bannerForm.cta_text}
+                  onChange={(e) => setBannerForm({ ...bannerForm, cta_text: e.target.value })}
+                  placeholder="Donasi Sekarang"
+                />
+              </div>
+              <Textarea
+                label="Subjudul (Opsional)"
+                rows={2}
+                value={bannerForm.subtitle}
+                onChange={(e) => setBannerForm({ ...bannerForm, subtitle: e.target.value })}
+              />
+            </>
+          )}
           <div className="space-y-2">
             <label className="block text-xs font-semibold text-slate-700">Foto Banner (JPG/PNG/WEBP, maks. 5 MB)</label>
             <input
@@ -764,34 +788,73 @@ export default function AdminContentPage() {
               </div>
             )}
           </div>
+          <Input
+            label="URL Tujuan CTA / Banner (Link Langsung)"
+            value={bannerForm.cta_link}
+            onChange={(e) => setBannerForm({ ...bannerForm, cta_link: e.target.value })}
+            placeholder="/kampanye/idul-yatama-1448 atau https://lazisnujombang.org/..."
+            hint="Isi path internal (/kalkulator, /kampanye/slug, /npwz) atau tautan eksternal https://..."
+          />
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="block text-xs font-semibold text-slate-700">
-                Aksi Tombol
+                Mode Aksi
               </label>
               <select
                 value={bannerForm.action_type}
+                onChange={(e) => {
+                  const nextType = e.target.value as "campaign" | "kalkulator" | "url";
+                  setBannerForm((prev) => ({
+                    ...prev,
+                    action_type: nextType,
+                    cta_link:
+                      nextType === "kalkulator"
+                        ? "/kalkulator"
+                        : nextType === "campaign" && prev.campaign_slug
+                          ? `/kampanye/${prev.campaign_slug}`
+                          : prev.cta_link,
+                  }));
+                }}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"
+              >
+                <option value="url">URL Langsung (Disarankan)</option>
+                <option value="campaign">Halaman Kampanye</option>
+                <option value="kalkulator">Kalkulator Zakat</option>
+              </select>
+            </div>
+            <div className="space-y-1">
+              <label className="block text-xs font-semibold text-slate-700">
+                Warna Latar Clean
+              </label>
+              <select
+                value={bannerForm.bg_gradient}
                 onChange={(e) =>
-                  setBannerForm({
-                    ...bannerForm,
-                    action_type: e.target.value as "campaign" | "kalkulator" | "url",
-                  })
+                  setBannerForm({ ...bannerForm, bg_gradient: e.target.value })
                 }
                 className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm"
               >
-                <option value="campaign">Buka Kampanye</option>
-                <option value="kalkulator">Kalkulator Zakat</option>
-                <option value="url">URL Kustom</option>
+                <option value="from-nu-green-dark to-nu-green">Hijau NU Clean</option>
+                <option value="from-teal-900 to-teal-700">Teal Zamrud Clean</option>
+                <option value="from-slate-900 to-nu-green-dark">Gelap Elegan</option>
+                <option value="from-amber-800 to-amber-600">Emas Hangat</option>
               </select>
             </div>
-            <Input
-              label="Slug Kampanye (Jika Aksi Kampanye)"
-              value={bannerForm.campaign_slug}
-              onChange={(e) =>
-                setBannerForm({ ...bannerForm, campaign_slug: e.target.value })
-              }
-            />
           </div>
+          {bannerForm.action_type === "campaign" && (
+            <Input
+              label="Slug Kampanye"
+              value={bannerForm.campaign_slug}
+              onChange={(e) => {
+                const slugVal = e.target.value;
+                setBannerForm((prev) => ({
+                  ...prev,
+                  campaign_slug: slugVal,
+                  cta_link: slugVal.trim() ? `/kampanye/${slugVal.trim()}` : prev.cta_link,
+                }));
+              }}
+              placeholder="idul-yatama-1448"
+            />
+          )}
           <div className="flex justify-end gap-2 pt-2">
             <Button type="button" variant="outline" onClick={() => setBannerModalOpen(false)}>
               Batal

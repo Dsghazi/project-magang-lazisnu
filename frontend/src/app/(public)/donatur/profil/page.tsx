@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  BadgeCheck,
   CheckCircle2,
   KeyRound,
   LogIn,
@@ -248,12 +249,10 @@ function DonaturProfilInner({
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-              Akun Donatur • LAZISNU Jombang
-            </span>
-            <h2 className="font-heading font-extrabold text-base text-slate-900 truncate">
+            <h1 className="font-heading font-bold text-base text-slate-900 truncate">
               Profil Saya
-            </h2>
+            </h1>
+            <p className="text-xs text-slate-500">Akun Donatur LAZISNU Jombang</p>
           </div>
         </div>
         <button
@@ -266,21 +265,30 @@ function DonaturProfilInner({
         </button>
       </div>
 
-      <div className="bg-gradient-to-br from-nu-green to-nu-green-dark text-white rounded-2xl p-4 shadow-md space-y-3">
+      <div className="bg-nu-green text-white rounded-2xl p-4 shadow-sm space-y-3">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-heading font-extrabold text-lg shrink-0">
             {donorAccount.name.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <p className="font-heading font-extrabold text-sm truncate">
+            <p className="font-heading font-bold text-base truncate">
               {donorAccount.name}
             </p>
-            <p className="text-[11px] text-emerald-100 truncate">
+            <p className="text-xs text-emerald-100 truncate">
               {donorAccount.email || donorAccount.phone}
             </p>
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-300 mt-0.5">
-              <CheckCircle2 className="w-3 h-3" /> Donatur Terdaftar
-            </span>
+            {donorAccount.npwz ? (
+              <Link
+                href="/npwz"
+                className="inline-flex items-center gap-1 text-xs font-mono font-bold text-amber-200 hover:text-white mt-0.5"
+              >
+                <BadgeCheck className="w-3.5 h-3.5" /> {donorAccount.npwz}
+              </Link>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 mt-0.5">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Donatur Terdaftar
+              </span>
+            )}
           </div>
         </div>
 

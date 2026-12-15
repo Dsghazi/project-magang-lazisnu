@@ -80,7 +80,7 @@ class LazisnuContentSeeder extends Seeder
             ['key' => 'social_youtube', 'value' => 'https://youtube.com/@lazisnujombang', 'group' => 'social', 'type' => 'url', 'label' => 'YouTube Channel', 'description' => 'Tautan kanal YouTube dokumentasi penyaluran', 'is_public' => true],
             ['key' => 'website_domain', 'value' => 'https://lazisnujombang.org', 'group' => 'social', 'type' => 'url', 'label' => 'Domain Website', 'description' => 'URL publik utama untuk tautan berbagi WhatsApp', 'is_public' => true],
 
-            ['key' => 'seo_meta_title', 'value' => 'NU Care-LAZISNU Jombang — Platform Donasi & ZIS Digital', 'group' => 'seo', 'type' => 'text', 'label' => 'Meta Title Default', 'description' => 'Judul halaman untuk mesin pencari', 'is_public' => true],
+            ['key' => 'seo_meta_title', 'value' => 'NU Care-LAZISNU Jombang - Zakat, Infak & Sedekah', 'group' => 'seo', 'type' => 'text', 'label' => 'Meta Title Default', 'description' => 'Judul halaman untuk mesin pencari', 'is_public' => true],
             ['key' => 'seo_meta_description', 'value' => 'Salurkan Zakat Fitrah, Zakat Maal, Infak, Sedekah, dan Fidyah Anda secara amanah dan transparan bersama NU Care-LAZISNU PCNU Kabupaten Jombang.', 'group' => 'seo', 'type' => 'textarea', 'label' => 'Meta Description Default', 'description' => 'Deskripsi SEO halaman utama', 'is_public' => true],
         ];
 
@@ -94,9 +94,11 @@ class LazisnuContentSeeder extends Seeder
                 'title' => 'Berbagi Bahagia Idul Yatama 1448 H',
                 'subtitle' => 'Santunan bersama 10.000 anak yatim se-Kabupaten Jombang',
                 'cta_text' => 'Santuni Sekarang',
-                'action_type' => 'campaign',
+                'action_type' => 'url',
                 'campaign_slug' => 'idul-yatama-1448',
-                'bg_gradient' => 'from-[#0A4D2E] via-[#006837] to-emerald-600',
+                'cta_link' => '/kampanye/idul-yatama-1448',
+                'bg_gradient' => 'from-nu-green-dark to-nu-green',
+                'show_text' => true,
                 'sort_order' => 1,
             ],
             [
@@ -104,9 +106,11 @@ class LazisnuContentSeeder extends Seeder
                 'title' => 'Tunaikan Zakat Fitrah & Maal Digital',
                 'subtitle' => 'Dilengkapi Bukti Setor Zakat (BSZ) resmi dan penyaluran transparan',
                 'cta_text' => 'Hitung Zakat',
-                'action_type' => 'kalkulator',
+                'action_type' => 'url',
                 'campaign_slug' => null,
-                'bg_gradient' => 'from-teal-900 via-teal-700 to-emerald-600',
+                'cta_link' => '/kalkulator',
+                'bg_gradient' => 'from-teal-900 to-teal-700',
+                'show_text' => true,
                 'sort_order' => 2,
             ],
             [
@@ -114,9 +118,11 @@ class LazisnuContentSeeder extends Seeder
                 'title' => 'Tanggap Darurat Banjir Kesamben',
                 'subtitle' => 'Salurkan paket sembako dan logistik darurat untuk warga terdampak',
                 'cta_text' => 'Bantu Sekarang',
-                'action_type' => 'campaign',
+                'action_type' => 'url',
                 'campaign_slug' => 'banjir-kesamben',
-                'bg_gradient' => 'from-slate-900 via-emerald-900 to-[#006837]',
+                'cta_link' => '/kampanye/banjir-kesamben',
+                'bg_gradient' => 'from-slate-900 to-nu-green-dark',
+                'show_text' => true,
                 'sort_order' => 3,
             ],
         ];
@@ -193,7 +199,7 @@ class LazisnuContentSeeder extends Seeder
         $campaignsData = [
             [
                 'slug' => 'idul-yatama-1448',
-                'title' => 'Gerakan Berbagi Bahagia Idul Yatama 1448 H — 10.000 Yatim Jombang',
+                'title' => 'Santunan 10.000 Yatim Idul Yatama 1448 H',
                 'category' => 'Yatim & Dhuafa',
                 'location' => '21 Kecamatan, Kab. Jombang',
                 'collected_amount' => 64500000,

@@ -1,23 +1,18 @@
 "use client";
 
 import React, { useMemo, useRef, useState } from "react";
-import { Flame, MapPin, RotateCcw } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle2, Flame, RotateCcw } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 import { Pagination } from "@/components/ui";
 import { calcProgress, formatRupiah } from "@/lib/format";
-import { buildLocationMapsUrl } from "@/lib/maps";
 
-const ITEMS_PER_PAGE = 4;
+const ITEMS_PER_PAGE = 6;
 
 type PublicStatusFilter = "all" | "active" | "urgent" | "ended";
 
 export default function KampanyePage() {
-  const {
-    data,
-    selectedCategory,
-    setSelectedCategory,
-    openCampaignDetail,
-  } = usePublicData();
+  const { data, selectedCategory, setSelectedCategory } = usePublicData();
 
   const [statusFilter, setStatusFilter] = useState<PublicStatusFilter>("all");
   const [pageState, setPageState] = useState({ key: "Semua|all", page: 1 });
@@ -53,20 +48,17 @@ export default function KampanyePage() {
   const hasActiveFilter = selectedCategory !== "Semua" || statusFilter !== "all";
 
   return (
-    <div ref={listTopRef} className="flex-1 p-4 space-y-4 scroll-mt-16">
-      <div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-          Program Donasi Resmi PCNU Jombang
-        </span>
-        <h2 className="font-heading font-bold text-base text-slate-900">
-          Daftar Program &amp; Kampanye Donasi
-        </h2>
-        <p className="text-xs text-slate-500">
+    <div ref={listTopRef} className="flex-1 bg-white p-4 space-y-4 scroll-mt-14">
+      <div className="space-y-1">
+        <h1 className="font-heading font-bold text-lg text-slate-900 leading-snug">
+          Program Kebaikan
+        </h1>
+        <p className="text-xs sm:text-sm text-slate-600">
           Pilih program kebaikan dan salurkan donasi Anda secara transparan.
         </p>
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           {data.categories.map((cat) => (
             <button
@@ -95,14 +87,17 @@ export default function KampanyePage() {
                 key={item.id}
                 type="button"
                 onClick={() => setStatusFilter(item.id)}
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
                   active
-                    ? "bg-nu-green text-white border-nu-green shadow-xs"
+                    ? "bg-emerald-50 text-nu-green border-nu-green font-semibold"
                     : "bg-white text-slate-600 border-slate-200 hover:border-nu-green hover:text-nu-green"
                 }`}
               >
                 {item.id === "urgent" && (
-                  <Flame className={`w-3 h-3 ${active ? "text-amber-300" : "text-cta-amber"}`} />
+                  <Flame
+                    className={`w-3.5 h-3.5 ${active ? "text-nu-green" : "text-cta-amber"}`}
+                    strokeWidth={2.2}
+                  />
                 )}
                 <span>{item.label}</span>
               </button>
@@ -116,9 +111,9 @@ export default function KampanyePage() {
                 setSelectedCategory("Semua");
                 setStatusFilter("all");
               }}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold text-nu-green bg-emerald-50 hover:bg-emerald-100 transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold text-nu-green bg-emerald-50 hover:bg-emerald-100 transition cursor-pointer"
             >
-              <RotateCcw className="w-3 h-3" />
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={2.2} />
               <span>Reset</span>
             </button>
           )}
@@ -126,11 +121,11 @@ export default function KampanyePage() {
       </div>
 
       {list.length === 0 ? (
-        <div className="text-center py-10 px-4 bg-white rounded-2xl border border-dashed border-slate-200 space-y-2">
-          <p className="text-sm font-semibold text-slate-700">
+        <div className="text-center py-10 px-4 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
+          <p className="text-sm font-semibold text-slate-800">
             Program donasi tidak ditemukan
           </p>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Coba pilih kategori atau status program lainnya.
           </p>
           {hasActiveFilter && (
@@ -142,68 +137,64 @@ export default function KampanyePage() {
               }}
               className="inline-flex items-center gap-1 text-xs font-semibold text-nu-green hover:underline cursor-pointer pt-1"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3.5 h-3.5" strokeWidth={2.2} />
               Tampilkan Semua Program
             </button>
           )}
         </div>
       ) : (
         <>
-          <div className="space-y-3">
+          <div className="divide-y divide-slate-100">
             {paginatedList.map((c) => {
               const pct = calcProgress(c.collected, c.target);
               return (
-                <div
+                <Link
                   key={c.slug}
-                  onClick={() => openCampaignDetail(c)}
-                  className="campaign-card group bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden cursor-pointer"
+                  href={`/kampanye/${encodeURIComponent(c.slug)}`}
+                  className="group flex gap-3 py-3.5 first:pt-1"
                 >
-                  <div className="overflow-hidden bg-slate-200 relative">
+                  <div className="w-[120px] h-[86px] rounded-lg overflow-hidden bg-slate-100 shrink-0">
                     <img
                       src={c.image}
                       alt={c.title}
-                      className="w-full h-36 object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="w-full h-full object-cover"
+                      loading="lazy"
                     />
-                    {c.urgent && (
-                      <span className="absolute top-2.5 left-2.5 bg-cta-amber text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
-                        Mendesak
-                      </span>
-                    )}
                   </div>
-                  <div className="p-3.5 space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-[10px]">
-                      <span className="font-bold bg-emerald-50 text-nu-green px-2 py-0.5 rounded-full shrink-0">
-                        {c.category}
-                      </span>
-                      <a
-                        href={buildLocationMapsUrl(c.location)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        title={`Buka lokasi ${c.location} di Google Maps`}
-                        className="inline-flex items-center gap-1 text-slate-500 hover:text-nu-green hover:underline truncate transition"
-                      >
-                        <MapPin className="w-3 h-3 text-nu-green shrink-0" />
-                        <span className="truncate">{c.location}</span>
-                      </a>
+                  <div className="flex-1 flex flex-col justify-between min-w-0">
+                    <div>
+                      <p className="text-[11px] text-slate-500 flex items-center gap-1 max-w-full">
+                        <span className="truncate">NU Care-LAZISNU Jombang</span>
+                        <CheckCircle2 className="w-3 h-3 text-nu-green shrink-0" strokeWidth={2.4} />
+                      </p>
+                      <h2 className="font-heading font-semibold text-sm text-slate-900 group-hover:text-nu-green line-clamp-2 leading-snug mt-0.5 transition">
+                        {c.title}
+                      </h2>
                     </div>
-                    <h3 className="font-heading font-bold text-sm text-slate-900 leading-snug">
-                      {c.title}
-                    </h3>
-                    <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                      <div
-                        className="progress-fill bg-nu-green h-full rounded-full"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <strong className="text-nu-green">{formatRupiah(c.collected)}</strong>
-                      <span className="text-slate-500">
-                        {c.days_left > 0 ? `${c.days_left} hari lagi` : "Program berakhir"}
-                      </span>
+                    <div className="space-y-1.5">
+                      <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                        <div
+                          className="progress-fill h-full rounded-full"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <div className="flex items-end justify-between gap-2">
+                        <div>
+                          <p className="text-[11px] text-slate-500">Terkumpul</p>
+                          <p className="text-[13px] font-bold text-slate-900">
+                            {formatRupiah(c.collected)}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-[11px] text-slate-500">Sisa hari</p>
+                          <p className="text-[13px] font-semibold text-slate-700">
+                            {c.days_left > 0 ? c.days_left : "Selesai"}
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
+                </Link>
               );
             })}
           </div>

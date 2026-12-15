@@ -47,6 +47,7 @@ interface CampaignFormState {
   location: string;
   badge: string;
   image_url: string;
+  show_overlay_text: boolean;
   story: string;
   target_amount: number;
   days_left: number;
@@ -61,6 +62,7 @@ const EMPTY_FORM: CampaignFormState = {
   location: "Kabupaten Jombang",
   badge: "Program Resmi",
   image_url: "",
+  show_overlay_text: true,
   story: "",
   target_amount: 50000000,
   days_left: 30,
@@ -134,7 +136,8 @@ export default function AdminCampaignsPage() {
       location: c.location,
       badge: c.badge || "",
       image_url: c.image_url || "",
-      story: c.story,
+      show_overlay_text: c.show_overlay_text !== false,
+      story: c.story || "",
       target_amount: c.target_amount,
       days_left: c.days_left,
       is_urgent: c.is_urgent,
@@ -680,14 +683,25 @@ export default function AdminCampaignsPage() {
           </div>
 
           <Textarea
-            label="Cerita & Deskripsi Penyaluran"
+            label="Cerita & Deskripsi Penyaluran (Opsional)"
             rows={4}
             value={form.story}
             onChange={(e) => setForm({ ...form, story: e.target.value })}
-            required
+            placeholder="Boleh dikosongkan apabila informasi program sudah cukup jelas pada poster/gambar kampanye..."
           />
 
           <div className="flex flex-wrap gap-4">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.show_overlay_text}
+                onChange={(e) =>
+                  setForm({ ...form, show_overlay_text: e.target.checked })
+                }
+                className="rounded accent-nu-green"
+              />
+              <span>Tampilkan badge/teks di atas gambar kampanye</span>
+            </label>
             <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
               <input
                 type="checkbox"

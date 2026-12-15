@@ -4,7 +4,6 @@ import React, { useEffect } from "react";
 import {
   CheckCircle2,
   HeartHandshake,
-  Sparkles,
   UserCheck,
   X,
 } from "lucide-react";
@@ -32,7 +31,7 @@ export function DonorAuthFeedbackModal() {
 
   const isLogin = authPopupNotice.type === "login";
   const isRegister = authPopupNotice.type === "register";
-  const displayName = authPopupNotice.donorName?.trim() || "Sahabat ZIS";
+  const displayName = authPopupNotice.donorName?.trim() || "Donatur";
 
   return (
     <div
@@ -44,16 +43,16 @@ export function DonorAuthFeedbackModal() {
     >
       <div
         key={authPopupNotice.id}
-        className="popup-card-living w-full max-w-[360px] bg-white rounded-3xl overflow-hidden text-center"
+        className="popup-card-living w-full max-w-[360px] bg-white rounded-2xl overflow-hidden text-center"
         onClick={(e) => e.stopPropagation()}
       >
         <div
           className={`relative px-6 pt-6 pb-4 ${
             isLogin
-              ? "bg-gradient-to-b from-emerald-50 via-emerald-50/40 to-white"
+              ? "bg-emerald-50/70"
               : isRegister
-              ? "bg-gradient-to-b from-amber-50 via-emerald-50/40 to-white"
-              : "bg-gradient-to-b from-slate-100 via-emerald-50/25 to-white"
+              ? "bg-amber-50/70"
+              : "bg-slate-50"
           }`}
         >
           <button
@@ -76,12 +75,12 @@ export function DonorAuthFeedbackModal() {
               }
             >
               <div
-                className={`popup-icon-float w-16 h-16 rounded-2xl flex items-center justify-center shadow-md ${
+                className={`popup-icon-float w-16 h-16 rounded-2xl flex items-center justify-center shadow-sm ${
                   isLogin
-                    ? "bg-gradient-to-br from-nu-green to-nu-green-light text-white"
+                    ? "bg-nu-green text-white"
                     : isRegister
-                    ? "bg-gradient-to-br from-cta-amber to-nu-green text-white"
-                    : "bg-gradient-to-br from-slate-700 to-nu-green-dark text-white"
+                    ? "bg-cta-amber text-white"
+                    : "bg-slate-800 text-white"
                 }`}
               >
                 {isLogin ? (
@@ -95,27 +94,9 @@ export function DonorAuthFeedbackModal() {
             </div>
           </div>
 
-          <div className="mt-3.5">
-            <span
-              className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                isRegister
-                  ? "bg-amber-100 text-cta-amber-hover"
-                  : isLogin
-                  ? "bg-emerald-100 text-nu-green"
-                  : "bg-slate-200/80 text-slate-700"
-              }`}
-            >
-              <Sparkles className="w-3 h-3" />
-              {isLogin
-                ? "Berhasil Masuk Akun"
-                : isRegister
-                ? "Akun Baru Aktif"
-                : "Sesi Berakhir"}
-            </span>
-          </div>
         </div>
 
-        <div className="px-6 pb-5 space-y-3.5">
+        <div className="px-6 pt-3 pb-5 space-y-3.5">
           <div className="space-y-1">
             <h3 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 leading-snug">
               {isLogin
@@ -128,7 +109,7 @@ export function DonorAuthFeedbackModal() {
               {isLogin
                 ? "Assalamu'alaikum! Anda kini terhubung ke akun donatur resmi NU Care-LAZISNU Kabupaten Jombang."
                 : isRegister
-                ? `Terima kasih ${displayName}, akun Sahabat ZIS Anda berhasil dibuat dan langsung aktif digunakan.`
+                ? `Terima kasih ${displayName}, akun donatur Anda berhasil dibuat dan aktif.`
                 : "Terima kasih atas kebaikan dan kepercayaan Anda bersama NU Care-LAZISNU Jombang. Sampai jumpa kembali!"}
             </p>
           </div>
@@ -154,10 +135,10 @@ export function DonorAuthFeedbackModal() {
           <div
             className={`popup-timer-bar h-full w-full ${
               isRegister
-                ? "bg-gradient-to-r from-nu-green via-nu-green-light to-cta-amber"
+                ? "bg-cta-amber"
                 : isLogin
-                ? "bg-gradient-to-r from-nu-green to-nu-green-light"
-                : "bg-gradient-to-r from-slate-500 to-nu-green"
+                ? "bg-nu-green"
+                : "bg-slate-600"
             }`}
           />
         </div>

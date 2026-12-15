@@ -23,14 +23,11 @@ export default function ProgramPage() {
 
   return (
     <div className="flex-1 p-4 space-y-4">
-      <div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-          ZAKAT, INFAQ, SEDEKAH (ZIS)
-        </span>
-        <h2 className="font-heading font-bold text-base text-slate-900">
-          Layanan &amp; Program ZIS LAZISNU Jombang
-        </h2>
-        <p className="text-xs text-slate-500">
+      <div className="space-y-1">
+        <h1 className="font-heading font-bold text-lg text-slate-900 leading-snug">
+          Layanan ZIS LAZISNU Jombang
+        </h1>
+        <p className="text-sm text-slate-600">
           Pilihan layanan Zakat Fitrah, Zakat Maal, Sedekah, dan Fidyah resmi PCNU Jombang.
         </p>
       </div>
@@ -40,23 +37,25 @@ export default function ProgramPage() {
           <Link
             key={s.slug}
             href={`/zis/${s.slug}`}
-            className="zis-card group flex items-center gap-3 p-4 rounded-2xl"
+            className="zis-card group flex items-center gap-3.5 p-4 rounded-2xl"
           >
-            <div className="zis-icon-wrap shrink-0 relative z-10">
-              <ZisBagIcon variant={toBagVariant(s.slug)} className="w-11 h-11 relative z-10" />
+            <div className="zis-icon-wrap shrink-0">
+              <ZisBagIcon variant={toBagVariant(s.slug)} className="w-12 h-12" />
             </div>
-            <div className="flex-1 min-w-0 relative z-10">
-              <h3 className="font-heading font-bold text-sm text-slate-900 group-hover:text-nu-green transition-colors">
+            <div className="flex-1 min-w-0">
+              <h2 className="font-heading font-bold text-[15px] text-slate-900 group-hover:text-nu-green transition-colors">
                 {s.name}
-              </h3>
-              <p className="text-xs text-slate-600 mt-0.5">{s.short_description}</p>
+              </h2>
+              <p className="text-xs sm:text-[13px] text-slate-600 mt-0.5 leading-relaxed">
+                {s.short_description}
+              </p>
               {s.nisab_info && (
-                <p className="text-[11px] font-semibold text-nu-green mt-1.5">
+                <p className="text-xs font-semibold text-nu-green mt-1.5">
                   {s.nisab_info}
                 </p>
               )}
             </div>
-            <ArrowRight className="w-4 h-4 text-nu-green shrink-0 relative z-10 transition-transform duration-300 group-hover:translate-x-1" />
+            <ArrowRight className="w-5 h-5 text-nu-green shrink-0 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.4} />
           </Link>
         ))}
       </div>

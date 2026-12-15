@@ -90,14 +90,11 @@ export default function KontakPage() {
   return (
     <div className="flex-1 p-4 pb-24 space-y-4">
       <div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-          Layanan Pengunjung • NU Care-LAZISNU Jombang
-        </span>
-        <h2 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 mt-0.5">
-          Kontak &amp; Tanggapan
-        </h2>
+        <h1 className="font-heading font-bold text-lg text-slate-900">
+          Hubungi Kami
+        </h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Hubungi sekretariat kami, kirim pesan langsung, atau pantau tanggapan resmi Admin.
+          Hubungi sekretariat kami, kirim pesan langsung, atau pantau tanggapan Admin.
         </p>
       </div>
 

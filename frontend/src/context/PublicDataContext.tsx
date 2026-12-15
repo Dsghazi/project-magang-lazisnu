@@ -40,9 +40,9 @@ interface PublicDataContextValue {
   isApiConnected: boolean;
   selectedCategory: string;
   setSelectedCategory: (cat: string) => void;
-  detailCampaign: CampaignItem | null;
+  homeSearchQuery: string;
+  setHomeSearchQuery: (value: string) => void;
   openCampaignDetail: (campaignOrSlug: CampaignItem | string) => void;
-  closeCampaignDetail: () => void;
   checkoutCampaign: CampaignItem | null;
   checkoutPresetAmount: number;
   checkoutOptions: CheckoutOptions | null;
@@ -117,8 +117,8 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const [data, setData] = useState<PublicBootstrapData>(LAZISNU_FALLBACK_DATA);
   const [isApiConnected, setIsApiConnected] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState("Semua");
+  const [homeSearchQuery, setHomeSearchQuery] = useState("");
 
-  const [detailCampaign, setDetailCampaign] = useState<CampaignItem | null>(null);
   const [checkoutCampaign, setCheckoutCampaign] = useState<CampaignItem | null>(null);
   const [checkoutPresetAmount, setCheckoutPresetAmount] = useState<number>(50000);
   const [checkoutOptions, setCheckoutOptions] = useState<CheckoutOptions | null>(null);
@@ -262,13 +262,16 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
 
   const openCampaignDetail = useCallback(
     (campaignOrSlug: CampaignItem | string) => {
-      const found = findCampaign(campaignOrSlug);
-      if (found) setDetailCampaign(found);
+      const targetSlug =
+        typeof campaignOrSlug === "string"
+          ? campaignOrSlug
+          : campaignOrSlug.slug;
+      if (targetSlug) {
+        router.push(`/kampanye/${encodeURIComponent(targetSlug)}`);
+      }
     },
-    [findCampaign]
+    [router]
   );
-
-  const closeCampaignDetail = useCallback(() => setDetailCampaign(null), []);
 
   const openCheckout = useCallback(
     (
@@ -276,13 +279,13 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       presetAmount?: number,
       options?: CheckoutOptions
     ) => {
-      const target = findCampaign(campaignOrSlug || detailCampaign || undefined);
+      const target = findCampaign(campaignOrSlug);
       if (!target) return;
       setCheckoutCampaign(target);
       setCheckoutPresetAmount(presetAmount && presetAmount >= 10000 ? presetAmount : 50000);
       setCheckoutOptions(options || null);
     },
-    [detailCampaign, findCampaign]
+    [findCampaign]
   );
 
   const closeCheckout = useCallback(() => {
@@ -366,7 +369,10 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         zisServiceName: item.zis_service_name ?? null,
         donorSalutation: item.donor_salutation ?? null,
         amount: item.amount,
+        baseAmount: item.base_amount ?? item.amount,
+        uniqueCode: item.unique_code ?? 0,
         donorName: item.donor_name,
+        donorNpwz: item.donor_npwz ?? res.data.donor?.npwz ?? null,
         donorEmail: item.donor_email ?? null,
         methodId: item.method_id,
         methodName: item.method_name,
@@ -472,7 +478,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       }
 
       if (nextLiked) {
-        showToast("Aamiin Ya Rabbal Alamin 🤲", "success");
+        showToast("Aamiin, terima kasih atas doa Anda.", "success");
         if (isApiConnected && /^\d+$/.test(prayerId)) {
           api.incrementPrayerAamiin(prayerId).catch(() => {});
         }
@@ -532,7 +538,10 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         zisServiceName: res.data.zis_service_name ?? payload.zisServiceName ?? null,
         donorSalutation: res.data.donor_salutation ?? payload.donorSalutation ?? null,
         amount: res.data.amount,
+        baseAmount: res.data.base_amount ?? payload.amount,
+        uniqueCode: res.data.unique_code ?? 0,
         donorName: res.data.donor_name,
+        donorNpwz: res.data.donor_npwz ?? donorAccount?.npwz ?? null,
         donorEmail: res.data.donor_email ?? payload.donorEmail ?? null,
         methodId: res.data.method_id ?? method.id,
         methodName: res.data.method_name,
@@ -549,11 +558,10 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       setMyDonations((prev) => [record, ...prev]);
       setCheckoutCampaign(null);
       setCheckoutOptions(null);
-      setDetailCampaign(null);
       if (!payload.skipReceiptModal) setReceiptRecord(record);
       return record;
     },
-    [data.payment_methods, isApiConnected]
+    [data.payment_methods, donorAccount?.npwz, isApiConnected]
   );
 
   const confirmDonationPayment = useCallback(
@@ -629,9 +637,9 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         isApiConnected,
         selectedCategory,
         setSelectedCategory,
-        detailCampaign,
+        homeSearchQuery,
+        setHomeSearchQuery,
         openCampaignDetail,
-        closeCampaignDetail,
         checkoutCampaign,
         checkoutPresetAmount,
         checkoutOptions,

@@ -37,35 +37,29 @@ function DaftarContent() {
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div className="min-w-0">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-nu-green flex items-center gap-1.5">
-            <Link href="/" className="hover:underline">
-              BERANDA
-            </Link>
-            <span className="text-slate-300">/</span>
-            <span>DAFTAR DONATUR</span>
-          </div>
-          <h2 className="font-heading font-extrabold text-lg sm:text-xl text-slate-900 leading-tight">
+          <h1 className="font-heading font-bold text-lg text-slate-900 leading-tight">
             Daftar Akun Donatur
-          </h2>
+          </h1>
+          <p className="text-xs text-slate-500">NU Care-LAZISNU Kab. Jombang</p>
         </div>
       </div>
 
-      <div className="rounded-2xl living-emerald-surface text-white p-4 shadow-sm flex items-start gap-3">
-        <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+      <div className="rounded-xl bg-nu-green text-white p-4 flex items-start gap-3">
+        <div className="w-9 h-9 rounded-lg bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
           <ShieldCheck className="w-5 h-5 text-amber-300" />
         </div>
         <div className="min-w-0 space-y-0.5">
           <p className="font-heading font-bold text-xs sm:text-sm">
-            Sahabat ZIS NU Care-LAZISNU Jombang
+            Akun Donatur NU Care-LAZISNU Jombang
           </p>
           <p className="text-[11px] text-emerald-100 leading-relaxed">
-            Satu akun untuk memantau seluruh riwayat zakat, infak, sedekah, serta
-            mengunduh Bukti Setor Zakat (BSZ) resmi.
+            Satu akun untuk memantau riwayat zakat, infak, sedekah, Kartu NPWZ, serta
+            mengunduh Bukti Setor Zakat (BSZ).
           </p>
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5">
         <DonorRegisterForm
           onSuccess={() => router.replace(safeRedirect)}
           loginHref={loginHref}

@@ -51,6 +51,12 @@ export function ReceiptModal() {
             <span className="text-slate-500">Muzakki / Donatur:</span>
             <strong className="text-slate-800">{receiptRecord.donorName}</strong>
           </div>
+          {receiptRecord.donorNpwz && (
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Nomor NPWZ:</span>
+              <strong className="font-mono text-nu-green">{receiptRecord.donorNpwz}</strong>
+            </div>
+          )}
           <div className="flex justify-between gap-2">
             <span className="text-slate-500">Program:</span>
             <span className="text-slate-800 text-right max-w-[200px]">
@@ -63,8 +69,14 @@ export function ReceiptModal() {
               {receiptRecord.methodName}
             </span>
           </div>
+          {Number(receiptRecord.uniqueCode || 0) > 0 && (
+            <div className="flex justify-between gap-2 text-[11px] text-slate-500">
+              <span>Kode Unik Verifikasi:</span>
+              <span>+ Rp {receiptRecord.uniqueCode}</span>
+            </div>
+          )}
           <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
-            <span className="font-bold text-slate-700">Nominal Sah:</span>
+            <span className="font-bold text-slate-700">Total Transfer:</span>
             <strong className="text-base text-nu-green">
               {formatRupiah(receiptRecord.amount)}
             </strong>

@@ -128,15 +128,15 @@ function CheckoutModalInner({
       onClick={closeCheckout}
     >
       <div
-        className="w-full max-w-[480px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up"
+        className="w-full max-w-[480px] bg-white rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between bg-white">
           <div>
-            <span className="text-[10px] font-bold text-nu-green uppercase tracking-wider">
-              Formulir Tunaikan ZIS • NU Care-LAZISNU Jombang
-            </span>
-            <h3 className="font-heading font-extrabold text-sm text-slate-900">
+            <p className="text-xs font-semibold text-nu-green">
+              Isi Data Donasi
+            </p>
+            <h3 className="font-heading font-bold text-sm text-slate-900">
               {serviceLabel}
             </h3>
           </div>
@@ -154,10 +154,7 @@ function CheckoutModalInner({
           <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
             <div className="flex items-start justify-between gap-2 text-xs">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-                  Kategori Layanan
-                </span>
-                <p className="font-heading font-extrabold text-sm text-slate-900">
+                <p className="font-heading font-bold text-sm text-slate-900">
                   {serviceLabel}
                 </p>
                 {checkoutOptions?.note && (
@@ -197,7 +194,7 @@ function CheckoutModalInner({
           </div>
 
           <div className="space-y-3">
-            <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-500">
+            <h4 className="font-heading font-bold text-xs text-slate-700">
               Data Muzakki / Donatur
             </h4>
 
@@ -312,9 +309,9 @@ function CheckoutModalInner({
           </div>
 
           <div className="space-y-2">
-            <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <h4 className="font-heading font-bold text-xs text-slate-700 flex items-center gap-1.5">
               <CreditCard className="w-3.5 h-3.5 text-nu-green" />
-              Pilih Rekening Bank / QRIS Resmi
+              Metode Pembayaran Resmi
             </h4>
             <PaymentMethodSelector
               methods={data.payment_methods}
@@ -323,14 +320,18 @@ function CheckoutModalInner({
             />
           </div>
 
-          <div className="pt-1 sticky bottom-0 bg-white pb-1">
+          <div className="pt-1 sticky bottom-0 bg-white pb-1 space-y-2">
+            <p className="text-[11px] text-slate-500 text-center leading-snug">
+              Nominal akan ditambahkan <strong>kode unik 3 digit</strong> otomatis untuk
+              mempermudah verifikasi transfer Anda.
+            </p>
             <button
               type="submit"
               disabled={submitting || amount < 10000}
-              className="w-full bg-cta-amber hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition"
+              className="w-full bg-cta-amber hover:bg-cta-amber-hover disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              Tunaikan &amp; Lihat Instruksi ({selectedMethod?.badge})
+              Lanjut Pembayaran ({selectedMethod?.badge})
             </button>
           </div>
         </form>

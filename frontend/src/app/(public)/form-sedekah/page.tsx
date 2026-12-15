@@ -381,7 +381,10 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
         `Alhamdulillah, transaksi ${activeMeta.label} berhasil dibuat.`,
         "success"
       );
-      router.push(`/donasi-saya/${encodeURIComponent(record.trxId)}`);
+      const accessQuery = record.accessKey
+        ? `?access_key=${encodeURIComponent(record.accessKey)}`
+        : "";
+      router.push(`/donasi-saya/${encodeURIComponent(record.trxId)}${accessQuery}`);
     } finally {
       setSubmitting(false);
     }
@@ -398,27 +401,27 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-            ZAKAT, INFAQ, SEDEKAH (ZIS) • NU CARE-LAZISNU JOMBANG
-          </span>
-          <h2 className="font-heading font-extrabold text-base text-slate-900 leading-tight">
-            Formulir Tunaikan {activeMeta.label}
-          </h2>
+          <h1 className="font-heading font-bold text-lg text-slate-900 leading-tight">
+            Tunaikan {activeMeta.label}
+          </h1>
+          <p className="text-xs text-slate-500 mt-0.5">
+            NU Care-LAZISNU Kab. Jombang
+          </p>
         </div>
       </div>
 
-      <div className="bg-gradient-to-br from-nu-green-dark to-nu-green text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
-        <div className="shrink-0 bg-white/95 rounded-2xl p-1.5 shadow-sm">
+      <div className="bg-nu-green text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
+        <div className="shrink-0 bg-white rounded-2xl p-1 shadow-xs">
           <ZisBagIcon variant={activeMeta.bagVariant} className="w-12 h-12" />
         </div>
         <div className="min-w-0 space-y-1">
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-white/15 px-2 py-0.5 rounded-full">
-            <CheckCircle2 className="w-3 h-3" /> Resmi PCNU Kabupaten Jombang
+          <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/15 px-2.5 py-0.5 rounded-full">
+            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2.4} /> Resmi PCNU Kabupaten Jombang
           </span>
-          <h3 className="font-heading text-base font-extrabold leading-snug">
+          <h3 className="font-heading text-base font-bold leading-snug">
             {activeMeta.label}
           </h3>
-          <p className="text-[11px] text-emerald-100 leading-relaxed">
+          <p className="text-xs text-emerald-100 leading-relaxed">
             {activeMeta.subtitle}
           </p>
         </div>
@@ -471,10 +474,10 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5">
           <div className="flex items-center gap-2">
             <Calculator className="w-4 h-4 text-nu-green" />
-            <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-700">
+            <h4 className="font-heading font-bold text-sm text-slate-900">
               {jenis === "sedekah"
-                ? "Pilihan Nominal Cepat Sedekah"
-                : `Bantu Hitung & Niat ${activeMeta.label}`}
+                ? "Pilihan Nominal Sedekah"
+                : `Hitung & Niat ${activeMeta.label}`}
             </h4>
           </div>
 
@@ -759,12 +762,12 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
         </div>
 
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5">
-          <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-500">
+          <h4 className="font-heading font-bold text-sm text-slate-900">
             Nominal &amp; Data Muzakki / Donatur
           </h4>
 
           <NominalRupiahInput
-            label={`Nominal ${activeMeta.label} (Rp) — Min. Rp 10.000`}
+            label={`Nominal ${activeMeta.label} (Min. Rp 10.000)`}
             value={nominalInput}
             onChange={setNominalInput}
             error={parsedAmount < 10000 ? "Nominal donasi minimal Rp 10.000" : null}
@@ -859,9 +862,9 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
         </div>
 
         <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2.5">
-          <h4 className="font-heading font-bold text-xs uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-            <CreditCard className="w-3.5 h-3.5 text-nu-green" />
-            Nomor Rekening &amp; QRIS Resmi LAZISNU Jombang
+          <h4 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-1.5">
+            <CreditCard className="w-4 h-4 text-nu-green" />
+            Metode Pembayaran Resmi LAZISNU Jombang
           </h4>
 
           <PaymentMethodSelector
@@ -872,19 +875,23 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
         </div>
 
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-emerald-900 font-medium">
-              Total {activeMeta.label}:
+          <div className="flex items-center justify-between text-xs sm:text-sm">
+            <span className="text-emerald-900 font-semibold">
+              Nominal {activeMeta.label}:
             </span>
             <strong className="font-heading text-xl font-extrabold text-nu-green">
               {formatRupiah(parsedAmount)}
             </strong>
           </div>
+          <p className="text-xs text-emerald-900/90 leading-relaxed">
+            Kode unik <strong>3 digit</strong> akan ditambahkan otomatis pada halaman instruksi
+            pembayaran agar transaksi Anda mudah diverifikasi.
+          </p>
 
           <button
             type="submit"
             disabled={submitting || parsedAmount < 10000}
-            className="w-full bg-cta-amber hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
+            className="w-full bg-cta-amber hover:bg-cta-amber-hover disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />

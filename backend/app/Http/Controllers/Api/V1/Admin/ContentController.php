@@ -87,18 +87,24 @@ class ContentController extends BaseApiController
     public function storeBanner(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'tag' => ['required', 'string', 'max:100'],
+            'tag' => ['nullable', 'string', 'max:100'],
             'title' => ['required', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:1000'],
-            'cta_text' => ['required', 'string', 'max:80'],
+            'cta_text' => ['nullable', 'string', 'max:80'],
             'action_type' => ['required', 'string', 'in:campaign,kalkulator,url'],
             'campaign_slug' => ['nullable', 'string', 'max:160'],
-            'cta_link' => ['nullable', 'string', 'max:255'],
-            'bg_gradient' => ['required', 'string', 'max:180'],
+            'cta_link' => ['nullable', 'string', 'max:500'],
+            'bg_gradient' => ['nullable', 'string', 'max:180'],
             'image_url' => ['nullable', 'string', 'max:500'],
+            'show_text' => ['sometimes', 'boolean'],
             'sort_order' => ['integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        $validated['bg_gradient'] = ! empty($validated['bg_gradient'])
+            ? $validated['bg_gradient']
+            : 'from-nu-green-dark to-nu-green';
+        $validated['show_text'] = $validated['show_text'] ?? true;
 
         $banner = Banner::query()->create($validated);
 
@@ -108,18 +114,23 @@ class ContentController extends BaseApiController
     public function updateBanner(Request $request, Banner $banner): JsonResponse
     {
         $validated = $request->validate([
-            'tag' => ['required', 'string', 'max:100'],
+            'tag' => ['nullable', 'string', 'max:100'],
             'title' => ['required', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:1000'],
-            'cta_text' => ['required', 'string', 'max:80'],
+            'cta_text' => ['nullable', 'string', 'max:80'],
             'action_type' => ['required', 'string', 'in:campaign,kalkulator,url'],
             'campaign_slug' => ['nullable', 'string', 'max:160'],
-            'cta_link' => ['nullable', 'string', 'max:255'],
-            'bg_gradient' => ['required', 'string', 'max:180'],
+            'cta_link' => ['nullable', 'string', 'max:500'],
+            'bg_gradient' => ['nullable', 'string', 'max:180'],
             'image_url' => ['nullable', 'string', 'max:500'],
+            'show_text' => ['sometimes', 'boolean'],
             'sort_order' => ['integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        if (empty($validated['bg_gradient'])) {
+            $validated['bg_gradient'] = 'from-nu-green-dark to-nu-green';
+        }
 
         $banner->update($validated);
 

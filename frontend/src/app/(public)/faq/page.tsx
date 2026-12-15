@@ -76,14 +76,11 @@ export default function FaqPage() {
   return (
     <div className="flex-1 p-4 pb-24 space-y-4">
       <div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-          Pusat Bantuan • NU Care-LAZISNU Jombang
-        </span>
-        <h2 className="font-heading font-extrabold text-base sm:text-lg text-slate-900 mt-0.5">
-          Pertanyaan yang Sering Diajukan (FAQ)
-        </h2>
+        <h1 className="font-heading font-bold text-lg text-slate-900">
+          Bantuan &amp; FAQ
+        </h1>
         <p className="text-xs text-slate-500 mt-0.5">
-          Panduan lengkap layanan ZIS, akun donatur, Bukti Setor Zakat (BSZ), dan transparansi.
+          Informasi layanan ZIS, akun donatur, Bukti Setor Zakat (BSZ), dan penyaluran.
         </p>
       </div>
 
@@ -111,7 +108,7 @@ export default function FaqPage() {
           {groupedFaqs.map(([categoryTitle, items]) => (
             <section key={categoryTitle} className="space-y-2.5">
               <div className="flex items-center justify-between gap-2 px-0.5">
-                <h3 className="font-heading font-bold text-xs uppercase tracking-wider text-nu-green">
+                <h3 className="font-heading font-bold text-sm text-nu-green">
                   {categoryTitle}
                 </h3>
                 <span className="text-[10px] font-semibold text-slate-400 shrink-0">

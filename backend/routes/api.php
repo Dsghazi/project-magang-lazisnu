@@ -38,9 +38,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/contact', [PublicPortalController::class, 'storeContactMessage']);
         Route::post('/donors/register', [PublicPortalController::class, 'registerDonor']);
         Route::post('/donors/login', [PublicPortalController::class, 'loginDonor'])->middleware('throttle:15,1');
+        Route::get('/npwz/verify/{npwz}', [PublicPortalController::class, 'verifyNpwz']);
 
         Route::middleware('auth:sanctum')->prefix('donors')->group(function () {
             Route::get('/me', [PublicPortalController::class, 'donorMe']);
+            Route::post('/npwz/issue', [PublicPortalController::class, 'issueDonorNpwz']);
             Route::put('/profile', [PublicPortalController::class, 'updateDonorProfile']);
             Route::put('/password', [PublicPortalController::class, 'updateDonorPassword']);
             Route::post('/logout', [PublicPortalController::class, 'logoutDonor']);

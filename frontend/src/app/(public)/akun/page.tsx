@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  BadgeCheck,
   CheckCircle2,
   ChevronRight,
   Eye,
@@ -210,16 +211,14 @@ function AkunContent() {
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div className="min-w-0">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-            Pengaturan Akun • LAZISNU Jombang
-          </span>
-          <h2 className="font-heading font-extrabold text-lg text-slate-900 leading-tight">
+          <h1 className="font-heading font-bold text-lg text-slate-900 leading-tight">
             Profil &amp; Komitmen Saya
-          </h2>
+          </h1>
+          <p className="text-xs text-slate-500">Pengaturan Akun Donatur</p>
         </div>
       </div>
 
-      <div className="living-emerald-surface text-white rounded-3xl p-4 sm:p-5 shadow-md ring-1 ring-white/15 space-y-4">
+      <div className="living-emerald-surface text-white rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-12 h-12 rounded-2xl bg-white/20 border border-white/30 font-heading font-extrabold text-lg flex items-center justify-center shrink-0 shadow-inner">
             {avatarInitial}
@@ -247,12 +246,21 @@ function AkunContent() {
                 <Phone className="w-3 h-3 shrink-0 opacity-80" />
                 <span className="truncate">{donorAccount.phone}</span>
               </p>
+              {donorAccount.npwz && (
+                <Link
+                  href="/npwz"
+                  className="inline-flex items-center gap-1.5 mt-1 text-xs font-mono font-bold text-amber-200 hover:text-white underline-offset-2 hover:underline"
+                >
+                  <BadgeCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span>{donorAccount.npwz}</span>
+                </Link>
+              )}
             </div>
           </div>
         </div>
 
         <div className="rounded-2xl bg-white/12 border border-white/15 p-3.5 space-y-2">
-          <div className="flex items-center justify-between gap-2 text-[11px]">
+          <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-emerald-100">
               Komitmen Bulan {currentMonthLabel}
             </span>
@@ -261,7 +269,7 @@ function AkunContent() {
                 {commitmentPct}%
               </span>
             ) : (
-              <span className="text-[10px] bg-white/15 px-2 py-0.5 rounded-full text-emerald-100">
+              <span className="text-[11px] bg-white/15 px-2 py-0.5 rounded-full text-emerald-100">
                 Belum diatur
               </span>
             )}
@@ -269,7 +277,7 @@ function AkunContent() {
 
           <div className="w-full h-2 rounded-full bg-black/20 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-300 to-amber-500 transition-all duration-700"
+              className="h-full rounded-full bg-amber-400 transition-all duration-700"
               style={{ width: `${savedCommitment > 0 ? commitmentPct : 0}%` }}
             />
           </div>
@@ -292,7 +300,7 @@ function AkunContent() {
 
       <form
         onSubmit={handleProfileSave}
-        className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-4"
+        className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 space-y-4"
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
@@ -437,7 +445,7 @@ function AkunContent() {
 
       <form
         onSubmit={handlePasswordSave}
-        className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3.5"
+        className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 space-y-3.5"
       >
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
           <KeyRound className="w-4 h-4 text-nu-green shrink-0" />
@@ -533,7 +541,25 @@ function AkunContent() {
         </button>
       </form>
 
-      <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-3 space-y-2">
+      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-3 space-y-2">
+        <Link
+          href="/npwz"
+          className="w-full px-3.5 py-3 rounded-2xl bg-amber-50/80 hover:bg-amber-50 border border-amber-200/80 flex items-center gap-3 transition"
+        >
+          <div className="w-9 h-9 rounded-xl bg-cta-amber text-white flex items-center justify-center shrink-0">
+            <BadgeCheck className="w-4 h-4" strokeWidth={2.4} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="font-heading font-bold text-xs text-slate-900">
+              Kartu NPWZ Digital Saya
+            </p>
+            <p className="text-[11px] text-slate-600 truncate">
+              {donorAccount.npwz || "Lihat & cetak Nomor Pokok Wajib Zakat resmi"}
+            </p>
+          </div>
+          <ChevronRight className="w-4 h-4 text-cta-amber shrink-0" />
+        </Link>
+
         <Link
           href="/donasi-saya"
           className="w-full px-3.5 py-3 rounded-2xl bg-emerald-50/70 hover:bg-emerald-50 border border-emerald-100 flex items-center gap-3 transition"

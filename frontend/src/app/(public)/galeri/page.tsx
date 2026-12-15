@@ -53,13 +53,10 @@ export default function GaleriPage() {
   return (
     <div className="flex-1 p-4 pb-24 space-y-4">
       <div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-          Publikasi NU Care-LAZISNU Jombang
-        </span>
-        <h2 className="font-heading font-bold text-base text-slate-900">
+        <h1 className="font-heading font-bold text-lg text-slate-900">
           Galeri Foto &amp; Video Penyaluran
-        </h2>
-        <p className="text-xs text-slate-500">
+        </h1>
+        <p className="text-xs text-slate-500 mt-0.5">
           Dokumentasi aksi sosial dan penyaluran ZIS NU Care-LAZISNU Kabupaten Jombang.
         </p>
       </div>

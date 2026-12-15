@@ -9,6 +9,7 @@ import type {
   ApiResponse,
   AuthSession,
   BannerItem,
+  CampaignItem,
   ContactMessageItem,
   DashboardSummary,
   DonorAccountStats,
@@ -17,6 +18,7 @@ import type {
   GalleryItem,
   ImpactStatisticItem,
   NewsCategoryItem,
+  NpwzVerificationResult,
   OrganizationMemberItem,
   PermissionGroup,
   PermissionItem,
@@ -143,6 +145,9 @@ export const api = {
 
   getPublicBootstrap: () => request<PublicBootstrapData>("/public/bootstrap"),
 
+  getPublicCampaign: (slug: string) =>
+    request<CampaignItem>(`/public/campaigns/${encodeURIComponent(slug)}`),
+
   getPublicSettings: () =>
     request<{ settings: Record<string, string>; zakat_config: ZakatConfig }>(
       "/public/settings"
@@ -177,7 +182,10 @@ export const api = {
       zis_service_name?: string | null;
       donor_salutation?: "Bapak" | "Ibu" | "Saudara" | "Saudari" | null;
       amount: number;
+      base_amount?: number;
+      unique_code?: number;
       donor_name: string;
+      donor_npwz?: string | null;
       donor_email?: string | null;
       method_id?: string;
       method_name: string;
@@ -207,7 +215,10 @@ export const api = {
       zis_service_name?: string | null;
       donor_salutation?: "Bapak" | "Ibu" | "Saudara" | "Saudari" | null;
       amount: number;
+      base_amount?: number;
+      unique_code?: number;
       donor_name: string;
+      donor_npwz?: string | null;
       donor_email?: string | null;
       method_id?: string;
       method_name: string;
@@ -295,6 +306,8 @@ export const api = {
         name: string;
         email?: string | null;
         phone: string;
+        npwz?: string | null;
+        npwz_registered_at?: string | null;
         address?: string | null;
         monthly_donation_amount?: number | null;
       };
@@ -327,7 +340,10 @@ export const api = {
         zis_service_name?: string | null;
         donor_salutation?: "Bapak" | "Ibu" | "Saudara" | "Saudari" | null;
         amount: number;
+        base_amount?: number;
+        unique_code?: number;
         donor_name: string;
+        donor_npwz?: string | null;
         donor_email?: string | null;
         method_id?: string;
         method_name: string;
@@ -372,6 +388,21 @@ export const api = {
       method: "POST",
       donorAuth: true,
     }),
+
+  issueDonorNpwz: () =>
+    request<{
+      npwz: string;
+      npwz_registered_at?: string | null;
+      donor: DonorProfile;
+    }>("/public/donors/npwz/issue", {
+      method: "POST",
+      donorAuth: true,
+    }),
+
+  verifyNpwz: (npwz: string) =>
+    request<NpwzVerificationResult>(
+      `/public/npwz/verify/${encodeURIComponent(npwz.trim().toUpperCase())}`
+    ),
 
   login: (email: string, password: string) =>
     request<AuthSession>("/auth/login", {
@@ -611,7 +642,8 @@ export const api = {
     location: string;
     badge?: string;
     image_url?: string;
-    story: string;
+    show_overlay_text?: boolean;
+    story?: string;
     target_amount: number;
     days_left: number;
     is_urgent?: boolean;
@@ -632,7 +664,8 @@ export const api = {
       location: string;
       badge?: string;
       image_url?: string;
-      story: string;
+      show_overlay_text?: boolean;
+      story?: string;
       target_amount: number;
       days_left: number;
       is_urgent?: boolean;
@@ -834,15 +867,16 @@ export const api = {
     request<null>(`/admin/content/members/${id}`, { method: "DELETE", auth: true }),
 
   createAdminBanner: (body: {
-    tag: string;
+    tag?: string;
     title: string;
     subtitle?: string;
-    cta_text: string;
+    cta_text?: string;
     action_type: "campaign" | "kalkulator" | "url";
     campaign_slug?: string;
     cta_link?: string;
-    bg_gradient: string;
+    bg_gradient?: string;
     image_url?: string | null;
+    show_text?: boolean;
     sort_order: number;
     is_active?: boolean;
   }) =>
@@ -855,15 +889,16 @@ export const api = {
   updateAdminBanner: (
     id: number | string,
     body: {
-      tag: string;
+      tag?: string;
       title: string;
       subtitle?: string;
-      cta_text: string;
+      cta_text?: string;
       action_type: "campaign" | "kalkulator" | "url";
       campaign_slug?: string;
       cta_link?: string;
-      bg_gradient: string;
+      bg_gradient?: string;
       image_url?: string | null;
+      show_text?: boolean;
       sort_order: number;
       is_active?: boolean;
     }

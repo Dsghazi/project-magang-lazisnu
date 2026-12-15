@@ -58,12 +58,12 @@ export default function ProfilPage() {
   return (
     <div className="flex-1 p-4 space-y-4">
       <div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
-          Tentang Kami • NU Care-LAZISNU Jombang
-        </span>
-        <h2 className="font-heading font-bold text-base text-slate-900">
+        <h1 className="font-heading font-bold text-lg text-slate-900">
           Profil, Visi-Misi &amp; Struktur Organisasi
-        </h2>
+        </h1>
+        <p className="text-xs text-slate-500 mt-0.5">
+          NU Care-LAZISNU Kabupaten Jombang
+        </p>
       </div>
 
       {tentang && (
@@ -111,8 +111,8 @@ export default function ProfilPage() {
           <p className="text-[11px] text-slate-500 flex items-center gap-1.5">
             <Award className="w-3.5 h-3.5 text-cta-amber shrink-0" />
             <span>
-              Susunan Pengurus LAZISNU PCNU Kab. Jombang • SK No.
-              826/PC.01/A.II.01.25/1620/10/2026
+              Susunan Pengurus LAZISNU PCNU Kab. Jombang (SK No.
+              826/PC.01/A.II.01.25/1620/10/2026)
             </span>
           </p>
         </div>

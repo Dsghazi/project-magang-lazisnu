@@ -221,6 +221,7 @@ function AdminDonorsContent() {
     const headers = [
       "No",
       "ID Donatur",
+      "Nomor NPWZ",
       "Nama Lengkap",
       "Email",
       "No. HP / WhatsApp",
@@ -239,6 +240,7 @@ function AdminDonorsContent() {
       return [
         idx + 1,
         d.id,
+        d.npwz || "-",
         d.name,
         d.email || "-",
         formatPhoneForCsv(d.phone),
@@ -523,12 +525,12 @@ function AdminDonorsContent() {
     const detailRows: ExcelRow[] = [
       {
         variant: "title",
-        mergeAcross: 12,
+        mergeAcross: 13,
         cells: ["DAFTAR DONATUR TERDAFTAR — NU CARE-LAZISNU JOMBANG"],
       },
       {
         variant: "meta",
-        mergeAcross: 12,
+        mergeAcross: 13,
         cells: [`Tanggal Ekspor: ${formatDateTime(new Date().toISOString())} | ${filterInfo}`],
       },
       { variant: "blank", cells: [] },
@@ -537,6 +539,7 @@ function AdminDonorsContent() {
         cells: [
           "No",
           "ID Donatur",
+          "Nomor NPWZ",
           "Nama Lengkap",
           "Email",
           "No. HP / WhatsApp",
@@ -557,6 +560,7 @@ function AdminDonorsContent() {
           cells: [
             { value: idx + 1, format: "number", align: "center" },
             { value: d.id, format: "number", align: "center" },
+            d.npwz || "-",
             d.name,
             d.email || "-",
             d.phone || "-",
@@ -574,6 +578,7 @@ function AdminDonorsContent() {
       {
         variant: "total",
         cells: [
+          "",
           "",
           "",
           `TOTAL (${pageRecap.totalCount} donatur)`,
@@ -599,7 +604,7 @@ function AdminDonorsContent() {
           name: "Daftar Donatur",
           rows: detailRows,
           freezeRow: 4,
-          autoFilterRange: "A4:M4",
+          autoFilterRange: "A4:N4",
         },
       ]
     );
@@ -762,7 +767,7 @@ function AdminDonorsContent() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Cari nama donatur, email, nomor HP/WA, atau alamat..."
+              placeholder="Cari nama donatur, NPWZ, email, nomor HP/WA, atau alamat..."
               className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-nu-green"
             />
           </div>
@@ -798,6 +803,11 @@ function AdminDonorsContent() {
                     <tr key={d.id} className="hover:bg-slate-50/70 transition">
                       <td className="py-3 px-4">
                         <p className="font-bold text-slate-900">{d.name}</p>
+                        {d.npwz && (
+                          <p className="font-mono text-[11px] font-bold text-nu-green mt-0.5">
+                            {d.npwz}
+                          </p>
+                        )}
                         <p className="text-[11px] text-slate-500">
                           {d.email || (
                             <span className="italic text-slate-400">Tanpa akun email</span>
@@ -920,6 +930,12 @@ function AdminDonorsContent() {
         {selectedDonor && (
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+              <div>
+                <p className="text-[11px] text-slate-500">Nomor NPWZ</p>
+                <p className="font-mono font-bold text-nu-green mt-0.5">
+                  {selectedDonor.npwz || "Belum diterbitkan"}
+                </p>
+              </div>
               <div>
                 <p className="text-[11px] text-slate-500">Nomor HP / WhatsApp</p>
                 <p className="font-bold text-slate-900 mt-0.5">{selectedDonor.phone || "-"}</p>

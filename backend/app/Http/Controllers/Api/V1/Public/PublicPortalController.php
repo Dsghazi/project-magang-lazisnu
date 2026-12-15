@@ -291,6 +291,17 @@ class PublicPortalController extends BaseApiController
             $invoiceNumber = 'BSZ-JBG-'.random_int(100000, 999999);
         }
 
+        if ($authUser && ! $authUser->npwz) {
+            $authUser->forceFill([
+                'npwz' => User::generateNpwz($authUser->id),
+                'npwz_registered_at' => now(),
+            ])->save();
+        }
+
+        $baseAmount = (int) $validated['amount'];
+        $uniqueCode = $this->generateUniqueTransferCode($baseAmount);
+        $totalAmount = $baseAmount + $uniqueCode;
+
         $donation = Donation::query()->create([
             'invoice_number' => $invoiceNumber,
             'campaign_id' => $campaign->id,
@@ -303,7 +314,9 @@ class PublicPortalController extends BaseApiController
             'is_anonymous' => $isAnon,
             'donor_whatsapp' => $donorPhone,
             'donor_email' => $donorEmail,
-            'amount' => $validated['amount'],
+            'amount' => $totalAmount,
+            'base_amount' => $baseAmount,
+            'unique_code' => $uniqueCode,
             'payment_method' => $method['id'],
             'payment_method_name' => $method['name'],
             'prayer' => $validated['prayer'] ?? null,
@@ -311,14 +324,20 @@ class PublicPortalController extends BaseApiController
             'status' => 'pending',
         ]);
 
+        if ($authUser) {
+            $donation->setRelation('user', $authUser);
+        }
+
         ActivityLogger::record(
             action: 'public_donation',
             module: 'donations',
-            description: "Donasi masuk {$invoiceNumber} sebesar Rp ".number_format($donation->amount, 0, ',', '.')." untuk ".($donation->zis_service_name ?: $campaign->title).".",
+            description: "Donasi masuk {$invoiceNumber} sebesar Rp ".number_format($donation->amount, 0, ',', '.')." (kode unik {$uniqueCode}) untuk ".($donation->zis_service_name ?: $campaign->title).".",
             subject: $donation,
             properties: [
                 'invoice_number' => $invoiceNumber,
                 'amount' => $donation->amount,
+                'base_amount' => $baseAmount,
+                'unique_code' => $uniqueCode,
                 'campaign_slug' => $campaign->slug,
                 'zis_type' => $donation->zis_type,
             ],
@@ -330,7 +349,7 @@ class PublicPortalController extends BaseApiController
 
     public function showDonation(Request $request, string $invoiceNumber): JsonResponse
     {
-        $donation = Donation::query()->with('campaign')->where('invoice_number', $invoiceNumber)->first();
+        $donation = Donation::query()->with(['campaign', 'user:id,npwz'])->where('invoice_number', $invoiceNumber)->first();
         if (! $donation) {
             return $this->error('Transaksi donasi tidak ditemukan.', 404);
         }
@@ -364,7 +383,7 @@ class PublicPortalController extends BaseApiController
 
     public function confirmPayment(Request $request, string $invoiceNumber): JsonResponse
     {
-        $donation = Donation::query()->with('campaign')->where('invoice_number', $invoiceNumber)->first();
+        $donation = Donation::query()->with(['campaign', 'user:id,npwz'])->where('invoice_number', $invoiceNumber)->first();
         if (! $donation) {
             return $this->error('Transaksi donasi tidak ditemukan.', 404);
         }
@@ -458,6 +477,33 @@ class PublicPortalController extends BaseApiController
             && hash_equals($donation->access_key_hash, hash('sha256', $providedKey));
     }
 
+    private function generateUniqueTransferCode(int $baseAmount): int
+    {
+        $usedCodes = Donation::query()
+            ->where('status', 'pending')
+            ->where('base_amount', $baseAmount)
+            ->where('created_at', '>=', now()->subHours(48))
+            ->pluck('unique_code')
+            ->filter()
+            ->map(fn ($v) => (int) $v)
+            ->all();
+
+        for ($attempt = 0; $attempt < 40; $attempt++) {
+            $candidate = random_int(101, 999);
+            if (! in_array($candidate, $usedCodes, true)) {
+                return $candidate;
+            }
+        }
+
+        for ($code = 101; $code <= 999; $code++) {
+            if (! in_array($code, $usedCodes, true)) {
+                return $code;
+            }
+        }
+
+        return random_int(101, 999);
+    }
+
     private function transformPublicDonation(
         Donation $donation,
         ?Campaign $campaign,
@@ -475,7 +521,10 @@ class PublicPortalController extends BaseApiController
             'zis_service_name' => $donation->zis_service_name,
             'donor_salutation' => $donation->donor_salutation,
             'amount' => $donation->amount,
+            'base_amount' => $donation->base_amount ?? $donation->amount,
+            'unique_code' => (int) ($donation->unique_code ?? 0),
             'donor_name' => $donation->donor_name,
+            'donor_npwz' => $donation->user?->npwz,
             'is_anonymous' => $donation->is_anonymous,
             'donor_email' => $donation->donor_email,
             'method_id' => $donation->payment_method,
@@ -600,6 +649,11 @@ class PublicPortalController extends BaseApiController
             'password' => Hash::make($validated['password'] ?? Str::random(24)),
         ]);
 
+        $donor->forceFill([
+            'npwz' => User::generateNpwz($donor->id),
+            'npwz_registered_at' => now(),
+        ])->save();
+
         $token = $createAccount ? $donor->createToken('donor-web')->plainTextToken : null;
 
         return $this->success([
@@ -609,6 +663,8 @@ class PublicPortalController extends BaseApiController
                 'name' => $donor->name,
                 'email' => $createAccount ? $donor->email : null,
                 'phone' => $donor->phone,
+                'npwz' => $donor->npwz,
+                'npwz_registered_at' => $donor->npwz_registered_at?->toISOString(),
                 'address' => $donor->address,
                 'monthly_donation_amount' => $donor->monthly_donation_amount,
             ],
@@ -646,7 +702,12 @@ class PublicPortalController extends BaseApiController
         }
 
         $token = $user->createToken('donor-web')->plainTextToken;
-        $user->forceFill(['last_login_at' => now()])->save();
+        $updates = ['last_login_at' => now()];
+        if (! $user->npwz) {
+            $updates['npwz'] = User::generateNpwz($user->id);
+            $updates['npwz_registered_at'] = now();
+        }
+        $user->forceFill($updates)->save();
 
         return $this->success([
             'token' => $token,
@@ -660,6 +721,13 @@ class PublicPortalController extends BaseApiController
         $donor = $request->user();
         if ($donor->user_type !== 'donor') {
             return $this->error('Akses khusus akun donatur.', 403);
+        }
+
+        if (! $donor->npwz) {
+            $donor->forceFill([
+                'npwz' => User::generateNpwz($donor->id),
+                'npwz_registered_at' => now(),
+            ])->save();
         }
 
         $donorDonationsQuery = Donation::query()
@@ -692,7 +760,8 @@ class PublicPortalController extends BaseApiController
             ->whereIn('id', $donations->pluck('id'))
             ->update(['user_id' => $donor->id]);
 
-        $formattedDonations = $donations->map(function (Donation $d) use ($paymentMethods) {
+        $formattedDonations = $donations->map(function (Donation $d) use ($paymentMethods, $donor) {
+            $d->setRelation('user', $donor);
             $method = collect($paymentMethods)->firstWhere('id', $d->payment_method) ?? $paymentMethods[0];
             return $this->transformPublicDonation($d, $d->campaign, $method);
         })->values();
@@ -702,6 +771,78 @@ class PublicPortalController extends BaseApiController
             'stats' => $donorStats,
             'donations' => $formattedDonations,
         ], 'Profil donatur berhasil dimuat.');
+    }
+
+    public function issueDonorNpwz(Request $request): JsonResponse
+    {
+        $donor = $request->user();
+        if ($donor->user_type !== 'donor') {
+            return $this->error('Akses khusus akun donatur.', 403);
+        }
+
+        if (! $donor->npwz) {
+            $donor->forceFill([
+                'npwz' => User::generateNpwz($donor->id),
+                'npwz_registered_at' => now(),
+            ])->save();
+
+            ActivityLogger::record(
+                action: 'issue_npwz',
+                module: 'donors',
+                description: "Menerbitkan NPWZ {$donor->npwz} untuk muzakki {$donor->name}.",
+                user: $donor,
+                subject: $donor,
+                request: $request,
+            );
+        }
+
+        return $this->success([
+            'npwz' => $donor->npwz,
+            'npwz_registered_at' => $donor->npwz_registered_at?->toISOString(),
+            'donor' => $this->transformDonor($donor),
+        ], 'Nomor Pokok Wajib Zakat (NPWZ) Anda telah aktif.');
+    }
+
+    public function verifyNpwz(string $npwz): JsonResponse
+    {
+        $normalized = strtoupper(trim($npwz));
+        $donor = User::query()
+            ->where('user_type', 'donor')
+            ->where('npwz', $normalized)
+            ->first();
+
+        if (! $donor) {
+            return $this->error('Nomor NPWZ tidak ditemukan pada basis data NU Care-LAZISNU Kabupaten Jombang.', 404);
+        }
+
+        $verifiedQuery = Donation::query()
+            ->where('user_id', $donor->id)
+            ->where('status', 'verified');
+
+        return $this->success([
+            'valid' => true,
+            'npwz' => $donor->npwz,
+            'masked_name' => $this->maskDonorName($donor->name),
+            'is_active' => (bool) $donor->is_active,
+            'registered_at' => ($donor->npwz_registered_at ?? $donor->created_at)?->translatedFormat('d F Y'),
+            'registered_year' => ($donor->npwz_registered_at ?? $donor->created_at)?->format('Y'),
+            'verified_transactions' => (clone $verifiedQuery)->count(),
+            'institution' => 'NU Care-LAZISNU PCNU Kabupaten Jombang',
+        ], 'NPWZ terdaftar dan sah.');
+    }
+
+    private function maskDonorName(string $name): string
+    {
+        $words = preg_split('/\s+/', trim($name)) ?: [];
+        $masked = array_map(function (string $word): string {
+            $len = mb_strlen($word);
+            if ($len <= 2) {
+                return mb_substr($word, 0, 1).'*';
+            }
+            return mb_substr($word, 0, 2).str_repeat('*', min(5, $len - 2));
+        }, $words);
+
+        return implode(' ', $masked);
     }
 
     public function updateDonorProfile(Request $request): JsonResponse
@@ -828,6 +969,8 @@ class PublicPortalController extends BaseApiController
             'name' => $donor->name,
             'email' => $donor->email,
             'phone' => $donor->phone,
+            'npwz' => $donor->npwz,
+            'npwz_registered_at' => $donor->npwz_registered_at?->toISOString(),
             'address' => $donor->address,
             'monthly_donation_amount' => $donor->monthly_donation_amount,
             'created_at' => $donor->created_at?->toISOString(),
@@ -850,7 +993,8 @@ class PublicPortalController extends BaseApiController
             'urgent' => $c->is_urgent,
             'badge' => $c->badge ?? 'Terverifikasi',
             'image' => $c->image_url,
-            'story' => $c->story,
+            'show_overlay_text' => (bool) ($c->show_overlay_text ?? true),
+            'story' => $c->story ?? '',
             'updates' => $c->updates->map(fn ($u) => [
                 'date' => $u->published_at?->translatedFormat('d M Y'),
                 'title' => $u->title,
