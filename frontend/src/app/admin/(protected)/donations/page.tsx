@@ -952,8 +952,15 @@ function AdminDonationsContent() {
                         <span className="text-[10px] text-slate-400">Belum konfirmasi</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap font-heading font-extrabold text-slate-900">
-                      {formatRupiah(d.amount)}
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <p className="font-heading font-extrabold text-slate-900">
+                        {formatRupiah(d.amount)}
+                      </p>
+                      {(d.unique_code ?? 0) > 0 && (
+                        <p className="text-[10px] text-slate-500 mt-0.5">
+                          Donasi {formatRupiah(d.base_amount ?? d.amount)} + kode {d.unique_code}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <Badge
@@ -1075,11 +1082,27 @@ function AdminDonationsContent() {
                   </strong>
                 </div>
                 <div>
-                  <span className="text-slate-500">Nominal:</span>{" "}
+                  <span className="text-slate-500">Total Donasi / Transfer:</span>{" "}
                   <strong className="text-base text-nu-green">
                     {formatRupiah(selected.amount)}
                   </strong>
                 </div>
+                {(selected.unique_code ?? 0) > 0 && (
+                  <>
+                    <div>
+                      <span className="text-slate-500">Nominal Donasi:</span>{" "}
+                      <strong className="text-slate-900">
+                        {formatRupiah(selected.base_amount ?? selected.amount)}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Kode Unik Transfer:</span>{" "}
+                      <strong className="text-cta-amber-hover">
+                        +{selected.unique_code}
+                      </strong>
+                    </div>
+                  </>
+                )}
               </div>
 
               {selected.prayer && (
