@@ -8,8 +8,8 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // This follow-up migration also covers installations that already ran
-        // the previous reservation migration before QRIS was included.
+        // Backfill pending QRIS/custom bank transactions created before the
+        // QRIS unique-code rule was activated. Safe to run after migration 000002.
         $cutoff = now()->subHours(48);
 
         DB::table('donations')
@@ -46,7 +46,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        // Existing reservations may have been reused by transactions created
-        // after this migration, so they must not be deleted on rollback.
+        // Do not delete reservations: they may have been reused by new donations.
     }
 };
