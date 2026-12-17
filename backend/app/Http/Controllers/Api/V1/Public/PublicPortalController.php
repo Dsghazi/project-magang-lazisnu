@@ -536,12 +536,13 @@ class PublicPortalController extends BaseApiController
             || $hasQrisImage
             || str_contains($methodName, 'qris');
 
-        $isBankTransfer = in_array($methodId, ['bsi', 'bri', 'mandiri', 'bca'], true)
-            || str_contains($methodName, 'bank')
+        $isBankTransfer = str_contains($methodName, 'bank')
             || str_contains($methodName, 'transfer')
             || str_contains($methodBadge, 'transfer');
 
-        return $isQris || $isBankTransfer;
+        return in_array($methodId, self::UNIQUE_CODE_PAYMENT_METHODS, true)
+            || $isQris
+            || $isBankTransfer;
     }
 
     private function generateUniqueTransferCode(int $baseAmount): int
