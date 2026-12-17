@@ -694,6 +694,8 @@ function AdminDonationsContent() {
           "",
           "",
           "",
+          "",
+          "",
         ],
       },
     ];
@@ -706,7 +708,7 @@ function AdminDonationsContent() {
           name: "Rincian Transaksi",
           rows: detailRows,
           freezeRow: 4,
-          autoFilterRange: "A4:P4",
+          autoFilterRange: "A4:R4",
         },
       ]
     );
