@@ -27,7 +27,7 @@ class ContentController extends BaseApiController
     public function updateProfile(Request $request, string $sectionKey): JsonResponse
     {
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
+            'title' => [$request->boolean('show_text', true) ? 'required' : 'nullable', 'string', 'max:255'],
             'content' => ['required', 'string'],
         ]);
 
@@ -88,12 +88,25 @@ class ContentController extends BaseApiController
     {
         $validated = $request->validate([
             'tag' => ['nullable', 'string', 'max:100'],
-            'title' => ['required', 'string', 'max:255'],
+            'title' => [$request->boolean('show_text', true) ? 'required' : 'nullable', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:1000'],
             'cta_text' => ['nullable', 'string', 'max:80'],
             'action_type' => ['required', 'string', 'in:campaign,kalkulator,url'],
             'campaign_slug' => ['nullable', 'string', 'max:160'],
-            'cta_link' => ['nullable', 'string', 'max:500'],
+            'cta_link' => ['nullable', 'string', 'max:500', function ($attribute, $value, $fail) {
+                if ($value === null || trim((string) $value) === '') {
+                    return;
+                }
+
+                $link = trim((string) $value);
+                $isInternalPath = str_starts_with($link, '/') && ! str_starts_with($link, '//');
+                $isSecureExternalUrl = filter_var($link, FILTER_VALIDATE_URL)
+                    && strtolower((string) parse_url($link, PHP_URL_SCHEME)) === 'https';
+
+                if (! $isInternalPath && ! $isSecureExternalUrl) {
+                    $fail('Link banner harus berupa path internal (contoh: /npwz) atau URL HTTPS yang valid.');
+                }
+            }],
             'bg_gradient' => ['nullable', 'string', 'max:180'],
             'image_url' => ['nullable', 'string', 'max:500'],
             'show_text' => ['sometimes', 'boolean'],
@@ -115,12 +128,25 @@ class ContentController extends BaseApiController
     {
         $validated = $request->validate([
             'tag' => ['nullable', 'string', 'max:100'],
-            'title' => ['required', 'string', 'max:255'],
+            'title' => [$request->boolean('show_text', true) ? 'required' : 'nullable', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:1000'],
             'cta_text' => ['nullable', 'string', 'max:80'],
             'action_type' => ['required', 'string', 'in:campaign,kalkulator,url'],
             'campaign_slug' => ['nullable', 'string', 'max:160'],
-            'cta_link' => ['nullable', 'string', 'max:500'],
+            'cta_link' => ['nullable', 'string', 'max:500', function ($attribute, $value, $fail) {
+                if ($value === null || trim((string) $value) === '') {
+                    return;
+                }
+
+                $link = trim((string) $value);
+                $isInternalPath = str_starts_with($link, '/') && ! str_starts_with($link, '//');
+                $isSecureExternalUrl = filter_var($link, FILTER_VALIDATE_URL)
+                    && strtolower((string) parse_url($link, PHP_URL_SCHEME)) === 'https';
+
+                if (! $isInternalPath && ! $isSecureExternalUrl) {
+                    $fail('Link banner harus berupa path internal (contoh: /npwz) atau URL HTTPS yang valid.');
+                }
+            }],
             'bg_gradient' => ['nullable', 'string', 'max:180'],
             'image_url' => ['nullable', 'string', 'max:500'],
             'show_text' => ['sometimes', 'boolean'],
