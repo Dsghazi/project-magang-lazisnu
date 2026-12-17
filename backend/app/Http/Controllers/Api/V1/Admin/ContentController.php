@@ -27,7 +27,7 @@ class ContentController extends BaseApiController
     public function updateProfile(Request $request, string $sectionKey): JsonResponse
     {
         $validated = $request->validate([
-            'title' => [$request->boolean('show_text', true) ? 'required' : 'nullable', 'string', 'max:255'],
+            'title' => ['required', 'string', 'max:255'],
             'content' => ['required', 'string'],
         ]);
 
@@ -92,7 +92,7 @@ class ContentController extends BaseApiController
             'subtitle' => ['nullable', 'string', 'max:1000'],
             'cta_text' => ['nullable', 'string', 'max:80'],
             'action_type' => ['required', 'string', 'in:campaign,kalkulator,url'],
-            'campaign_slug' => ['nullable', 'string', 'max:160'],
+            'campaign_slug' => [$request->input('action_type') === 'campaign' ? 'required' : 'nullable', 'string', 'max:160', 'exists:campaigns,slug'],
             'cta_link' => ['nullable', 'string', 'max:500', function ($attribute, $value, $fail) {
                 if ($value === null || trim((string) $value) === '') {
                     return;
@@ -126,13 +126,14 @@ class ContentController extends BaseApiController
 
     public function updateBanner(Request $request, Banner $banner): JsonResponse
     {
+        $showText = $request->boolean('show_text', (bool) $banner->show_text);
         $validated = $request->validate([
             'tag' => ['nullable', 'string', 'max:100'],
-            'title' => [$request->boolean('show_text', true) ? 'required' : 'nullable', 'string', 'max:255'],
+            'title' => [$showText ? 'required' : 'nullable', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:1000'],
             'cta_text' => ['nullable', 'string', 'max:80'],
             'action_type' => ['required', 'string', 'in:campaign,kalkulator,url'],
-            'campaign_slug' => ['nullable', 'string', 'max:160'],
+            'campaign_slug' => [$request->input('action_type') === 'campaign' ? 'required' : 'nullable', 'string', 'max:160', 'exists:campaigns,slug'],
             'cta_link' => ['nullable', 'string', 'max:500', function ($attribute, $value, $fail) {
                 if ($value === null || trim((string) $value) === '') {
                     return;
