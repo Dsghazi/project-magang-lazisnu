@@ -525,8 +525,10 @@ class PublicPortalController extends BaseApiController
 
         // A database unique index on total_amount prevents duplicate totals
         // even when two donation requests arrive at the same time.
-        for ($attempt = 0; $attempt < 900; $attempt++) {
-            $candidate = random_int(100, 999);
+        $startCode = random_int(100, 999);
+        for ($offset = 0; $offset < 900; $offset++) {
+            // Walk every 3-digit value once from a randomized starting point.
+            $candidate = 100 + (($startCode - 100 + $offset) % 900);
             $totalAmount = $baseAmount + $candidate;
             $now = now();
 
