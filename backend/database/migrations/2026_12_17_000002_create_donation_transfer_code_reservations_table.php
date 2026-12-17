@@ -22,7 +22,7 @@ return new class extends Migration
         // request cannot reuse a nominal that is awaiting payment.
         $cutoff = now()->subHours(48);
         DB::table('donations')
-            ->whereIn('payment_method', ['bsi', 'bri', 'mandiri', 'bca'])
+            ->whereIn('payment_method', ['qris', 'bsi', 'bri', 'mandiri', 'bca'])
             ->where('status', 'pending')
             ->where('created_at', '>=', $cutoff)
             ->orderBy('id')
