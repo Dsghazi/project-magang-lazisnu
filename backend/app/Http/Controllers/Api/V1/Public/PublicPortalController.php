@@ -29,7 +29,7 @@ use Illuminate\Validation\ValidationException;
 
 class PublicPortalController extends BaseApiController
 {
-    private const BANK_TRANSFER_METHODS = ['bsi', 'bri', 'mandiri', 'bca'];
+    private const UNIQUE_CODE_PAYMENT_METHODS = ['qris', 'bsi', 'bri', 'mandiri', 'bca'];
 
     private const PAYMENT_METHODS = [
         [
@@ -304,10 +304,10 @@ class PublicPortalController extends BaseApiController
         }
 
         $baseAmount = (int) $validated['amount'];
-        $isBankTransfer = in_array($method['id'], self::BANK_TRANSFER_METHODS, true);
+        $requiresUniqueCode = $this->requiresUniquePaymentCode($method);
 
-        // Reserve the total bank-transfer amount atomically with the donation.
-        // QRIS does not need a manual transfer code.
+        // Reserve the total amount atomically for QRIS and bank transfers.
+        // Manual/offline payment methods intentionally receive no unique code.
         [$donation, $uniqueCode, $totalAmount] = DB::transaction(function () use (
             $invoiceNumber,
             $campaign,
@@ -320,10 +320,10 @@ class PublicPortalController extends BaseApiController
             $donorPhone,
             $donorEmail,
             $baseAmount,
-            $isBankTransfer,
+            $requiresUniqueCode,
             $method
         ) {
-            $uniqueCode = $isBankTransfer
+            $uniqueCode = $requiresUniqueCode
                 ? $this->generateUniqueTransferCode($baseAmount)
                 : 0;
             $totalAmount = $baseAmount + $uniqueCode;
@@ -350,7 +350,7 @@ class PublicPortalController extends BaseApiController
                 'status' => 'pending',
             ]);
 
-            if ($isBankTransfer) {
+            if ($requiresUniqueCode) {
                 DB::table('donation_transfer_code_reservations')
                     ->where('total_amount', $totalAmount)
                     ->whereNull('donation_id')
@@ -514,6 +514,17 @@ class PublicPortalController extends BaseApiController
         return $providedKey !== ''
             && $donation->access_key_hash !== null
             && hash_equals($donation->access_key_hash, hash('sha256', $providedKey));
+    }
+
+    private function requiresUniquePaymentCode(array $method): bool
+    {
+        $methodId = strtolower(trim((string) ($method['id'] ?? '')));
+        $methodName = strtolower(trim((string) ($method['name'] ?? '')));
+        $hasQrisImage = ! empty($method['qr_image']);
+
+        return in_array($methodId, self::UNIQUE_CODE_PAYMENT_METHODS, true)
+            || $hasQrisImage
+            || str_contains($methodName, 'qris');
     }
 
     private function generateUniqueTransferCode(int $baseAmount): int
