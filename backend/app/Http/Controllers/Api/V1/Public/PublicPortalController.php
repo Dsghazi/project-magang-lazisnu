@@ -860,8 +860,19 @@ class PublicPortalController extends BaseApiController
         }
 
         $verifiedQuery = Donation::query()
-            ->where('user_id', $donor->id)
-            ->where('status', 'verified');
+            ->where('status', 'verified')
+            ->where(function ($query) use ($donor) {
+                $query->where('user_id', $donor->id);
+
+                // Include legacy verified donations recorded before account linking,
+                // but never claim a transaction already owned by another account.
+                if ($donor->email && ! str_ends_with($donor->email, '@donatur.lazisnujombang.local')) {
+                    $query->orWhere(function ($legacy) use ($donor) {
+                        $legacy->whereNull('user_id')
+                            ->where('donor_email', $donor->email);
+                    });
+                }
+            });
 
         return $this->success([
             'valid' => true,
