@@ -49,7 +49,7 @@ Untuk error validasi (`422`), belum login (`401`), atau ditolak hak akses (`403`
 | `GET` | `/public/contact-responses` | Publik | Daftar pesan kontak yang telah dibalas admin dan ditandai `is_public = true` |
 | `POST` | `/public/contact` | Publik | Mengirim pesan dari halaman kontak pengunjung |
 
-**Aturan nominal donasi:** kode unik 3 digit ditambahkan untuk pembayaran QRIS dan transfer rekening bank (BSI, BRI, Mandiri, dan BCA). Pembayaran manual/offline tidak mendapat kode unik. Total nominal yang dibayar adalah `base_amount + unique_code`; sesuai aturan bisnis klien, nilai `amount` (termasuk kode unik) ikut dihitung dalam total donasi dan laporan. Total nominal pembayaran QRIS/bank yang masih berlaku direservasi di database selama 48 jam agar tidak dipakai oleh transaksi QRIS/bank lain. Untuk QRIS statis, donatur harus memasukkan total nominal tersebut secara tepat setelah memindai kode QR.
+**Aturan nominal donasi:** kode unik 3 digit ditambahkan untuk pembayaran QRIS dan transfer rekening bank (BSI, BRI, Mandiri, BCA, atau rekening bank yang dikonfigurasi admin). Pembayaran manual/offline/tunai tidak mendapat kode unik. Total nominal yang dibayar adalah `base_amount + unique_code`; sesuai aturan bisnis klien, nilai `amount` (termasuk kode unik) ikut dihitung dalam total donasi dan laporan. Total nominal pembayaran QRIS/bank yang masih berlaku direservasi di database selama 48 jam agar tidak dipakai oleh transaksi QRIS/bank lain. Untuk QRIS statis, donatur harus memasukkan total nominal tersebut secara tepat setelah memindai kode QR.
 
 ---
 
