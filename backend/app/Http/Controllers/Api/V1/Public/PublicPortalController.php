@@ -251,7 +251,7 @@ class PublicPortalController extends BaseApiController
             'zis_type' => ['nullable', 'string', 'in:zakat_fitrah,zakat_maal,sedekah,fidyah'],
             'zis_service_name' => ['nullable', 'string', 'max:120'],
             'amount' => ['required', 'integer', 'min:10000'],
-            'payment_method' => ['required', 'string', 'in:qris,bsi,bri,mandiri,bca'],
+            'payment_method' => ['required', 'string', 'max:40'],
             'donor_salutation' => ['nullable', 'string', 'in:Bapak,Ibu,Saudara,Saudari'],
             'donor_name' => ['nullable', 'string', 'max:150'],
             'is_anonymous' => ['sometimes', 'boolean'],
@@ -520,11 +520,28 @@ class PublicPortalController extends BaseApiController
     {
         $methodId = strtolower(trim((string) ($method['id'] ?? '')));
         $methodName = strtolower(trim((string) ($method['name'] ?? '')));
+        $methodBadge = strtolower(trim((string) ($method['badge'] ?? '')));
         $hasQrisImage = ! empty($method['qr_image']);
 
-        return in_array($methodId, self::UNIQUE_CODE_PAYMENT_METHODS, true)
+        // Explicit manual/offline/cash channels never receive a transfer code.
+        foreach (['manual', 'offline', 'tunai', 'cash'] as $excluded) {
+            if (str_contains($methodId, $excluded)
+                || str_contains($methodName, $excluded)
+                || str_contains($methodBadge, $excluded)) {
+                return false;
+            }
+        }
+
+        $isQris = $methodId === 'qris'
             || $hasQrisImage
             || str_contains($methodName, 'qris');
+
+        $isBankTransfer = in_array($methodId, ['bsi', 'bri', 'mandiri', 'bca'], true)
+            || str_contains($methodName, 'bank')
+            || str_contains($methodName, 'transfer')
+            || str_contains($methodBadge, 'transfer');
+
+        return $isQris || $isBankTransfer;
     }
 
     private function generateUniqueTransferCode(int $baseAmount): int
