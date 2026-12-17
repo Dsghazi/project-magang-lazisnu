@@ -269,8 +269,10 @@ class PublicPortalController extends BaseApiController
             ?? Campaign::query()->where('status', 'active')->firstOrFail();
 
         $paymentMethods = $this->resolvePaymentMethods();
-        $method = collect($paymentMethods)->firstWhere('id', $validated['payment_method'])
-            ?? $paymentMethods[0];
+        $method = collect($paymentMethods)->firstWhere('id', $validated['payment_method']);
+        if (! $method) {
+            return $this->error('Metode pembayaran yang dipilih sedang tidak tersedia.', 422);
+        }
 
         $authUser = $request->user('sanctum');
         if ($authUser && $authUser->user_type !== 'donor') {
