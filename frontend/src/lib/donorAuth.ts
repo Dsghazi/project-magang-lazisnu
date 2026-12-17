@@ -13,12 +13,24 @@ export interface LocalDonorAccountRecord {
   monthly_donation_amount?: number | null;
 }
 
+const AUTH_ROUTE_PREFIXES = [
+  "/masuk",
+  "/daftar",
+  "/donatur/login",
+  "/donatur/register",
+];
+
 export function resolveSafeRedirect(
   raw: string | null,
-  fallback = "/donasi-saya"
+  fallback = "/"
 ): string {
   if (raw && raw.startsWith("/") && !raw.startsWith("//")) {
-    return raw;
+    const isAuthRoute = AUTH_ROUTE_PREFIXES.some(
+      (prefix) => raw === prefix || raw.startsWith(`${prefix}?`) || raw.startsWith(`${prefix}/`)
+    );
+    if (!isAuthRoute) {
+      return raw;
+    }
   }
   return fallback;
 }

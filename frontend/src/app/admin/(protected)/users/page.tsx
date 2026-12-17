@@ -430,6 +430,7 @@ function AdminUsersContent() {
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}
+        closeDisabled={saving}
         title={editingUser ? "Edit Akun Admin" : "Tambah Akun Admin Baru"}
         subtitle="Manajemen Pengguna"
       >

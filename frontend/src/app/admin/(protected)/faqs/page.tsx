@@ -401,6 +401,7 @@ function FaqManagerContent() {
         onClose={() => {
           if (!submitting) setModalOpen(false);
         }}
+        closeDisabled={submitting}
         title={editingFaq ? "Edit FAQ" : "Tambah FAQ Baru"}
         subtitle="Tanya-jawab aktif akan otomatis ditampilkan di halaman FAQ publik."
         maxWidthClass="max-w-xl"

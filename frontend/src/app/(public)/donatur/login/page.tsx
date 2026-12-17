@@ -1,32 +1,31 @@
 "use client";
 
 import React, { Suspense, useEffect } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+<<<<<<< Updated upstream
 import { ArrowLeft, Lock, ShieldCheck } from "lucide-react";
 import { DonorLoginForm } from "@/components/public/DonorLoginForm";
 import { usePublicData } from "@/context/PublicDataContext";
+=======
+>>>>>>> Stashed changes
 import { resolveSafeRedirect } from "@/lib/donorAuth";
 
-function DonaturLoginContent() {
+function LegacyLoginRedirect() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawRedirect = searchParams.get("redirect");
-  const safeRedirect = resolveSafeRedirect(rawRedirect);
-
-  const { donorAccount, donorAuthReady } = usePublicData();
+  const safeRedirect = resolveSafeRedirect(rawRedirect, "/");
 
   useEffect(() => {
-    if (donorAuthReady && donorAccount) {
-      router.replace(safeRedirect);
-    }
-  }, [donorAuthReady, donorAccount, router, safeRedirect]);
-
-  const registerHref = rawRedirect
-    ? `/daftar?redirect=${encodeURIComponent(safeRedirect)}`
-    : "/daftar";
+    const target =
+      rawRedirect && safeRedirect !== "/"
+        ? `/masuk?redirect=${encodeURIComponent(safeRedirect)}`
+        : "/masuk";
+    router.replace(target);
+  }, [rawRedirect, router, safeRedirect]);
 
   return (
+<<<<<<< Updated upstream
     <div className="flex-1 p-4 pb-28 space-y-4">
       <div className="flex items-center gap-2.5">
         <Link
@@ -79,20 +78,24 @@ function DonaturLoginContent() {
           registerHref={registerHref}
         />
       </div>
+=======
+    <div className="p-4 text-xs text-slate-400">
+      Mengalihkan ke halaman Masuk Akun...
+>>>>>>> Stashed changes
     </div>
   );
 }
 
-export default function DonaturLoginPage() {
+export default function DonaturLoginRedirectPage() {
   return (
     <Suspense
       fallback={
         <div className="p-4 text-xs text-slate-400">
-          Memuat halaman masuk akun donatur...
+          Mengalihkan ke halaman Masuk Akun...
         </div>
       }
     >
-      <DonaturLoginContent />
+      <LegacyLoginRedirect />
     </Suspense>
   );
 }

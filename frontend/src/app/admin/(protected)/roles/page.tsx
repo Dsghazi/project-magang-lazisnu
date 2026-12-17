@@ -433,6 +433,7 @@ function RolesContent() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
+        closeDisabled={savingRole}
         title={editingRole ? "Edit Detail Role" : "Buat Role Kustom Baru"}
         subtitle="Role & Permission"
       >

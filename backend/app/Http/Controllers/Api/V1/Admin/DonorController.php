@@ -207,6 +207,12 @@ class DonorController extends BaseApiController
             'name' => $donor->name,
             'email' => $isAutoEmail ? null : $donor->email,
             'phone' => $donor->phone,
+<<<<<<< Updated upstream
+=======
+            'avatar_url' => $donor->avatarUrl(),
+            'npwz' => $donor->npwz,
+            'npwz_registered_at' => $donor->npwz_registered_at?->toISOString(),
+>>>>>>> Stashed changes
             'address' => $donor->address,
             'monthly_donation_amount' => $donor->monthly_donation_amount,
             'is_active' => $donor->is_active,

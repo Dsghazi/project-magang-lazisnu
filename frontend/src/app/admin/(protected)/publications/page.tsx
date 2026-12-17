@@ -555,6 +555,7 @@ export default function AdminPublicationsPage() {
       <Modal
         open={newsModalOpen}
         onClose={() => setNewsModalOpen(false)}
+        closeDisabled={savingNews || uploadingNewsImg}
         title={editingNews ? "Edit Artikel Berita" : "Tulis Artikel Berita Baru"}
         maxWidthClass="max-w-2xl"
       >
@@ -664,6 +665,7 @@ export default function AdminPublicationsPage() {
       <Modal
         open={galleryModalOpen}
         onClose={() => setGalleryModalOpen(false)}
+        closeDisabled={savingGallery || uploadingGalleryImg}
         title={
           editingGallery
             ? `Edit ${galleryForm.type === "photo" ? "Foto" : "Video"}`

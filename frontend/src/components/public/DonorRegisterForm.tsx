@@ -25,14 +25,12 @@ const MONTHLY_PRESETS = [25000, 50000, 100000, 250000];
 
 interface DonorRegisterFormProps {
   onSuccess?: () => void;
-  onSwitchToLogin?: () => void;
   loginHref?: string;
 }
 
 export function DonorRegisterForm({
   onSuccess,
-  onSwitchToLogin,
-  loginHref = "/donatur/login",
+  loginHref = "/masuk",
 }: DonorRegisterFormProps) {
   const { setDonorSession } = usePublicData();
 
@@ -106,8 +104,8 @@ export function DonorRegisterForm({
         ...res.data.donor,
         salutation,
       };
-      onSuccess?.();
       setDonorSession(donorProfile, res.data.token || null, "register");
+      onSuccess?.();
     } catch (err) {
       if (err instanceof ApiError && err.status === 422) {
         setErrorMsg(err.message);
@@ -369,6 +367,7 @@ export function DonorRegisterForm({
 
         <p className="text-xs text-center text-slate-500 pt-2 border-t border-slate-100">
           Sudah punya akun?{" "}
+<<<<<<< Updated upstream
           {onSwitchToLogin ? (
             <button
               type="button"
@@ -385,6 +384,14 @@ export function DonorRegisterForm({
               Masuk
             </Link>
           )}
+=======
+          <Link
+            href={loginHref}
+            className="font-bold text-nu-green hover:underline"
+          >
+            Masuk di sini
+          </Link>
+>>>>>>> Stashed changes
         </p>
       </div>
     </form>

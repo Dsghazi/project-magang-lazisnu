@@ -61,12 +61,8 @@ interface PublicDataContextValue {
   donorStats: DonorAccountStats | null;
   donorAuthReady: boolean;
   isLoggingOut: boolean;
-  donorLoginOpen: boolean;
   openDonorLogin: () => void;
-  closeDonorLogin: () => void;
-  donorRegisterOpen: boolean;
   openDonorRegister: () => void;
-  closeDonorRegister: () => void;
   donorLogoutConfirmOpen: boolean;
   closeDonorLogoutConfirm: () => void;
   confirmDonorLogout: () => void;
@@ -135,8 +131,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const [donorAuthReady, setDonorAuthReady] = useState<boolean>(false);
   const [donorRefreshKey, setDonorRefreshKey] = useState(0);
   const [isLoggingOut, setIsLoggingOut] = useState<boolean>(false);
-  const [donorLoginOpen, setDonorLoginOpen] = useState<boolean>(false);
-  const [donorRegisterOpen, setDonorRegisterOpen] = useState<boolean>(false);
   const [donorLogoutConfirmOpen, setDonorLogoutConfirmOpen] = useState<boolean>(false);
   const [authPopupNotice, setAuthPopupNotice] =
     useState<DonorAuthPopupNotice | null>(null);
@@ -304,15 +298,31 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   }, []);
   const closeReceipt = useCallback(() => setReceiptRecord(null), []);
   const openDonorLogin = useCallback(() => {
-    setDonorRegisterOpen(false);
-    setDonorLoginOpen(true);
-  }, []);
-  const closeDonorLogin = useCallback(() => setDonorLoginOpen(false), []);
+    const shouldCarryRedirect =
+      pathname &&
+      pathname !== "/" &&
+      pathname !== "/masuk" &&
+      pathname !== "/daftar" &&
+      !pathname.startsWith("/donatur/");
+    router.push(
+      shouldCarryRedirect
+        ? `/masuk?redirect=${encodeURIComponent(pathname)}`
+        : "/masuk"
+    );
+  }, [pathname, router]);
   const openDonorRegister = useCallback(() => {
-    setDonorLoginOpen(false);
-    setDonorRegisterOpen(true);
-  }, []);
-  const closeDonorRegister = useCallback(() => setDonorRegisterOpen(false), []);
+    const shouldCarryRedirect =
+      pathname &&
+      pathname !== "/" &&
+      pathname !== "/masuk" &&
+      pathname !== "/daftar" &&
+      !pathname.startsWith("/donatur/");
+    router.push(
+      shouldCarryRedirect
+        ? `/daftar?redirect=${encodeURIComponent(pathname)}`
+        : "/daftar"
+    );
+  }, [pathname, router]);
   const closeDonorLogoutConfirm = useCallback(
     () => setDonorLogoutConfirmOpen(false),
     []
@@ -664,12 +674,8 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         donorStats,
         donorAuthReady,
         isLoggingOut,
-        donorLoginOpen,
         openDonorLogin,
-        closeDonorLogin,
-        donorRegisterOpen,
         openDonorRegister,
-        closeDonorRegister,
         donorLogoutConfirmOpen,
         closeDonorLogoutConfirm,
         confirmDonorLogout,

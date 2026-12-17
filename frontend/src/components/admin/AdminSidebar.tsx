@@ -1,9 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  DialogPortal,
+  useBackdropDismiss,
+  useDialogBehavior,
+} from "@/components/ui/dialog";
 import {
   Building2,
   Calculator,
@@ -83,6 +88,13 @@ export function AdminSidebar({
   onCloseMobile: () => void;
 }) {
   const pathname = usePathname();
+  const drawerRef = useRef<HTMLDivElement>(null);
+
+  useDialogBehavior(mobileOpen, {
+    onClose: onCloseMobile,
+    panelRef: drawerRef,
+  });
+  const backdropProps = useBackdropDismiss(onCloseMobile);
 
   const renderContent = () => (
     <div className="flex flex-col h-full bg-[#0A4D2E] text-white">
@@ -177,17 +189,26 @@ export function AdminSidebar({
 
       {/* Mobile & Tablet Slide-over Drawer */}
       {mobileOpen && (
-        <div
-          className="fixed inset-0 z-50 lg:hidden bg-slate-900/50 backdrop-blur-[1px] flex"
-          onClick={onCloseMobile}
-        >
+        <DialogPortal>
           <div
-            className="w-72 max-w-[82vw] h-full shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
+            data-dialog-root=""
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu navigasi panel administrator"
+            className="popup-backdrop-slow fixed inset-0 z-50 lg:hidden bg-slate-950/55 backdrop-blur-xs flex"
+            {...backdropProps}
           >
-            {renderContent()}
+            <div
+              ref={drawerRef}
+              data-dialog-panel=""
+              tabIndex={-1}
+              className="drawer-slide-left w-72 max-w-[82vw] h-full shadow-2xl focus:outline-none"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {renderContent()}
+            </div>
           </div>
-        </div>
+        </DialogPortal>
       )}
     </>
   );

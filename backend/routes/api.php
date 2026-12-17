@@ -52,6 +52,9 @@ Route::prefix('v1')->group(function () {
         Route::middleware('auth:sanctum')->prefix('donors')->group(function () {
             Route::get('/me', [PublicPortalController::class, 'donorMe']);
             Route::put('/profile', [PublicPortalController::class, 'updateDonorProfile']);
+            Route::post('/profile', [PublicPortalController::class, 'updateDonorProfile']);
+            Route::post('/avatar', [PublicPortalController::class, 'uploadDonorAvatar']);
+            Route::delete('/avatar', [PublicPortalController::class, 'deleteDonorAvatar']);
             Route::put('/password', [PublicPortalController::class, 'updateDonorPassword']);
             Route::post('/logout', [PublicPortalController::class, 'logoutDonor']);
         });

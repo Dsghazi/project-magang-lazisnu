@@ -31,7 +31,6 @@ export default function DonaturProfilPage() {
     myDonations,
     setDonorSession,
     refreshDonorProfile,
-    openDonorLogin,
     logoutDonor,
   } = usePublicData();
 
@@ -51,11 +50,13 @@ export default function DonaturProfilPage() {
             </p>
           </div>
           <div className="flex items-center justify-center gap-2 pt-1">
-            <Button size="sm" onClick={openDonorLogin}>
-              <LogIn className="w-4 h-4" />
-              Masuk
-            </Button>
-            <Link href="/daftar">
+            <Link href="/masuk?redirect=%2Fdonatur%2Fprofil">
+              <Button size="sm">
+                <LogIn className="w-4 h-4" />
+                Masuk
+              </Button>
+            </Link>
+            <Link href="/daftar?redirect=%2Fdonatur%2Fprofil">
               <Button size="sm" variant="outline">
                 <UserPlus className="w-4 h-4" />
                 Daftar Akun

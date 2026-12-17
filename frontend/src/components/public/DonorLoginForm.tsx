@@ -8,15 +8,11 @@ import { api } from "@/lib/api";
 
 interface DonorLoginFormProps {
   onSuccess?: () => void;
-  onNavigateRegister?: () => void;
-  onSwitchToRegister?: () => void;
   registerHref?: string;
 }
 
 export function DonorLoginForm({
   onSuccess,
-  onNavigateRegister,
-  onSwitchToRegister,
   registerHref = "/daftar",
 }: DonorLoginFormProps) {
   const { setDonorSession } = usePublicData();
@@ -46,8 +42,8 @@ export function DonorLoginForm({
       const res = await api.loginDonor({ identifier: trimmed, password });
       setIdentifier("");
       setPassword("");
-      onSuccess?.();
       setDonorSession(res.data.donor, res.data.token, "login");
+      onSuccess?.();
     } catch (err) {
       setErrorMsg(
         err instanceof Error
@@ -147,6 +143,7 @@ export function DonorLoginForm({
       <div className="pt-2 border-t border-slate-100 text-center">
         <p className="text-xs text-slate-500">
           Belum punya akun?{" "}
+<<<<<<< Updated upstream
           {onSwitchToRegister ? (
             <button
               type="button"
@@ -164,6 +161,14 @@ export function DonorLoginForm({
               Daftar di sini
             </Link>
           )}
+=======
+          <Link
+            href={registerHref}
+            className="font-bold text-nu-green hover:underline"
+          >
+            Daftar di sini
+          </Link>
+>>>>>>> Stashed changes
         </p>
       </div>
     </form>

@@ -1,10 +1,19 @@
 "use client";
 
+<<<<<<< Updated upstream
 import React, { useEffect, useState } from "react";
+=======
+import React, { useId, useRef, useState } from "react";
+>>>>>>> Stashed changes
 import { useRouter } from "next/navigation";
 import { CreditCard, Loader2, X } from "lucide-react";
 import { usePublicData, type CheckoutOptions } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
+import {
+  DialogPortal,
+  useBackdropDismiss,
+  useDialogBehavior,
+} from "@/components/ui/dialog";
 import { NominalRupiahInput } from "@/components/public/NominalRupiahInput";
 import { PaymentMethodSelector } from "@/components/public/PaymentMethodSelector";
 import {
@@ -43,6 +52,8 @@ function CheckoutModalInner({
   const router = useRouter();
   const { data, donorAccount, closeCheckout, submitDonation } = usePublicData();
   const { showToast } = useToast();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
   const [amountInput, setAmountInput] = useState<string>(() =>
     formatNominalInput(initialAmount)
@@ -72,6 +83,13 @@ function CheckoutModalInner({
     data.payment_methods[0]?.id || "qris"
   );
   const [submitting, setSubmitting] = useState<boolean>(false);
+
+  useDialogBehavior(true, {
+    onClose: closeCheckout,
+    panelRef,
+    closeDisabled: submitting,
+  });
+  const backdropProps = useBackdropDismiss(closeCheckout, submitting);
 
   const amount = parseNominalInput(amountInput);
   const selectedMethod =
@@ -134,11 +152,9 @@ function CheckoutModalInner({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center"
-      onClick={closeCheckout}
-    >
+    <DialogPortal>
       <div
+<<<<<<< Updated upstream
         className="w-full max-w-[480px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
@@ -151,20 +167,59 @@ function CheckoutModalInner({
             <h3 className="font-heading font-extrabold text-sm text-slate-900">
               {serviceLabel}
             </h3>
+=======
+        data-dialog-root=""
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="popup-backdrop-slow fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+        {...backdropProps}
+      >
+        <div
+          ref={panelRef}
+          data-dialog-panel=""
+          tabIndex={-1}
+          className="popup-card-living w-full max-w-[480px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[92dvh] flex flex-col overflow-hidden border border-slate-200/60 focus:outline-none"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 shrink-0">
+            <span className="w-10 h-1 rounded-full bg-slate-200" />
+>>>>>>> Stashed changes
           </div>
-          <button
-            type="button"
-            onClick={closeCheckout}
-            className="p-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"
-            aria-label="Tutup formulir"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
 
+<<<<<<< Updated upstream
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="p-4 overflow-y-auto space-y-4">
           {/* 1. Ringkasan Layanan & Nominal */}
+=======
+          <div className="px-4 py-3.5 border-b border-slate-100 flex items-start justify-between gap-3 bg-white shrink-0">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-nu-green">
+                Isi Data Donasi
+              </p>
+              <h3
+                id={titleId}
+                className="font-heading font-bold text-sm text-slate-900 leading-snug line-clamp-2"
+              >
+                {serviceLabel}
+              </h3>
+            </div>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={closeCheckout}
+              className="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition shrink-0"
+              aria-label="Tutup formulir"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="p-4 overflow-y-auto overscroll-contain flex-1 min-h-0 space-y-4"
+          >
+>>>>>>> Stashed changes
           <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
             <div className="flex items-start justify-between gap-2 text-xs">
               <div>
@@ -350,8 +405,9 @@ function CheckoutModalInner({
               Tunaikan &amp; Lihat Instruksi ({selectedMethod?.badge})
             </button>
           </div>
-        </form>
+          </form>
+        </div>
       </div>
-    </div>
+    </DialogPortal>
   );
 }

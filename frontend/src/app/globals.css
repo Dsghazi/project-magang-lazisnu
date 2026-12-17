@@ -615,6 +615,190 @@ h4,
   }
 }
 
+<<<<<<< Updated upstream
+=======
+@keyframes drawerSlideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.public-shell-backdrop {
+  background-color: #f2f4f7;
+}
+
+.living-emerald-surface {
+  background-color: var(--nu-green);
+}
+
+.ktb-divider {
+  height: 8px;
+  width: 100%;
+  background-color: #f4f5f7;
+}
+
+.nu-brand-badge {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+  transition: transform 0.25s var(--ease-silk), box-shadow 0.25s ease;
+}
+
+.nu-brand-badge:hover {
+  transform: scale(1.04);
+}
+
+.cta-glow-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.cta-glow-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px -4px rgba(180, 83, 9, 0.42);
+}
+
+.cta-glow-btn:active {
+  transform: scale(0.98);
+}
+
+.quick-icon {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.quick-menu-btn:active .quick-icon {
+  transform: scale(0.95);
+}
+
+.zis-card {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.zis-card:hover {
+  border-color: var(--nu-green);
+  background-color: color-mix(in srgb, var(--nu-green-soft) 45%, #ffffff);
+}
+
+.zis-card:active {
+  transform: scale(0.98);
+}
+
+.zis-card:focus-visible {
+  outline: 2px solid var(--nu-green);
+  outline-offset: 2px;
+}
+
+.zis-icon-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  padding: 2px;
+  transition: transform 0.22s var(--ease-silk);
+}
+
+.zis-card:hover .zis-icon-wrap {
+  transform: scale(1.05);
+}
+
+.cat-pill {
+  white-space: nowrap;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid #e2e8f0;
+  background-color: #ffffff;
+  color: #475569;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.cat-pill:hover {
+  border-color: var(--nu-green);
+  color: var(--nu-green);
+}
+
+.cat-pill.active {
+  background-color: var(--nu-green-soft);
+  color: var(--nu-green);
+  border-color: var(--nu-green);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.progress-fill {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--nu-green);
+  transition: width 0.6s var(--ease-silk);
+}
+
+.animate-slide-up {
+  animation: slideUp 0.28s var(--ease-silk) forwards;
+}
+
+.campaign-card {
+  position: relative;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.campaign-card:hover {
+  border-color: color-mix(in srgb, var(--nu-green) 35%, transparent);
+}
+
+.campaign-card:active {
+  transform: scale(0.99);
+}
+
+.prayer-card {
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.prayer-card:hover {
+  border-color: color-mix(in srgb, var(--nu-green) 28%, transparent);
+  box-shadow: 0 6px 14px -6px rgba(15, 23, 42, 0.08);
+}
+
+.aamiin-btn {
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.aamiin-btn:hover {
+  transform: translateY(-1px);
+}
+
+.aamiin-btn.liked {
+  box-shadow: 0 3px 10px -2px color-mix(in srgb, var(--nu-green) 32%, transparent);
+}
+
+>>>>>>> Stashed changes
 .popup-backdrop-slow {
   animation: popupBackdropFade 0.46s var(--ease-silk) forwards;
 }
@@ -686,9 +870,47 @@ h4,
   animation: popupTimerShrink 3.6s linear forwards;
 }
 
+<<<<<<< Updated upstream
 /* ==========================================================================
    Aksesibilitas: Hormati preferensi pengurangan gerak pengguna
    ========================================================================== */
+=======
+.drawer-slide-left {
+  animation: drawerSlideLeft 0.24s var(--ease-silk) forwards;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  /* Saat dialog terbuka (mis. Detail Transaksi & BSZ), cetak isi dialog saja */
+  body.dialog-open > *:not([data-dialog-root]) {
+    display: none !important;
+  }
+  body.dialog-open [data-dialog-root] {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    padding: 0 !important;
+    background: none !important;
+    backdrop-filter: none !important;
+  }
+  body.dialog-open [data-dialog-panel] {
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  body.dialog-open [data-dialog-panel] * {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+}
+>>>>>>> Stashed changes
 
 @media (prefers-reduced-motion: reduce) {
   .living-emerald-surface,
@@ -704,11 +926,16 @@ h4,
   .animate-slide-up,
   .popup-backdrop-slow,
   .popup-card-living,
+<<<<<<< Updated upstream
   .popup-aura-emerald::before,
   .popup-aura-amber::before,
   .popup-aura-rose::before,
   .popup-icon-float,
   .popup-timer-bar {
+=======
+  .popup-timer-bar,
+  .drawer-slide-left {
+>>>>>>> Stashed changes
     animation: none;
   }
   .zis-card,

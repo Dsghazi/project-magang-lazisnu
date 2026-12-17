@@ -363,6 +363,12 @@ export interface DonorProfile {
   name: string;
   email?: string | null;
   phone: string;
+<<<<<<< Updated upstream
+=======
+  avatar_url?: string | null;
+  npwz?: string | null;
+  npwz_registered_at?: string | null;
+>>>>>>> Stashed changes
   address?: string | null;
   monthly_donation_amount?: number | null;
   created_at?: string | null;
@@ -379,6 +385,12 @@ export interface AdminDonorItem {
   name: string;
   email: string | null;
   phone: string | null;
+<<<<<<< Updated upstream
+=======
+  avatar_url?: string | null;
+  npwz?: string | null;
+  npwz_registered_at?: string | null;
+>>>>>>> Stashed changes
   address: string | null;
   monthly_donation_amount: number | null;
   is_active: boolean;

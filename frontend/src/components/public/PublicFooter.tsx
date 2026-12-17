@@ -68,12 +68,21 @@ export function PublicFooter() {
           </ul>
         </div>
         <div className="space-y-1.5">
+<<<<<<< Updated upstream
           <p className="font-bold text-slate-800">Donasi</p>
           <ul className="space-y-1 text-slate-500">
             <li><Link href="/kampanye" className="hover:text-[#006837]">Kampanye</Link></li>
             <li><Link href="/program" className="hover:text-[#006837]">Program ZIS</Link></li>
             <li><Link href="/donatur/login" className="hover:text-[#006837]">Login Donatur</Link></li>
             <li><Link href="/donatur/register" className="hover:text-[#006837]">Daftar Donatur</Link></li>
+=======
+          <p className="font-semibold text-slate-900">Donasi &amp; NPWZ</p>
+          <ul className="space-y-1.5 text-slate-600">
+            <li><Link href="/kampanye" className="hover:text-nu-green">Program</Link></li>
+            <li><Link href="/npwz" className="hover:text-nu-green">Kartu NPWZ</Link></li>
+            <li><Link href="/masuk" className="hover:text-nu-green">Masuk Donatur</Link></li>
+            <li><Link href="/daftar" className="hover:text-nu-green">Daftar Donatur</Link></li>
+>>>>>>> Stashed changes
           </ul>
         </div>
         <div className="space-y-1.5">

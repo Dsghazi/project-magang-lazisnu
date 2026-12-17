@@ -15,14 +15,20 @@ import {
   UserPlus,
 } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
+import { DonorAvatar } from "@/components/public/DonorAvatar";
 
 export function PublicNavbar() {
   const {
     data,
     donorAccount,
     donorAuthReady,
+<<<<<<< Updated upstream
     openDonorLogin,
     openDonorRegister,
+=======
+    homeSearchQuery,
+    setHomeSearchQuery,
+>>>>>>> Stashed changes
     logoutDonor,
   } = usePublicData();
 
@@ -32,8 +38,12 @@ export function PublicNavbar() {
   const siteName = data.settings.site_name || "NU Care-LAZISNU";
   const siteSubtitle = data.settings.site_subtitle || "Kabupaten Jombang";
   const isAuthenticated = Boolean(donorAuthReady && donorAccount);
+<<<<<<< Updated upstream
   const donorFirstName = donorAccount?.name?.trim().split(" ")[0] || "AKUN";
   const donorInitial = donorAccount?.name?.trim().charAt(0).toUpperCase() || "D";
+=======
+  const donorFirstName = donorAccount?.name?.trim().split(" ")[0] || "Akun";
+>>>>>>> Stashed changes
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -88,12 +98,200 @@ export function PublicNavbar() {
               aria-haspopup="menu"
               className="inline-flex items-center gap-1 sm:gap-1.5 bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold uppercase tracking-wide px-2.5 sm:px-3.5 py-1.5 rounded-full border border-white/25 transition-all duration-200 cursor-pointer"
             >
+<<<<<<< Updated upstream
               {isAuthenticated ? (
                 <span className="w-4 h-4 rounded-full bg-amber-400 text-[#064E3B] text-[9px] font-extrabold flex items-center justify-center shrink-0">
                   {donorInitial}
                 </span>
               ) : (
                 <User className="w-3.5 h-3.5 shrink-0" />
+=======
+              <X className="w-3.5 h-3.5" strokeWidth={2.3} />
+            </button>
+          )}
+        </form>
+      )}
+
+      <div className="flex items-center gap-1.5 shrink-0">
+        {!isHome && (
+          <button
+            type="button"
+            onClick={() => router.push("/")}
+            aria-label="Cari program"
+            className="p-2 rounded-full hover:bg-white/15 text-white cursor-pointer transition"
+          >
+            <Search className="w-4 h-4" strokeWidth={2.2} />
+          </button>
+        )}
+
+        <div className="relative" ref={dropdownRef}>
+          <button
+            type="button"
+            onClick={() => setAkunOpen((prev) => !prev)}
+            aria-expanded={akunOpen}
+            aria-haspopup="menu"
+            className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-2.5 py-1.5 rounded-full border border-white/25 transition cursor-pointer"
+          >
+            {isAuthenticated ? (
+              <DonorAvatar
+                name={donorAccount?.name}
+                src={donorAccount?.avatar_url}
+                sizeClass="w-5 h-5"
+                textClass="text-[9px]"
+                fallbackClass="bg-amber-400 text-slate-900"
+                className="ring-1 ring-white/40"
+              />
+            ) : (
+              <User className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
+            )}
+            <span className="max-w-[68px] sm:max-w-[92px] truncate">
+              {isAuthenticated ? donorFirstName : "Masuk"}
+            </span>
+            <ChevronDown
+              className={`w-3.5 h-3.5 opacity-90 shrink-0 transition-transform duration-200 ${
+                akunOpen ? "rotate-180" : ""
+              }`}
+              strokeWidth={2.2}
+            />
+          </button>
+
+          {akunOpen && (
+            <div
+              role="menu"
+              className="absolute right-0 mt-2 w-[264px] max-w-[calc(100vw-24px)] bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden text-slate-800 z-50"
+            >
+              {!isAuthenticated ? (
+                <div className="p-2 space-y-1">
+                  <Link
+                    href="/masuk"
+                    role="menuitem"
+                    onClick={() => setAkunOpen(false)}
+                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-50 flex items-center gap-3 transition"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-emerald-50 text-nu-green flex items-center justify-center shrink-0">
+                      <LogIn className="w-4 h-4" strokeWidth={2.2} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-xs text-slate-900">
+                        Masuk Akun
+                      </p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Lihat riwayat donasi &amp; BSZ
+                      </p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                  </Link>
+
+                  <Link
+                    href="/daftar"
+                    role="menuitem"
+                    onClick={() => setAkunOpen(false)}
+                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-50 flex items-center gap-3 transition"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-amber-50 text-cta-amber-hover flex items-center justify-center shrink-0">
+                      <UserPlus className="w-4 h-4" strokeWidth={2.2} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-xs text-slate-900">
+                        Daftar Akun
+                      </p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Otomatis terbit nomor NPWZ
+                      </p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                  </Link>
+
+                  <Link
+                    href="/npwz"
+                    role="menuitem"
+                    onClick={() => setAkunOpen(false)}
+                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-50 flex items-center gap-3 transition"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-slate-100 text-nu-green flex items-center justify-center shrink-0">
+                      <BadgeCheck className="w-4 h-4" strokeWidth={2.2} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-xs text-slate-900">
+                        Kartu NPWZ
+                      </p>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Cek nomor wajib zakat
+                      </p>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <div className="px-3.5 py-3 bg-slate-50 border-b border-slate-100 flex items-center gap-2.5">
+                    <DonorAvatar
+                      name={donorAccount?.name}
+                      src={donorAccount?.avatar_url}
+                      sizeClass="w-9 h-9"
+                      textClass="text-xs"
+                      fallbackClass="bg-nu-green text-white"
+                      className="border border-emerald-200/70"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-xs text-slate-900 truncate">
+                        {donorAccount?.name}
+                      </p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {donorAccount?.npwz || donorAccount?.phone}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="p-1.5 space-y-0.5">
+                    <Link
+                      href="/npwz"
+                      role="menuitem"
+                      onClick={() => setAkunOpen(false)}
+                      className="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-nu-green flex items-center gap-2.5 transition"
+                    >
+                      <BadgeCheck className="w-4 h-4 text-nu-green shrink-0" strokeWidth={2.2} />
+                      <span className="flex-1">Kartu NPWZ</span>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    </Link>
+                    <Link
+                      href="/donasi-saya"
+                      role="menuitem"
+                      onClick={() => setAkunOpen(false)}
+                      className="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-nu-green flex items-center gap-2.5 transition"
+                    >
+                      <Receipt className="w-4 h-4 text-nu-green shrink-0" strokeWidth={2.2} />
+                      <span className="flex-1">Riwayat Donasi &amp; BSZ</span>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    </Link>
+                    <Link
+                      href="/akun"
+                      role="menuitem"
+                      onClick={() => setAkunOpen(false)}
+                      className="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-nu-green flex items-center gap-2.5 transition"
+                    >
+                      <UserCog className="w-4 h-4 text-nu-green shrink-0" strokeWidth={2.2} />
+                      <span className="flex-1">Pengaturan Profil</span>
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                    </Link>
+                  </div>
+
+                  <div className="p-1.5 border-t border-slate-100">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        setAkunOpen(false);
+                        logoutDonor();
+                      }}
+                      className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer transition"
+                    >
+                      <LogOut className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+                      <span>Keluar</span>
+                    </button>
+                  </div>
+                </>
+>>>>>>> Stashed changes
               )}
               <span className="max-w-[64px] sm:max-w-[96px] truncate">
                 {isAuthenticated ? donorFirstName : "AKUN"}
