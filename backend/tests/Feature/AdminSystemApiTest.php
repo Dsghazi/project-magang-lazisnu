@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\WebsiteSetting;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -82,6 +83,81 @@ class AdminSystemApiTest extends TestCase
         $this->postJson("/api/v1/public/prayers/{$donationId}/aamiin")
             ->assertOk()
             ->assertJsonPath('data.aamiin_count', 2);
+    }
+
+    public function test_unique_code_is_applied_to_qris_and_configured_bank_but_not_manual_offline(): void
+    {
+        WebsiteSetting::query()->updateOrCreate(
+            ['key' => 'payment_methods_json'],
+            [
+                'value' => json_encode([
+                    [
+                        'id' => 'qris-custom',
+                        'name' => 'QRIS Resmi LAZISNU',
+                        'code' => 'QRIS-LAZISNU',
+                        'badge' => 'QRIS',
+                        'qr_image' => '/images/qris-lazisnu-jombang.svg',
+                    ],
+                    [
+                        'id' => 'rekening-bni',
+                        'name' => 'Bank BNI',
+                        'code' => '1234567890',
+                        'badge' => 'Transfer',
+                    ],
+                    [
+                        'id' => 'manual-offline',
+                        'name' => 'Pembayaran Manual Offline',
+                        'code' => 'Konfirmasi Admin',
+                        'badge' => 'Manual',
+                    ],
+                ], JSON_THROW_ON_ERROR),
+                'group' => 'website',
+                'type' => 'json',
+                'label' => 'Metode Pembayaran',
+                'description' => 'Metode pembayaran publik untuk pengujian',
+                'is_public' => true,
+            ]
+        );
+
+        $payload = [
+            'campaign_slug' => 'idul-yatama-1448',
+            'amount' => 250000,
+            'donor_name' => 'Donatur Pengujian',
+            'is_anonymous' => false,
+            'donor_whatsapp' => '081234560009',
+        ];
+
+        $qris = $this->postJson('/api/v1/public/donations', [
+            ...$payload,
+            'payment_method' => 'qris-custom',
+        ])->assertCreated();
+
+        $qrisCode = (int) $qris->json('data.unique_code');
+        $this->assertGreaterThanOrEqual(100, $qrisCode);
+        $this->assertLessThanOrEqual(999, $qrisCode);
+        $this->assertSame(250000 + $qrisCode, (int) $qris->json('data.amount'));
+
+        $bank = $this->postJson('/api/v1/public/donations', [
+            ...$payload,
+            'payment_method' => 'rekening-bni',
+            'donor_whatsapp' => '081234560010',
+        ])->assertCreated();
+
+        $bankCode = (int) $bank->json('data.unique_code');
+        $this->assertGreaterThanOrEqual(100, $bankCode);
+        $this->assertLessThanOrEqual(999, $bankCode);
+        $this->assertSame(250000 + $bankCode, (int) $bank->json('data.amount'));
+        $this->assertNotSame((int) $qris->json('data.amount'), (int) $bank->json('data.amount'));
+
+        $offline = $this->postJson('/api/v1/public/donations', [
+            ...$payload,
+            'payment_method' => 'manual-offline',
+            'donor_whatsapp' => '081234560011',
+        ])->assertCreated();
+
+        $this->assertSame(0, (int) $offline->json('data.unique_code'));
+        $this->assertSame(250000, (int) $offline->json('data.amount'));
+        $this->assertDatabaseCount('donation_transfer_code_reservations', 2);
     }
 
     public function test_admin_login_me_and_logout_flow(): void
