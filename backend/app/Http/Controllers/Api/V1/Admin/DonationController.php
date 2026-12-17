@@ -100,6 +100,12 @@ class DonationController extends BaseApiController
                     'donors_count' => $newCount,
                 ]);
             }
+
+            if (! $wasVerified && (int) $donation->unique_code > 0) {
+                DB::table('donation_transfer_code_reservations')
+                    ->where('total_amount', $donation->amount)
+                    ->update(['expires_at' => now(), 'updated_at' => now()]);
+            }
         });
 
         ActivityLogger::record(
