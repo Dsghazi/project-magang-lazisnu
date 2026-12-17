@@ -296,7 +296,9 @@ function AdminDonationsContent() {
       "Jenis Layanan",
       "Program / Layanan ZIS",
       "Metode Pembayaran",
-      "Nominal (Rp)",
+      "Nominal Transfer (Rp)",
+      "Nominal Donasi Dasar (Rp)",
+      "Kode Unik",
       "Status Transaksi",
       "Status Konfirmasi Bukti",
       "Waktu Konfirmasi Bukti",
@@ -318,6 +320,8 @@ function AdminDonationsContent() {
       d.zis_service_name || d.campaign?.title || "-",
       d.payment_method_name,
       d.amount,
+      d.base_amount ?? d.amount,
+      d.unique_code ?? 0,
       statusLabel(d.status),
       hasProofConfirmation(d) ? "Bukti Terunggah" : "Belum Konfirmasi",
       d.payment_confirmed_at ? formatDateTime(d.payment_confirmed_at) : "-",
@@ -614,12 +618,12 @@ function AdminDonationsContent() {
     const detailRows: ExcelRow[] = [
       {
         variant: "title",
-        mergeAcross: 15,
+        mergeAcross: 17,
         cells: ["RINCIAN TRANSAKSI DONASI & ZIS — NU CARE-LAZISNU JOMBANG"],
       },
       {
         variant: "meta",
-        mergeAcross: 15,
+        mergeAcross: 17,
         cells: [`Tanggal Ekspor: ${formatDateTime(new Date().toISOString())} | ${filterInfo}`],
       },
       { variant: "blank", cells: [] },
@@ -636,7 +640,9 @@ function AdminDonationsContent() {
           "Jenis Layanan",
           "Program / Layanan ZIS",
           "Metode Pembayaran",
-          "Nominal (Rp)",
+          "Nominal Transfer (Rp)",
+          "Nominal Donasi Dasar (Rp)",
+          "Kode Unik",
           "Status Transaksi",
           "Status Konfirmasi",
           "Waktu Konfirmasi",
@@ -659,6 +665,8 @@ function AdminDonationsContent() {
             d.zis_service_name || d.campaign?.title || "-",
             d.payment_method_name,
             { value: d.amount, format: "currency" },
+            { value: d.base_amount ?? d.amount, format: "currency" },
+            { value: d.unique_code ?? 0, format: "number" },
             { value: statusLabel(d.status), align: "center" },
             hasProofConfirmation(d) ? "Bukti Terunggah" : "Belum Konfirmasi",
             d.payment_confirmed_at ? formatDateTime(d.payment_confirmed_at) : "-",
@@ -686,6 +694,8 @@ function AdminDonationsContent() {
           "",
           "",
           "",
+          "",
+          "",
         ],
       },
     ];
@@ -698,7 +708,7 @@ function AdminDonationsContent() {
           name: "Rincian Transaksi",
           rows: detailRows,
           freezeRow: 4,
-          autoFilterRange: "A4:P4",
+          autoFilterRange: "A4:R4",
         },
       ]
     );
@@ -952,8 +962,15 @@ function AdminDonationsContent() {
                         <span className="text-[10px] text-slate-400">Belum konfirmasi</span>
                       )}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap font-heading font-extrabold text-slate-900">
-                      {formatRupiah(d.amount)}
+                    <td className="px-4 py-3 whitespace-nowrap">
+                      <p className="font-heading font-extrabold text-slate-900">
+                        {formatRupiah(d.amount)}
+                      </p>
+                      {(d.unique_code ?? 0) > 0 && (
+                        <p className="text-[10px] text-slate-500 mt-0.5">
+                          Donasi {formatRupiah(d.base_amount ?? d.amount)} + kode {d.unique_code}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <Badge
@@ -1075,11 +1092,27 @@ function AdminDonationsContent() {
                   </strong>
                 </div>
                 <div>
-                  <span className="text-slate-500">Nominal:</span>{" "}
+                  <span className="text-slate-500">Total Donasi / Transfer:</span>{" "}
                   <strong className="text-base text-nu-green">
                     {formatRupiah(selected.amount)}
                   </strong>
                 </div>
+                {(selected.unique_code ?? 0) > 0 && (
+                  <>
+                    <div>
+                      <span className="text-slate-500">Nominal Donasi:</span>{" "}
+                      <strong className="text-slate-900">
+                        {formatRupiah(selected.base_amount ?? selected.amount)}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Kode Unik Transfer:</span>{" "}
+                      <strong className="text-cta-amber-hover">
+                        +{selected.unique_code}
+                      </strong>
+                    </div>
+                  </>
+                )}
               </div>
 
               {selected.prayer && (

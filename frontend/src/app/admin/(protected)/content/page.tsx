@@ -566,7 +566,7 @@ export default function AdminContentPage() {
                             setEditingBanner(b);
                             setBannerForm({
                               tag: b.tag || "",
-                              title: b.title,
+                              title: b.title || "",
                               subtitle: b.subtitle || "",
                               cta_text: b.cta_text || "",
                               action_type: (b.action_type as "campaign" | "kalkulator" | "url") || "url",
@@ -724,12 +724,6 @@ export default function AdminContentPage() {
         title={editingBanner ? "Edit Banner Beranda" : "Tambah Banner Beranda"}
       >
         <form onSubmit={handleSaveBanner} className="space-y-3">
-          <Input
-            label="Judul Banner"
-            value={bannerForm.title}
-            onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
-            required
-          />
           <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
             <input
               type="checkbox"
@@ -743,6 +737,12 @@ export default function AdminContentPage() {
           </label>
           {bannerForm.show_text && (
             <>
+              <Input
+                label="Judul Banner"
+                value={bannerForm.title}
+                onChange={(e) => setBannerForm({ ...bannerForm, title: e.target.value })}
+                required
+              />
               <div className="grid grid-cols-2 gap-3">
                 <Input
                   label="Tag Label (Opsional)"

@@ -25,9 +25,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PublicPortalController extends BaseApiController
 {
+    private const UNIQUE_CODE_PAYMENT_METHODS = ['qris', 'bsi', 'bri', 'mandiri', 'bca'];
+
     private const PAYMENT_METHODS = [
         [
             'id' => 'qris',
@@ -266,8 +269,10 @@ class PublicPortalController extends BaseApiController
             ?? Campaign::query()->where('status', 'active')->firstOrFail();
 
         $paymentMethods = $this->resolvePaymentMethods();
-        $method = collect($paymentMethods)->firstWhere('id', $validated['payment_method'])
-            ?? $paymentMethods[0];
+        $method = collect($paymentMethods)->firstWhere('id', $validated['payment_method']);
+        if (! $method) {
+            return $this->error('Metode pembayaran yang dipilih sedang tidak tersedia.', 422);
+        }
 
         $authUser = $request->user('sanctum');
         if ($authUser && $authUser->user_type !== 'donor') {
@@ -299,30 +304,64 @@ class PublicPortalController extends BaseApiController
         }
 
         $baseAmount = (int) $validated['amount'];
-        $uniqueCode = $this->generateUniqueTransferCode($baseAmount);
-        $totalAmount = $baseAmount + $uniqueCode;
+        $requiresUniqueCode = $this->requiresUniquePaymentCode($method);
 
-        $donation = Donation::query()->create([
-            'invoice_number' => $invoiceNumber,
-            'campaign_id' => $campaign->id,
-            'user_id' => $authUser?->id,
-            'access_key_hash' => hash('sha256', $accessKey),
-            'zis_type' => $validated['zis_type'] ?? null,
-            'zis_service_name' => $validated['zis_service_name'] ?? null,
-            'donor_salutation' => $salutation,
-            'donor_name' => $finalName,
-            'is_anonymous' => $isAnon,
-            'donor_whatsapp' => $donorPhone,
-            'donor_email' => $donorEmail,
-            'amount' => $totalAmount,
-            'base_amount' => $baseAmount,
-            'unique_code' => $uniqueCode,
-            'payment_method' => $method['id'],
-            'payment_method_name' => $method['name'],
-            'prayer' => $validated['prayer'] ?? null,
-            'aamiin_count' => ! empty($validated['prayer']) ? 1 : 0,
-            'status' => 'pending',
-        ]);
+        // Reserve the total amount atomically for QRIS and bank transfers.
+        // Manual/offline payment methods intentionally receive no unique code.
+        [$donation, $uniqueCode, $totalAmount] = DB::transaction(function () use (
+            $invoiceNumber,
+            $campaign,
+            $authUser,
+            $accessKey,
+            $validated,
+            $salutation,
+            $finalName,
+            $isAnon,
+            $donorPhone,
+            $donorEmail,
+            $baseAmount,
+            $requiresUniqueCode,
+            $method
+        ) {
+            $uniqueCode = $requiresUniqueCode
+                ? $this->generateUniqueTransferCode($baseAmount)
+                : 0;
+            $totalAmount = $baseAmount + $uniqueCode;
+
+            $donation = Donation::query()->create([
+                'invoice_number' => $invoiceNumber,
+                'campaign_id' => $campaign->id,
+                'user_id' => $authUser?->id,
+                'access_key_hash' => hash('sha256', $accessKey),
+                'zis_type' => $validated['zis_type'] ?? null,
+                'zis_service_name' => $validated['zis_service_name'] ?? null,
+                'donor_salutation' => $salutation,
+                'donor_name' => $finalName,
+                'is_anonymous' => $isAnon,
+                'donor_whatsapp' => $donorPhone,
+                'donor_email' => $donorEmail,
+                'amount' => $totalAmount,
+                'base_amount' => $baseAmount,
+                'unique_code' => $uniqueCode,
+                'payment_method' => $method['id'],
+                'payment_method_name' => $method['name'],
+                'prayer' => $validated['prayer'] ?? null,
+                'aamiin_count' => ! empty($validated['prayer']) ? 1 : 0,
+                'status' => 'pending',
+            ]);
+
+            if ($requiresUniqueCode) {
+                DB::table('donation_transfer_code_reservations')
+                    ->where('total_amount', $totalAmount)
+                    ->whereNull('donation_id')
+                    ->update([
+                        'donation_id' => $donation->id,
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            return [$donation, $uniqueCode, $totalAmount];
+        }, 3);
 
         if ($authUser) {
             $donation->setRelation('user', $authUser);
@@ -477,31 +516,67 @@ class PublicPortalController extends BaseApiController
             && hash_equals($donation->access_key_hash, hash('sha256', $providedKey));
     }
 
+    private function requiresUniquePaymentCode(array $method): bool
+    {
+        $methodId = strtolower(trim((string) ($method['id'] ?? '')));
+        $methodName = strtolower(trim((string) ($method['name'] ?? '')));
+        $methodBadge = strtolower(trim((string) ($method['badge'] ?? '')));
+        $hasQrisImage = ! empty($method['qr_image']);
+
+        // Explicit manual/offline/cash channels never receive a transfer code.
+        foreach (['manual', 'offline', 'tunai', 'cash'] as $excluded) {
+            if (str_contains($methodId, $excluded)
+                || str_contains($methodName, $excluded)
+                || str_contains($methodBadge, $excluded)) {
+                return false;
+            }
+        }
+
+        $isQris = $methodId === 'qris'
+            || $hasQrisImage
+            || str_contains($methodName, 'qris');
+
+        $isBankTransfer = str_contains($methodName, 'bank')
+            || str_contains($methodName, 'transfer')
+            || str_contains($methodBadge, 'transfer');
+
+        return in_array($methodId, self::UNIQUE_CODE_PAYMENT_METHODS, true)
+            || $isQris
+            || $isBankTransfer;
+    }
+
     private function generateUniqueTransferCode(int $baseAmount): int
     {
-        $usedCodes = Donation::query()
-            ->where('status', 'pending')
-            ->where('base_amount', $baseAmount)
-            ->where('created_at', '>=', now()->subHours(48))
-            ->pluck('unique_code')
-            ->filter()
-            ->map(fn ($v) => (int) $v)
-            ->all();
+        // Reservations older than the transfer matching window can be reused.
+        DB::table('donation_transfer_code_reservations')
+            ->where('expires_at', '<=', now())
+            ->delete();
 
-        for ($attempt = 0; $attempt < 40; $attempt++) {
-            $candidate = random_int(101, 999);
-            if (! in_array($candidate, $usedCodes, true)) {
+        // A database unique index on total_amount prevents duplicate totals
+        // even when two donation requests arrive at the same time.
+        $startCode = random_int(101, 999);
+        for ($offset = 0; $offset < 899; $offset++) {
+            // Walk every allowed 3-digit value once from a randomized start.
+            $candidate = 101 + (($startCode - 101 + $offset) % 899);
+            $totalAmount = $baseAmount + $candidate;
+            $now = now();
+
+            $inserted = DB::table('donation_transfer_code_reservations')->insertOrIgnore([
+                'total_amount' => $totalAmount,
+                'donation_id' => null,
+                'expires_at' => $now->copy()->addHours(48),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            if ($inserted > 0) {
                 return $candidate;
             }
         }
 
-        for ($code = 101; $code <= 999; $code++) {
-            if (! in_array($code, $usedCodes, true)) {
-                return $code;
-            }
-        }
-
-        return random_int(101, 999);
+        throw ValidationException::withMessages([
+            'amount' => 'Kode unik untuk nominal ini sedang penuh. Silakan coba nominal lain atau ulangi beberapa saat lagi.',
+        ]);
     }
 
     private function transformPublicDonation(
@@ -816,8 +891,19 @@ class PublicPortalController extends BaseApiController
         }
 
         $verifiedQuery = Donation::query()
-            ->where('user_id', $donor->id)
-            ->where('status', 'verified');
+            ->where('status', 'verified')
+            ->where(function ($query) use ($donor) {
+                $query->where('user_id', $donor->id);
+
+                // Include legacy verified donations recorded before account linking,
+                // but never claim a transaction already owned by another account.
+                if ($donor->email && ! str_ends_with($donor->email, '@donatur.lazisnujombang.local')) {
+                    $query->orWhere(function ($legacy) use ($donor) {
+                        $legacy->whereNull('user_id')
+                            ->where('donor_email', $donor->email);
+                    });
+                }
+            });
 
         return $this->success([
             'valid' => true,
@@ -944,6 +1030,12 @@ class PublicPortalController extends BaseApiController
         $donation->cancel_reason = $validated['reason'] ?? null;
         $donation->cancelled_at = now();
         $donation->save();
+
+        if ((int) $donation->unique_code > 0) {
+            DB::table('donation_transfer_code_reservations')
+                ->where('total_amount', $donation->amount)
+                ->update(['expires_at' => now(), 'updated_at' => now()]);
+        }
 
         ActivityLogger::record(
             action: 'cancel_donation',

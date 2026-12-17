@@ -255,6 +255,10 @@ function DonationDetailContent() {
       : `${record.donorSalutation} ${record.donorName}`;
 
   const uniqueCode = Number(record.uniqueCode || 0);
+  const isQrisPayment =
+    record.methodId === "qris" ||
+    record.methodName.toLowerCase().includes("qris") ||
+    Boolean(matchedMethod?.qr_image);
   const baseAmount =
     record.baseAmount && record.baseAmount > 0
       ? record.baseAmount
@@ -351,7 +355,9 @@ function DonationDetailContent() {
             ? record.cancelReason
               ? `Transaksi dibatalkan (${record.cancelReason}). Tidak ada pembayaran yang perlu diselesaikan.`
               : "Transaksi ini telah dibatalkan. Tidak ada tagihan pembayaran yang perlu diselesaikan."
-            : "Silakan transfer tepat hingga 3 digit terakhir sesuai nominal di atas, lalu kirim bukti pembayaran."}
+            : isQrisPayment
+              ? "Scan QRIS, lalu masukkan nominal pembayaran persis seperti total di atas. Pastikan 3 digit kode unik terakhir tidak diubah, kemudian kirim bukti pembayaran."
+              : "Silakan transfer tepat sesuai nominal di atas, termasuk 3 digit kode unik terakhir, lalu kirim bukti pembayaran."}
         </p>
       </div>
 
@@ -424,6 +430,11 @@ function DonationDetailContent() {
                       className="w-56 max-w-full h-auto mx-auto rounded-lg"
                     />
                   </div>
+                  {uniqueCode > 0 && (
+                    <p className="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950 leading-relaxed">
+                      Setelah memindai QRIS, masukkan nominal <strong>{formatRupiah(record.amount)}</strong> secara tepat pada aplikasi pembayaran. Jangan membulatkan atau mengubah 3 digit terakhir ({totalSuffix}).
+                    </p>
+                  )}
                   <div>
                     <a
                       href={matchedMethod?.qr_image || "/images/qris-lazisnu-jombang.svg"}
@@ -477,7 +488,7 @@ function DonationDetailContent() {
 
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <div>
-                    <p className="text-[11px] text-slate-500">Total Transfer (Tepat)</p>
+                    <p className="text-[11px] text-slate-500">Total Pembayaran (Tepat)</p>
                     <p className="font-heading font-extrabold text-base text-nu-green mt-0.5">
                       {hasHighlightedDigits ? (
                         <>

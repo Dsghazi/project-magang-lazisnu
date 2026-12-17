@@ -489,7 +489,7 @@ export default function HomePage() {
                     !showText && b.image_url ? (
                       <img
                         src={b.image_url}
-                        alt={b.title}
+                        alt={b.title || ""}
                         className="h-[164px] w-full object-cover block"
                       />
                     ) : (
@@ -541,7 +541,7 @@ export default function HomePage() {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={b.title}
+                      aria-label={b.title || "Banner NU Care-LAZISNU"}
                       className="w-full shrink-0 block"
                     >
                       {slideBody}
@@ -550,7 +550,7 @@ export default function HomePage() {
                     <Link
                       key={b.id}
                       href={href}
-                      aria-label={b.title}
+                      aria-label={b.title || "Banner NU Care-LAZISNU"}
                       className="w-full shrink-0 block"
                     >
                       {slideBody}

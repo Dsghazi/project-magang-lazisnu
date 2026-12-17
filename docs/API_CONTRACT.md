@@ -37,7 +37,8 @@ Untuk error validasi (`422`), belum login (`401`), atau ditolak hak akses (`403`
 | `GET` | `/public/zis-services` | Publik | Daftar layanan ZIS aktif |
 | `GET` | `/public/campaigns` | Publik | Daftar kampanye aktif (query: `category`, `search`, `urgent`) |
 | `GET` | `/public/campaigns/{slug}` | Publik | Detail kampanye + kabar penyaluran + donatur terbaru |
-| `POST` | `/public/donations` | Publik / Opsional Bearer Donatur | Buat transaksi donasi/ZIS baru; menghasilkan `trx_id` (`invoice_number`) dan `access_key` privat untuk akses tamu (*guest*) |
+| `POST` | `/public/donations` | Publik / Opsional Bearer Donatur | Buat transaksi donasi/ZIS baru; menghasilkan `trx_id` (`invoice_number`) dan `access_key` privat untuk akses tamu (*guest*). Response berisi `base_amount`, `unique_code`, dan `amount` sebagai total pembayaran. |
+| `GET` | `/public/npwz/verify/{npwz}` | Publik | Memeriksa NPWZ dan menampilkan identitas donatur yang disamarkan serta status keaktifannya. |
 | `GET` | `/public/donations/{invoiceNumber}` | Bearer Donatur **atau** Header `X-Donation-Access` | Melihat detail transaksi & status pembayaran. Pemilik akun donatur terverifikasi via token Sanctum, sedangkan donatur tamu (*guest*) menggunakan header `X-Donation-Access: <access_key>` (dicocokkan terhadap `access_key_hash` SHA-256) |
 | `POST` | `/public/donations/{invoiceNumber}/confirm-payment` | Bearer Donatur **atau** Header `X-Donation-Access` | Mengunggah bukti transfer (`multipart/form-data`) dan catatan konfirmasi pembayaran |
 | `POST` | `/public/donations/{invoiceNumber}/cancel` | Wajib `auth:sanctum` (Pemilik Donatur) | Membatalkan transaksi berstatus `pending` milik donatur yang sedang login disertai alasan (`cancel_reason`) |
@@ -47,6 +48,8 @@ Untuk error validasi (`422`), belum login (`401`), atau ditolak hak akses (`403`
 | `GET` | `/public/faqs` | Publik | Daftar FAQ aktif beserta tombol CTA opsional (`cta_label`, `cta_url`) |
 | `GET` | `/public/contact-responses` | Publik | Daftar pesan kontak yang telah dibalas admin dan ditandai `is_public = true` |
 | `POST` | `/public/contact` | Publik | Mengirim pesan dari halaman kontak pengunjung |
+
+**Aturan nominal donasi:** kode unik 3 digit ditambahkan untuk pembayaran QRIS dan transfer rekening bank (BSI, BRI, Mandiri, BCA, atau rekening bank yang dikonfigurasi admin). Pembayaran manual/offline/tunai tidak mendapat kode unik. Total nominal yang dibayar adalah `base_amount + unique_code`; sesuai aturan bisnis klien, nilai `amount` (termasuk kode unik) ikut dihitung dalam total donasi dan laporan. Total nominal pembayaran QRIS/bank yang masih berlaku direservasi di database selama 48 jam agar tidak dipakai oleh transaksi QRIS/bank lain. Untuk QRIS statis, donatur harus memasukkan total nominal tersebut secara tepat setelah memindai kode QR.
 
 ---
 
@@ -61,6 +64,7 @@ Header untuk endpoint terproteksi donatur:
 | `POST` | `/public/donors/register` | Publik | Registrasi akun donatur baru (`user_type = donor`) + komitmen donasi rutin opsional |
 | `POST` | `/public/donors/login` | `throttle:15,1` | Login donatur menggunakan email/telepon & kata sandi -> mengembalikan token Sanctum |
 | `GET` | `/public/donors/me` | `auth:sanctum` | Mengambil profil donatur login, statistik total donasi terverifikasi, dan riwayat transaksinya |
+| `POST` | `/public/donors/npwz/issue` | `auth:sanctum` | Menerbitkan NPWZ jika akun donatur belum memilikinya; bukan fitur penerbitan ulang nomor yang sudah ada. |
 | `PUT` | `/public/donors/profile` | `auth:sanctum` | Memperbarui profil donatur (`name`, `email`, `phone`, `address`, `monthly_donation_amount`) |
 | `PUT` | `/public/donors/password` | `auth:sanctum` | Mengubah kata sandi akun donatur |
 | `POST` | `/public/donors/logout` | `auth:sanctum` | Mencabut token Sanctum aktif milik donatur |
@@ -136,7 +140,7 @@ Seluruh endpoint di bawah ini dilindungi middleware `auth:sanctum`, `admin.activ
 | `GET` | `/admin/donations/{donation}` | `donations.manage` | Detail transaksi termasuk bukti pembayaran & catatan konfirmasi |
 | `POST` | `/admin/donations/{donation}/verify` | `donations.manage` | Verifikasi transaksi donasi (menambah `collected_amount` & `donors_count` kampanye) |
 | `POST` | `/admin/donations/{donation}/reject` | `donations.manage` | Tolak transaksi donasi (mengurangi saldo kampanye jika sebelumnya `verified`) |
-| `GET` | `/admin/donors` | `donations.manage` | Daftar donatur terdaftar beserta ringkasan donasi rutin & total donasi terverifikasi |
+| `GET` | `/admin/donors` | `donations.manage` | Daftar donatur terdaftar beserta ringkasan donasi rutin & total donasi terverifikasi; pencarian mendukung nama, email, telepon, alamat, dan NPWZ. NPWZ juga disertakan dalam ekspor CSV/Excel admin. |
 | `GET` | `/admin/donors/{user}` | `donations.manage` | Detail profil donatur & seluruh riwayat transaksinya |
 | `PATCH` | `/admin/donors/{user}/toggle-status` | `donations.manage` | Aktifkan / nonaktifkan akun donatur |
 
@@ -171,6 +175,8 @@ Seluruh endpoint di bawah ini dilindungi middleware `auth:sanctum`, `admin.activ
 | `PUT` | `/admin/content/banners/{banner}` | `banners.manage` | Edit banner hero |
 | `POST` | `/admin/content/upload-image` | `banners.manage` | Upload gambar banner ke disk publik |
 | `DELETE` | `/admin/content/banners/{banner}` | `banners.manage` | Hapus banner hero |
+
+Ketentuan banner: `title`, `tag`, `subtitle`, dan `cta_text` bersifat opsional ketika `show_text = false`; dalam mode ini `image_url` wajib tersedia. Ketika `show_text = true`, judul wajib diisi. Tujuan CTA menerima path internal (misalnya `/npwz`) atau URL eksternal HTTPS. Untuk `action_type = campaign`, `campaign_slug` harus mengarah ke kampanye yang tersedia.
 | `POST` | `/admin/content/statistics` | `statistics.manage` | Tambah statistik dampak Jombang |
 | `PUT` | `/admin/content/statistics/{impactStatistic}` | `statistics.manage` | Edit statistik dampak |
 | `DELETE` | `/admin/content/statistics/{impactStatistic}` | `statistics.manage` | Hapus statistik dampak |
