@@ -25,9 +25,12 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class PublicPortalController extends BaseApiController
 {
+    private const BANK_TRANSFER_METHODS = ['bsi', 'bri', 'mandiri', 'bca'];
+
     private const PAYMENT_METHODS = [
         [
             'id' => 'qris',
@@ -248,7 +251,7 @@ class PublicPortalController extends BaseApiController
             'zis_type' => ['nullable', 'string', 'in:zakat_fitrah,zakat_maal,sedekah,fidyah'],
             'zis_service_name' => ['nullable', 'string', 'max:120'],
             'amount' => ['required', 'integer', 'min:10000'],
-            'payment_method' => ['required', 'string', 'max:40'],
+            'payment_method' => ['required', 'string', 'in:qris,bsi,bri,mandiri,bca'],
             'donor_salutation' => ['nullable', 'string', 'in:Bapak,Ibu,Saudara,Saudari'],
             'donor_name' => ['nullable', 'string', 'max:150'],
             'is_anonymous' => ['sometimes', 'boolean'],
@@ -299,30 +302,64 @@ class PublicPortalController extends BaseApiController
         }
 
         $baseAmount = (int) $validated['amount'];
-        $uniqueCode = $this->generateUniqueTransferCode($baseAmount);
-        $totalAmount = $baseAmount + $uniqueCode;
+        $isBankTransfer = in_array($method['id'], self::BANK_TRANSFER_METHODS, true);
 
-        $donation = Donation::query()->create([
-            'invoice_number' => $invoiceNumber,
-            'campaign_id' => $campaign->id,
-            'user_id' => $authUser?->id,
-            'access_key_hash' => hash('sha256', $accessKey),
-            'zis_type' => $validated['zis_type'] ?? null,
-            'zis_service_name' => $validated['zis_service_name'] ?? null,
-            'donor_salutation' => $salutation,
-            'donor_name' => $finalName,
-            'is_anonymous' => $isAnon,
-            'donor_whatsapp' => $donorPhone,
-            'donor_email' => $donorEmail,
-            'amount' => $totalAmount,
-            'base_amount' => $baseAmount,
-            'unique_code' => $uniqueCode,
-            'payment_method' => $method['id'],
-            'payment_method_name' => $method['name'],
-            'prayer' => $validated['prayer'] ?? null,
-            'aamiin_count' => ! empty($validated['prayer']) ? 1 : 0,
-            'status' => 'pending',
-        ]);
+        // Reserve the total bank-transfer amount atomically with the donation.
+        // QRIS does not need a manual transfer code.
+        [$donation, $uniqueCode, $totalAmount] = DB::transaction(function () use (
+            $invoiceNumber,
+            $campaign,
+            $authUser,
+            $accessKey,
+            $validated,
+            $salutation,
+            $finalName,
+            $isAnon,
+            $donorPhone,
+            $donorEmail,
+            $baseAmount,
+            $isBankTransfer,
+            $method
+        ) {
+            $uniqueCode = $isBankTransfer
+                ? $this->generateUniqueTransferCode($baseAmount)
+                : 0;
+            $totalAmount = $baseAmount + $uniqueCode;
+
+            $donation = Donation::query()->create([
+                'invoice_number' => $invoiceNumber,
+                'campaign_id' => $campaign->id,
+                'user_id' => $authUser?->id,
+                'access_key_hash' => hash('sha256', $accessKey),
+                'zis_type' => $validated['zis_type'] ?? null,
+                'zis_service_name' => $validated['zis_service_name'] ?? null,
+                'donor_salutation' => $salutation,
+                'donor_name' => $finalName,
+                'is_anonymous' => $isAnon,
+                'donor_whatsapp' => $donorPhone,
+                'donor_email' => $donorEmail,
+                'amount' => $totalAmount,
+                'base_amount' => $baseAmount,
+                'unique_code' => $uniqueCode,
+                'payment_method' => $method['id'],
+                'payment_method_name' => $method['name'],
+                'prayer' => $validated['prayer'] ?? null,
+                'aamiin_count' => ! empty($validated['prayer']) ? 1 : 0,
+                'status' => 'pending',
+            ]);
+
+            if ($isBankTransfer) {
+                DB::table('donation_transfer_code_reservations')
+                    ->where('total_amount', $totalAmount)
+                    ->whereNull('donation_id')
+                    ->update([
+                        'donation_id' => $donation->id,
+                        'updated_at' => now(),
+                    ]);
+            }
+
+            return [$donation, $uniqueCode, $totalAmount];
+        }, 3);
 
         if ($authUser) {
             $donation->setRelation('user', $authUser);
@@ -479,29 +516,34 @@ class PublicPortalController extends BaseApiController
 
     private function generateUniqueTransferCode(int $baseAmount): int
     {
-        $usedCodes = Donation::query()
-            ->where('status', 'pending')
-            ->where('base_amount', $baseAmount)
-            ->where('created_at', '>=', now()->subHours(48))
-            ->pluck('unique_code')
-            ->filter()
-            ->map(fn ($v) => (int) $v)
-            ->all();
+        // Reservations older than the transfer matching window can be reused.
+        DB::table('donation_transfer_code_reservations')
+            ->where('expires_at', '<=', now())
+            ->delete();
 
-        for ($attempt = 0; $attempt < 40; $attempt++) {
-            $candidate = random_int(101, 999);
-            if (! in_array($candidate, $usedCodes, true)) {
+        // A database unique index on total_amount prevents duplicate totals
+        // even when two donation requests arrive at the same time.
+        for ($attempt = 0; $attempt < 900; $attempt++) {
+            $candidate = random_int(100, 999);
+            $totalAmount = $baseAmount + $candidate;
+            $now = now();
+
+            $inserted = DB::table('donation_transfer_code_reservations')->insertOrIgnore([
+                'total_amount' => $totalAmount,
+                'donation_id' => null,
+                'expires_at' => $now->copy()->addHours(48),
+                'created_at' => $now,
+                'updated_at' => $now,
+            ]);
+
+            if ($inserted > 0) {
                 return $candidate;
             }
         }
 
-        for ($code = 101; $code <= 999; $code++) {
-            if (! in_array($code, $usedCodes, true)) {
-                return $code;
-            }
-        }
-
-        return random_int(101, 999);
+        throw ValidationException::withMessages([
+            'amount' => 'Kode unik untuk nominal ini sedang penuh. Silakan coba nominal lain atau ulangi beberapa saat lagi.',
+        ]);
     }
 
     private function transformPublicDonation(
