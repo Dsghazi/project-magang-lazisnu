@@ -233,7 +233,7 @@ export interface ZakatConfig {
 export interface BannerItem {
   id: string | number;
   tag?: string | null;
-  title: string;
+  title: string | null;
   subtitle?: string | null;
   cta_text?: string | null;
   action_type: "campaign" | "kalkulator" | "url" | string;
@@ -500,6 +500,8 @@ export interface AdminDonationItem {
   donor_whatsapp?: string | null;
   donor_email?: string | null;
   amount: number;
+  base_amount?: number;
+  unique_code?: number;
   payment_method: string;
   payment_method_name: string;
   payment_proof_url?: string | null;
