@@ -868,7 +868,7 @@ export const api = {
 
   createAdminBanner: (body: {
     tag?: string;
-    title: string;
+    title?: string | null;
     subtitle?: string;
     cta_text?: string;
     action_type: "campaign" | "kalkulator" | "url";
@@ -890,7 +890,7 @@ export const api = {
     id: number | string,
     body: {
       tag?: string;
-      title: string;
+      title?: string | null;
       subtitle?: string;
       cta_text?: string;
       action_type: "campaign" | "kalkulator" | "url";
