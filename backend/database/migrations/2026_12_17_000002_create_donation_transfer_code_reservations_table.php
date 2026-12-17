@@ -22,9 +22,22 @@ return new class extends Migration
         // request cannot reuse a nominal that is awaiting payment.
         $cutoff = now()->subHours(48);
         DB::table('donations')
-            ->whereIn('payment_method', ['qris', 'bsi', 'bri', 'mandiri', 'bca'])
             ->where('status', 'pending')
             ->where('created_at', '>=', $cutoff)
+            ->where(function ($query) {
+                $query->whereIn('payment_method', ['qris', 'bsi', 'bri', 'mandiri', 'bca'])
+                    ->orWhere(function ($custom) {
+                        $custom->where(function ($name) {
+                            $name->whereRaw('LOWER(payment_method_name) LIKE ?', ['%qris%'])
+                                ->orWhereRaw('LOWER(payment_method_name) LIKE ?', ['%bank%'])
+                                ->orWhereRaw('LOWER(payment_method_name) LIKE ?', ['%transfer%']);
+                        })
+                        ->whereRaw('LOWER(payment_method_name) NOT LIKE ?', ['%manual%'])
+                        ->whereRaw('LOWER(payment_method_name) NOT LIKE ?', ['%offline%'])
+                        ->whereRaw('LOWER(payment_method_name) NOT LIKE ?', ['%tunai%'])
+                        ->whereRaw('LOWER(payment_method_name) NOT LIKE ?', ['%cash%']);
+                    });
+            })
             ->orderBy('id')
             ->get(['id', 'amount', 'created_at'])
             ->each(function ($donation) {
