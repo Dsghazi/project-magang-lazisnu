@@ -105,10 +105,16 @@ class AdminSystemApiTest extends TestCase
                         'badge' => 'Transfer',
                     ],
                     [
-                        'id' => 'manual-offline',
-                        'name' => 'Pembayaran Manual Offline',
+                        'id' => 'manual',
+                        'name' => 'Pembayaran Manual',
                         'code' => 'Konfirmasi Admin',
                         'badge' => 'Manual',
+                    ],
+                    [
+                        'id' => 'offline',
+                        'name' => 'Pembayaran Offline',
+                        'code' => 'Konfirmasi Admin',
+                        'badge' => 'Offline',
                     ],
                 ], JSON_THROW_ON_ERROR),
                 'group' => 'website',
@@ -133,7 +139,7 @@ class AdminSystemApiTest extends TestCase
         ])->assertCreated();
 
         $qrisCode = (int) $qris->json('data.unique_code');
-        $this->assertGreaterThanOrEqual(100, $qrisCode);
+        $this->assertGreaterThanOrEqual(101, $qrisCode);
         $this->assertLessThanOrEqual(999, $qrisCode);
         $this->assertSame(250000 + $qrisCode, (int) $qris->json('data.amount'));
 
@@ -144,17 +150,25 @@ class AdminSystemApiTest extends TestCase
         ])->assertCreated();
 
         $bankCode = (int) $bank->json('data.unique_code');
-        $this->assertGreaterThanOrEqual(100, $bankCode);
+        $this->assertGreaterThanOrEqual(101, $bankCode);
         $this->assertLessThanOrEqual(999, $bankCode);
         $this->assertSame(250000 + $bankCode, (int) $bank->json('data.amount'));
         $this->assertNotSame((int) $qris->json('data.amount'), (int) $bank->json('data.amount'));
 
-        $offline = $this->postJson('/api/v1/public/donations', [
+        $manual = $this->postJson('/api/v1/public/donations', [
             ...$payload,
-            'payment_method' => 'manual-offline',
+            'payment_method' => 'manual',
             'donor_whatsapp' => '081234560011',
         ])->assertCreated();
 
+        $offline = $this->postJson('/api/v1/public/donations', [
+            ...$payload,
+            'payment_method' => 'offline',
+            'donor_whatsapp' => '081234560012',
+        ])->assertCreated();
+
+        $this->assertSame(0, (int) $manual->json('data.unique_code'));
+        $this->assertSame(250000, (int) $manual->json('data.amount'));
         $this->assertSame(0, (int) $offline->json('data.unique_code'));
         $this->assertSame(250000, (int) $offline->json('data.amount'));
         $this->assertDatabaseCount('donation_transfer_code_reservations', 2);
