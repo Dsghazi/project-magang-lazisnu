@@ -10,6 +10,7 @@ import {
   MapPin,
   MessageCircle,
   Power,
+  Printer,
   Search,
   UserCheck,
   Users,
@@ -611,6 +612,93 @@ function AdminDonorsContent() {
     showToast("Laporan Excel (.xlsx) data donatur berhasil diunduh.", "success");
   };
 
+  const handlePrintNpwz = async () => {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      showToast("Izinkan pop-up browser untuk mencetak daftar NPWZ.", "error");
+      return;
+    }
+
+    printWindow.document.write(
+      "<!doctype html><html lang='id'><head><title>Daftar NPWZ</title></head><body><p>Memuat data NPWZ...</p></body></html>"
+    );
+
+    try {
+      const params = {
+        search: search.trim() || undefined,
+        status: statusFilter,
+        routine: routineFilter,
+        page: 1,
+        per_page: 100,
+      };
+      const first = await api.getAdminDonors(params);
+      const allDonors = [...first.data];
+      const lastPage = Math.max(1, Number(first.meta?.last_page ?? 1));
+
+      for (let currentPage = 2; currentPage <= lastPage; currentPage += 1) {
+        const nextPage = await api.getAdminDonors({ ...params, page: currentPage });
+        allDonors.push(...nextPage.data);
+      }
+
+      const escapeHtml = (value: string) =>
+        value
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
+      const rows = allDonors
+        .map((donor, index) =>
+          "<tr>" +
+          "<td>" + (index + 1) + "</td>" +
+          '<td class="npwz">' + escapeHtml(donor.npwz || "-") + "</td>" +
+          "<td>" + escapeHtml(donor.name) + "</td>" +
+          "<td>" + escapeHtml(donor.phone || "-") + "</td>" +
+          "<td>" + escapeHtml(donor.npwz_registered_at ? formatDateTime(donor.npwz_registered_at) : "-") + "</td>" +
+          "<td>" + (donor.npwz ? (donor.is_active ? "Aktif" : "Nonaktif") : "Belum diterbitkan") + "</td>" +
+          "</tr>"
+        )
+        .join("");
+
+      const filterLabel = [
+        search.trim() ? "Pencarian: " + search.trim() : "Semua donatur",
+        STATUS_FILTERS.find((item) => item.id === statusFilter)?.label || "Semua status",
+        ROUTINE_FILTERS.find((item) => item.id === routineFilter)?.label || "Semua tipe",
+      ].map(escapeHtml).join(" · ");
+
+      const html =
+        "<!doctype html><html lang='id'><head><meta charset='utf-8' />" +
+        "<title>Daftar NPWZ - NU Care-LAZISNU Jombang</title>" +
+        "<style>" +
+        "body{font-family:Arial,sans-serif;color:#172b24;padding:24px}" +
+        "h1{font-size:20px;margin:0 0 6px}" +
+        "p{font-size:11px;color:#53645d;margin:4px 0 16px}" +
+        "table{width:100%;border-collapse:collapse;font-size:11px}" +
+        "th,td{border:1px solid #cbd5d1;padding:8px;text-align:left}" +
+        "th{background:#e9f5ef}.npwz{font-family:Consolas,monospace;font-weight:bold}" +
+        "@media print{body{padding:0}thead{display:table-header-group}tr{break-inside:avoid}}" +
+        "</style></head><body>" +
+        "<h1>Daftar Nomor Pokok Wajib Zakat (NPWZ)</h1>" +
+        "<p>NU Care-LAZISNU Kabupaten Jombang · " + escapeHtml(formatDateTime(new Date().toISOString())) + "</p>" +
+        "<p>" + filterLabel + " · Total " + allDonors.length + " donatur</p>" +
+        "<table><thead><tr><th>No.</th><th>Nomor NPWZ</th><th>Nama Muzakki</th><th>WhatsApp</th><th>Tanggal Terbit</th><th>Status</th></tr></thead>" +
+        "<tbody>" + rows + "</tbody></table></body></html>";
+
+      printWindow.document.open();
+      printWindow.document.write(html);
+      printWindow.document.close();
+      printWindow.focus();
+      window.setTimeout(() => printWindow.print(), 300);
+    } catch (err) {
+      printWindow.close();
+      showToast(
+        err instanceof Error ? err.message : "Gagal menyiapkan daftar NPWZ untuk dicetak.",
+        "error"
+      );
+    }
+  };
+
   const buildWaUrl = (phone?: string | null, name?: string) => {
     if (!phone) return null;
     const digits = phone.replace(/\D/g, "");
@@ -640,6 +728,10 @@ function AdminDonorsContent() {
           <Button variant="outline" size="sm" onClick={handleExportCsv}>
             <Download className="w-4 h-4" />
             CSV
+          </Button>
+          <Button variant="outline" size="sm" onClick={handlePrintNpwz}>
+            <Printer className="w-4 h-4" />
+            Cetak NPWZ
           </Button>
         </div>
       </div>
