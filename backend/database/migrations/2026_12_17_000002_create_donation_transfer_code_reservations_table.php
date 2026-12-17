@@ -2,6 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -15,6 +17,27 @@ return new class extends Migration
             $table->timestamp('expires_at')->index();
             $table->timestamps();
         });
+
+        // Seed reservations from existing pending bank transfers so a new
+        // request cannot reuse a nominal that is awaiting payment.
+        $cutoff = now()->subHours(48);
+        DB::table('donations')
+            ->whereIn('payment_method', ['bsi', 'bri', 'mandiri', 'bca'])
+            ->where('status', 'pending')
+            ->where('created_at', '>=', $cutoff)
+            ->orderBy('id')
+            ->get(['id', 'amount', 'created_at'])
+            ->each(function ($donation) {
+                $createdAt = Carbon::parse($donation->created_at);
+
+                DB::table('donation_transfer_code_reservations')->insertOrIgnore([
+                    'total_amount' => $donation->amount,
+                    'donation_id' => $donation->id,
+                    'expires_at' => $createdAt->copy()->addHours(48),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            });
     }
 
     public function down(): void
