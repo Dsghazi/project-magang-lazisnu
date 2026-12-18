@@ -108,6 +108,17 @@ h4,
   }
 }
 
+@keyframes drawerSlideLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 .public-shell-backdrop {
   background-color: #f2f4f7;
 }
@@ -306,9 +317,38 @@ h4,
   animation: popupTimerShrink 3.6s linear forwards;
 }
 
+.drawer-slide-left {
+  animation: drawerSlideLeft 0.24s var(--ease-silk) forwards;
+}
+
 @media print {
   .no-print {
     display: none !important;
+  }
+
+  body.dialog-open > *:not([data-dialog-root]) {
+    display: none !important;
+  }
+  body.dialog-open [data-dialog-root] {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    padding: 0 !important;
+    background: none !important;
+    backdrop-filter: none !important;
+  }
+  body.dialog-open [data-dialog-panel] {
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    animation: none !important;
+    transform: none !important;
+  }
+  body.dialog-open [data-dialog-panel] * {
+    overflow: visible !important;
+    max-height: none !important;
   }
 }
 
@@ -316,7 +356,8 @@ h4,
   .animate-slide-up,
   .popup-backdrop-slow,
   .popup-card-living,
-  .popup-timer-bar {
+  .popup-timer-bar,
+  .drawer-slide-left {
     animation: none;
   }
   .zis-card,

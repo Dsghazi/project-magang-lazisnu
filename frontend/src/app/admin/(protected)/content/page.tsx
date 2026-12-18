@@ -676,6 +676,7 @@ export default function AdminContentPage() {
       <Modal
         open={memberModalOpen}
         onClose={() => setMemberModalOpen(false)}
+        closeDisabled={savingMember}
         title={editingMember ? "Edit Pengurus" : "Tambah Pengurus Baru"}
       >
         <form onSubmit={handleSaveMember} className="space-y-3">
@@ -721,6 +722,7 @@ export default function AdminContentPage() {
       <Modal
         open={bannerModalOpen}
         onClose={() => setBannerModalOpen(false)}
+        closeDisabled={savingBanner || uploadingBannerImage}
         title={editingBanner ? "Edit Banner Beranda" : "Tambah Banner Beranda"}
       >
         <form onSubmit={handleSaveBanner} className="space-y-3">
@@ -869,6 +871,7 @@ export default function AdminContentPage() {
       <Modal
         open={statModalOpen}
         onClose={() => setStatModalOpen(false)}
+        closeDisabled={savingStat}
         title={editingStat ? "Edit Statistik Dampak" : "Tambah Statistik Dampak"}
       >
         <form onSubmit={handleSaveStat} className="space-y-3">

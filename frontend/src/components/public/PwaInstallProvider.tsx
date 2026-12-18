@@ -21,7 +21,13 @@ import {
 } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
-import { computeJombangPrayerSummary } from "@/lib/prayerTimes";
+import {
+  computeJombangPrayerSummary,
+  fetchOfficialJombangPrayerTimes,
+  getWibDateParts,
+  readCachedJombangPrayerTimes,
+  type OfficialPrayerTimeMap,
+} from "@/lib/prayerTimes";
 import { isDonationActiveForTotals } from "@/lib/donationStatus";
 import { formatRupiah } from "@/lib/format";
 
@@ -199,6 +205,10 @@ export function DailyUtilityRetentionCard() {
   const { donorAccount, myDonations } = usePublicData();
   const { showToast } = useToast();
   const [now, setNow] = useState<Date | null>(null);
+  const [officialMap, setOfficialMap] = useState<{
+    dateKey: string;
+    times: OfficialPrayerTimeMap;
+  } | null>(null);
   const [reminderEnabled, setReminderEnabled] = useState(false);
 
   useEffect(() => {
@@ -206,21 +216,52 @@ export function DailyUtilityRetentionCard() {
     try {
       saved = window.localStorage.getItem(REMINDER_ENABLED_KEY) === "1";
     } catch {}
+    const initialNow = new Date();
+    const { dateKey } = getWibDateParts(initialNow);
+    const cachedTimes = readCachedJombangPrayerTimes(dateKey);
+
     Promise.resolve().then(() => {
       setReminderEnabled(saved);
-      setNow(new Date());
+      setNow(initialNow);
+      if (cachedTimes) {
+        setOfficialMap({ dateKey, times: cachedTimes });
+      }
     });
 
     const timer = setInterval(() => {
       setNow(new Date());
-    }, 60000);
+    }, 15000);
     return () => clearInterval(timer);
   }, []);
 
-  const schedule = useMemo(
-    () => (now ? computeJombangPrayerSummary(now) : null),
+  const currentWibDateKey = useMemo(
+    () => (now ? getWibDateParts(now).dateKey : null),
     [now]
   );
+
+  useEffect(() => {
+    if (!currentWibDateKey) return;
+    if (officialMap?.dateKey === currentWibDateKey) return;
+
+    let cancelled = false;
+    fetchOfficialJombangPrayerTimes(now ?? new Date()).then((res) => {
+      if (!cancelled && res) {
+        setOfficialMap(res);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [currentWibDateKey, now, officialMap?.dateKey]);
+
+  const schedule = useMemo(() => {
+    if (!now) return null;
+    const override =
+      officialMap && officialMap.dateKey === currentWibDateKey
+        ? officialMap.times
+        : null;
+    return computeJombangPrayerSummary(now, override);
+  }, [currentWibDateKey, now, officialMap]);
 
   const monthlyCommitment = donorAccount?.monthly_donation_amount || 0;
   const activeCount = myDonations.filter(isDonationActiveForTotals).length;
@@ -240,13 +281,19 @@ export function DailyUtilityRetentionCard() {
     } catch {}
     showToast(
       next
-        ? "Pengingat Sedekah Subuh & Jumat Berkah aktif di perangkat ini."
+        ? "Pengingat Sedekah Waktu Sholat & Jumat Berkah aktif di perangkat ini."
         : "Pengingat sedekah rutin dimatikan.",
       next ? "success" : "info"
     );
   };
 
   const displayEntries = schedule ? schedule.entries : PRAYER_PLACEHOLDER_ENTRIES;
+  const sedekahLabel = schedule
+    ? `Sedekah ${schedule.currentPrayer.label}`
+    : "Sedekah";
+  const sedekahHref = schedule
+    ? `/form-sedekah?jenis=sedekah&waktu=${schedule.currentPrayer.id}`
+    : "/form-sedekah?jenis=sedekah";
 
   return (
     <section className="bg-white px-4 py-4 space-y-3">
@@ -264,26 +311,28 @@ export function DailyUtilityRetentionCard() {
         </div>
         <span className="text-xs font-semibold text-nu-green bg-emerald-50 px-2.5 py-1 rounded-full shrink-0">
           {schedule
-            ? `${schedule.nextPrayer.label} ${schedule.nextPrayer.time}`
+            ? `Berikutnya: ${schedule.nextPrayer.label} ${schedule.nextPrayer.time}`
             : "Jadwal WIB"}
         </span>
       </div>
 
       <div className="grid grid-cols-5 gap-1.5 text-center">
         {displayEntries.map((item) => {
-          const isNext = Boolean(schedule && item.id === schedule.nextPrayer.id);
+          const isCurrent = Boolean(
+            schedule && item.id === schedule.currentPrayer.id
+          );
           return (
             <div
               key={item.id}
               className={`rounded-lg py-2 px-1 border text-center transition ${
-                isNext
+                isCurrent
                   ? "bg-emerald-50 border-nu-green text-nu-green"
                   : "bg-slate-50 border-slate-100 text-slate-700"
               }`}
             >
               <p
                 className={`text-[11px] font-medium ${
-                  isNext ? "text-nu-green" : "text-slate-500"
+                  isCurrent ? "text-nu-green" : "text-slate-500"
                 }`}
               >
                 {item.label}
@@ -298,11 +347,11 @@ export function DailyUtilityRetentionCard() {
 
       <div className="flex items-center justify-between gap-2 pt-1">
         <Link
-          href="/form-sedekah?jenis=sedekah"
+          href={sedekahHref}
           className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-nu-green hover:bg-nu-green-dark text-white text-xs font-semibold transition"
         >
           <HeartHandshake className="w-4 h-4" strokeWidth={2.2} />
-          <span>Sedekah Subuh</span>
+          <span>{sedekahLabel}</span>
         </Link>
         <button
           type="button"

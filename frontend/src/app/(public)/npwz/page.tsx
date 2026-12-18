@@ -35,8 +35,6 @@ export default function NpwzPage() {
     donorAccount,
     donorStats,
     myDonations,
-    openDonorLogin,
-    openDonorRegister,
     setDonorSession,
   } = usePublicData();
   const { showToast } = useToast();
@@ -324,22 +322,20 @@ export default function NpwzPage() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
-            <button
-              type="button"
-              onClick={openDonorRegister}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-nu-green hover:bg-nu-green-dark text-white font-bold text-sm cursor-pointer transition"
+            <Link
+              href="/daftar?redirect=%2Fnpwz"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-nu-green hover:bg-nu-green-dark text-white font-bold text-sm transition"
             >
               <UserPlus className="w-4 h-4" strokeWidth={2.4} />
               <span>Daftar &amp; Dapatkan NPWZ</span>
-            </button>
-            <button
-              type="button"
-              onClick={openDonorLogin}
-              className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-nu-green text-nu-green hover:bg-emerald-50 font-bold text-sm cursor-pointer transition"
+            </Link>
+            <Link
+              href="/masuk?redirect=%2Fnpwz"
+              className="flex-1 inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl border-2 border-nu-green text-nu-green hover:bg-emerald-50 font-bold text-sm transition"
             >
               <LogIn className="w-4 h-4" strokeWidth={2.4} />
               <span>Masuk Akun Donatur</span>
-            </button>
+            </Link>
           </div>
         </div>
       )}

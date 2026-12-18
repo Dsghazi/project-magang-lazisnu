@@ -78,8 +78,8 @@ export function PublicFooter() {
           <ul className="space-y-1.5 text-slate-600">
             <li><Link href="/kampanye" className="hover:text-nu-green">Program</Link></li>
             <li><Link href="/npwz" className="hover:text-nu-green">Kartu NPWZ</Link></li>
-            <li><Link href="/donatur/login" className="hover:text-nu-green">Masuk Donatur</Link></li>
-            <li><Link href="/donatur/register" className="hover:text-nu-green">Daftar Donatur</Link></li>
+            <li><Link href="/masuk" className="hover:text-nu-green">Masuk Donatur</Link></li>
+            <li><Link href="/daftar" className="hover:text-nu-green">Daftar Donatur</Link></li>
           </ul>
         </div>
         <div className="space-y-1.5">

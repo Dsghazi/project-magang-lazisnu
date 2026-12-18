@@ -584,6 +584,7 @@ export default function AdminCampaignsPage() {
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
+        closeDisabled={saving || uploadingBanner}
         title={editing ? "Edit Program Donasi" : "Tambah Program Donasi Baru"}
         maxWidthClass="max-w-2xl"
       >
@@ -736,6 +737,7 @@ export default function AdminCampaignsPage() {
       <Modal
         open={Boolean(updateTarget)}
         onClose={() => setUpdateTarget(null)}
+        closeDisabled={savingUpdate}
         title={`Kabar Penyaluran — ${updateTarget?.title || ""}`}
         maxWidthClass="max-w-2xl"
       >

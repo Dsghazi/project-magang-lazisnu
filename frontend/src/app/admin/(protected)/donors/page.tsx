@@ -18,6 +18,7 @@ import {
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
+import { DonorAvatar } from "@/components/public/DonorAvatar";
 import {
   Badge,
   Button,
@@ -894,20 +895,32 @@ function AdminDonorsContent() {
                   return (
                     <tr key={d.id} className="hover:bg-slate-50/70 transition">
                       <td className="py-3 px-4">
-                        <p className="font-bold text-slate-900">{d.name}</p>
-                        {d.npwz && (
-                          <p className="font-mono text-[11px] font-bold text-nu-green mt-0.5">
-                            {d.npwz}
-                          </p>
-                        )}
-                        <p className="text-[11px] text-slate-500">
-                          {d.email || (
-                            <span className="italic text-slate-400">Tanpa akun email</span>
-                          )}
-                        </p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">
-                          Daftar: {d.created_at ? formatDateTime(d.created_at) : "-"}
-                        </p>
+                        <div className="flex items-start gap-3">
+                          <DonorAvatar
+                            name={d.name}
+                            src={d.avatar_url}
+                            sizeClass="w-10 h-10"
+                            textClass="text-xs"
+                            fallbackClass="bg-emerald-50 text-nu-green border border-emerald-200/70"
+                            className="mt-0.5 shadow-2xs"
+                          />
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-900">{d.name}</p>
+                            {d.npwz && (
+                              <p className="font-mono text-[11px] font-bold text-nu-green mt-0.5">
+                                {d.npwz}
+                              </p>
+                            )}
+                            <p className="text-[11px] text-slate-500">
+                              {d.email || (
+                                <span className="italic text-slate-400">Tanpa akun email</span>
+                              )}
+                            </p>
+                            <p className="text-[10px] text-slate-400 mt-0.5">
+                              Daftar: {d.created_at ? formatDateTime(d.created_at) : "-"}
+                            </p>
+                          </div>
+                        </div>
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-1.5">
@@ -1021,6 +1034,35 @@ function AdminDonorsContent() {
       >
         {selectedDonor && (
           <div className="space-y-4 text-xs">
+            <div className="flex items-center gap-3.5 bg-emerald-50/60 p-3.5 rounded-2xl border border-emerald-100">
+              <DonorAvatar
+                name={selectedDonor.name}
+                src={selectedDonor.avatar_url}
+                sizeClass="w-14 h-14"
+                textClass="text-lg"
+                fallbackClass="bg-nu-green text-white"
+                className="border-2 border-white shadow-sm"
+              />
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="font-heading font-extrabold text-sm text-slate-900 truncate">
+                    {selectedDonor.name}
+                  </p>
+                  <Badge variant={selectedDonor.is_active ? "emerald" : "rose"}>
+                    {selectedDonor.is_active ? "Aktif" : "Nonaktif"}
+                  </Badge>
+                </div>
+                <p className="text-[11px] text-slate-600 truncate mt-0.5">
+                  {selectedDonor.email || "Tanpa akun email"}
+                </p>
+                {selectedDonor.npwz && (
+                  <p className="font-mono text-[11px] font-bold text-nu-green mt-0.5">
+                    {selectedDonor.npwz}
+                  </p>
+                )}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
               <div>
                 <p className="text-[11px] text-slate-500">Nomor NPWZ</p>

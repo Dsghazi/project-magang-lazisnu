@@ -1,8 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CreditCard, Loader2, X } from "lucide-react";
+import {
+  DialogPortal,
+  useBackdropDismiss,
+  useDialogBehavior,
+} from "@/components/ui/dialog";
+import { DonorAvatar } from "@/components/public/DonorAvatar";
 import { usePublicData, type CheckoutOptions } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
 import { NominalRupiahInput } from "@/components/public/NominalRupiahInput";
@@ -61,6 +67,15 @@ function CheckoutModalInner({
     data.payment_methods[0]?.id || "qris"
   );
   const [submitting, setSubmitting] = useState<boolean>(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
+
+  useDialogBehavior(true, {
+    onClose: closeCheckout,
+    panelRef,
+    closeDisabled: submitting,
+  });
+  const backdropProps = useBackdropDismiss(closeCheckout, submitting);
 
   const amount = parseNominalInput(amountInput);
   const selectedMethod =
@@ -123,34 +138,53 @@ function CheckoutModalInner({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center"
-      onClick={closeCheckout}
-    >
+    <DialogPortal>
       <div
-        className="w-full max-w-[480px] bg-white rounded-t-2xl sm:rounded-2xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up"
-        onClick={(e) => e.stopPropagation()}
+        data-dialog-root=""
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="popup-backdrop-slow fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+        {...backdropProps}
       >
-        <div className="px-4 py-3.5 border-b border-slate-100 flex items-center justify-between bg-white">
-          <div>
-            <p className="text-xs font-semibold text-nu-green">
-              Isi Data Donasi
-            </p>
-            <h3 className="font-heading font-bold text-sm text-slate-900">
-              {serviceLabel}
-            </h3>
+        <div
+          ref={panelRef}
+          data-dialog-panel=""
+          tabIndex={-1}
+          className="popup-card-living w-full max-w-[480px] bg-white rounded-t-3xl sm:rounded-3xl max-h-[92dvh] flex flex-col overflow-hidden border border-slate-200/60 focus:outline-none"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 shrink-0">
+            <span className="w-10 h-1 rounded-full bg-slate-200" />
           </div>
-          <button
-            type="button"
-            onClick={closeCheckout}
-            className="p-1.5 rounded-full bg-slate-100 text-slate-600 hover:bg-slate-200 cursor-pointer"
-            aria-label="Tutup formulir"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
 
-        <form onSubmit={handleSubmit} className="p-4 overflow-y-auto space-y-4">
+          <div className="px-4 py-3.5 border-b border-slate-100 flex items-start justify-between gap-3 bg-white shrink-0">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-nu-green">
+                Isi Data Donasi
+              </p>
+              <h3
+                id={titleId}
+                className="font-heading font-bold text-sm text-slate-900 leading-snug line-clamp-2"
+              >
+                {serviceLabel}
+              </h3>
+            </div>
+            <button
+              type="button"
+              disabled={submitting}
+              onClick={closeCheckout}
+              className="p-1.5 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 hover:text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition shrink-0"
+              aria-label="Tutup formulir"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <form
+            onSubmit={handleSubmit}
+            className="p-4 overflow-y-auto overscroll-contain flex-1 min-h-0 space-y-4"
+          >
           <div className="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2.5">
             <div className="flex items-start justify-between gap-2 text-xs">
               <div>
@@ -200,10 +234,14 @@ function CheckoutModalInner({
 
             {donorAccount ? (
               <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-2">
-                <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-full bg-emerald-100 text-nu-green font-bold flex items-center justify-center">
-                    {donorAccount.name.trim().charAt(0).toUpperCase()}
-                  </div>
+                <div className="flex items-center gap-2.5">
+                  <DonorAvatar
+                    name={donorAccount.name}
+                    src={donorAccount.avatar_url}
+                    sizeClass="w-9 h-9"
+                    textClass="text-xs"
+                    fallbackClass="bg-emerald-100 text-nu-green"
+                  />
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-slate-900">{donorAccount.name}</p>
                     <p className="text-[11px] text-slate-600">{donorAccount.phone}</p>
@@ -334,8 +372,9 @@ function CheckoutModalInner({
               Lanjut Pembayaran ({selectedMethod?.badge})
             </button>
           </div>
-        </form>
+          </form>
+        </div>
       </div>
-    </div>
+    </DialogPortal>
   );
 }

@@ -373,6 +373,7 @@ export interface DonorProfile {
   name: string;
   email?: string | null;
   phone: string;
+  avatar_url?: string | null;
   npwz?: string | null;
   npwz_registered_at?: string | null;
   address?: string | null;
@@ -402,6 +403,7 @@ export interface AdminDonorItem {
   name: string;
   email: string | null;
   phone: string | null;
+  avatar_url?: string | null;
   npwz?: string | null;
   npwz_registered_at?: string | null;
   address: string | null;

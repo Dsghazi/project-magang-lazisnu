@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\WebsiteSetting;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -573,5 +574,42 @@ class AdminSystemApiTest extends TestCase
             (int) $d1->json('data.unique_code'),
             (int) $d2->json('data.unique_code')
         );
+    }
+
+    public function test_donor_can_upload_and_delete_profile_avatar(): void
+    {
+        Storage::fake('public');
+
+        $regRes = $this->postJson('/api/v1/public/donors/register', [
+            'name' => 'Rafi Donatur',
+            'phone' => '081234567788',
+            'create_account' => true,
+            'email' => 'RAFI.DONATUR@EXAMPLE.COM',
+            'password' => 'Rahasia123',
+        ])->assertCreated();
+
+        $this->assertSame('rafi.donatur@example.com', $regRes->json('data.donor.email'));
+        $donorToken = $regRes->json('data.token');
+
+        $pngBytes = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+            true
+        );
+        $avatarFile = UploadedFile::fake()->createWithContent('profil.png', (string) $pngBytes);
+
+        $uploadRes = $this->withToken($donorToken)
+            ->post('/api/v1/public/donors/avatar', [
+                'avatar' => $avatarFile,
+            ], ['Accept' => 'application/json'])
+            ->assertOk();
+
+        $avatarUrl = (string) $uploadRes->json('data.donor.avatar_url');
+        $this->assertNotEmpty($avatarUrl);
+        $this->assertStringContainsString('/storage/donor-avatars/', $avatarUrl);
+
+        $this->withToken($donorToken)
+            ->deleteJson('/api/v1/public/donors/avatar')
+            ->assertOk()
+            ->assertJsonPath('data.donor.avatar_url', null);
     }
 }

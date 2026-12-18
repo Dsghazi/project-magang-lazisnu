@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { usePublicData } from "@/context/PublicDataContext";
+import { DonorAvatar } from "@/components/public/DonorAvatar";
 
 export function PublicNavbar() {
   const pathname = usePathname();
@@ -28,8 +29,6 @@ export function PublicNavbar() {
     donorAuthReady,
     homeSearchQuery,
     setHomeSearchQuery,
-    openDonorLogin,
-    openDonorRegister,
     logoutDonor,
   } = usePublicData();
 
@@ -40,7 +39,6 @@ export function PublicNavbar() {
   const siteName = data.settings.site_name || "LAZISNU Jombang";
   const isAuthenticated = Boolean(donorAuthReady && donorAccount);
   const donorFirstName = donorAccount?.name?.trim().split(" ")[0] || "Akun";
-  const donorInitial = donorAccount?.name?.trim().charAt(0).toUpperCase() || "D";
 
   useEffect(() => {
     const handleOutside = (e: MouseEvent) => {
@@ -152,9 +150,14 @@ export function PublicNavbar() {
             className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-2.5 py-1.5 rounded-full border border-white/25 transition cursor-pointer"
           >
             {isAuthenticated ? (
-              <span className="w-4 h-4 rounded-full bg-amber-400 text-slate-900 text-[10px] font-bold flex items-center justify-center shrink-0">
-                {donorInitial}
-              </span>
+              <DonorAvatar
+                name={donorAccount?.name}
+                src={donorAccount?.avatar_url}
+                sizeClass="w-5 h-5"
+                textClass="text-[9px]"
+                fallbackClass="bg-amber-400 text-slate-900"
+                className="ring-1 ring-white/40"
+              />
             ) : (
               <User className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
             )}
@@ -176,14 +179,11 @@ export function PublicNavbar() {
             >
               {!isAuthenticated ? (
                 <div className="p-2 space-y-1">
-                  <button
-                    type="button"
+                  <Link
+                    href="/masuk"
                     role="menuitem"
-                    onClick={() => {
-                      setAkunOpen(false);
-                      openDonorLogin();
-                    }}
-                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-50 flex items-center gap-3 cursor-pointer transition"
+                    onClick={() => setAkunOpen(false)}
+                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-50 flex items-center gap-3 transition"
                   >
                     <div className="w-8 h-8 rounded-lg bg-emerald-50 text-nu-green flex items-center justify-center shrink-0">
                       <LogIn className="w-4 h-4" strokeWidth={2.2} />
@@ -197,16 +197,13 @@ export function PublicNavbar() {
                       </p>
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                  </button>
+                  </Link>
 
-                  <button
-                    type="button"
+                  <Link
+                    href="/daftar"
                     role="menuitem"
-                    onClick={() => {
-                      setAkunOpen(false);
-                      openDonorRegister();
-                    }}
-                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-50 flex items-center gap-3 cursor-pointer transition"
+                    onClick={() => setAkunOpen(false)}
+                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-50 flex items-center gap-3 transition"
                   >
                     <div className="w-8 h-8 rounded-lg bg-amber-50 text-cta-amber-hover flex items-center justify-center shrink-0">
                       <UserPlus className="w-4 h-4" strokeWidth={2.2} />
@@ -220,7 +217,7 @@ export function PublicNavbar() {
                       </p>
                     </div>
                     <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                  </button>
+                  </Link>
 
                   <Link
                     href="/npwz"
@@ -245,9 +242,14 @@ export function PublicNavbar() {
               ) : (
                 <>
                   <div className="px-3.5 py-3 bg-slate-50 border-b border-slate-100 flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-full bg-nu-green text-white font-bold text-sm flex items-center justify-center shrink-0">
-                      {donorInitial}
-                    </div>
+                    <DonorAvatar
+                      name={donorAccount?.name}
+                      src={donorAccount?.avatar_url}
+                      sizeClass="w-9 h-9"
+                      textClass="text-xs"
+                      fallbackClass="bg-nu-green text-white"
+                      className="border border-emerald-200/70"
+                    />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-xs text-slate-900 truncate">
                         {donorAccount?.name}

@@ -80,6 +80,19 @@ class User extends Authenticatable
         return $this->hasMany(Donation::class);
     }
 
+    public function avatarUrl(): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+
+        if (str_starts_with($this->avatar, 'http://') || str_starts_with($this->avatar, 'https://') || str_starts_with($this->avatar, '/storage/')) {
+            return $this->avatar;
+        }
+
+        return asset('storage/'.ltrim($this->avatar, '/'));
+    }
+
     public function isAdmin(): bool
     {
         return $this->user_type === 'admin';

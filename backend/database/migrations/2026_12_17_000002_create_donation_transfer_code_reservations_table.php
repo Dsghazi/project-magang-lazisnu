@@ -18,8 +18,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // Seed reservations from existing pending bank transfers so a new
-        // request cannot reuse a nominal that is awaiting payment.
         $cutoff = now()->subHours(48);
         DB::table('donations')
             ->where('status', 'pending')

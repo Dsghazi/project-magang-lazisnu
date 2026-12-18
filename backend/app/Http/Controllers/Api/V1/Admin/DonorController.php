@@ -210,6 +210,7 @@ class DonorController extends BaseApiController
             'name' => $donor->name,
             'email' => $isAutoEmail ? null : $donor->email,
             'phone' => $donor->phone,
+            'avatar_url' => $donor->avatarUrl(),
             'npwz' => $donor->npwz,
             'npwz_registered_at' => $donor->npwz_registered_at?->toISOString(),
             'address' => $donor->address,

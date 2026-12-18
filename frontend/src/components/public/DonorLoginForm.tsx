@@ -46,8 +46,8 @@ export function DonorLoginForm({
       const res = await api.loginDonor({ identifier: trimmed, password });
       setIdentifier("");
       setPassword("");
-      onSuccess?.();
       setDonorSession(res.data.donor, res.data.token, "login");
+      onSuccess?.();
     } catch (err) {
       setErrorMsg(
         err instanceof Error

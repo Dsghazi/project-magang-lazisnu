@@ -17,7 +17,7 @@ export function DonorAuthGuard({ children }: { children: React.ReactNode }) {
       (pathname.startsWith("/donasi-saya") || pathname.startsWith("/akun"))
         ? pathname
         : "/donasi-saya";
-    router.replace(`/donatur/login?redirect=${encodeURIComponent(target)}`);
+    router.replace(`/masuk?redirect=${encodeURIComponent(target)}`);
   }, [donorAuthReady, donorAccount, isLoggingOut, pathname, router]);
 
   if (!donorAuthReady || !donorAccount) {

@@ -306,8 +306,6 @@ class PublicPortalController extends BaseApiController
         $baseAmount = (int) $validated['amount'];
         $requiresUniqueCode = $this->requiresUniquePaymentCode($method);
 
-        // Reserve the total amount atomically for QRIS and bank transfers.
-        // Manual/offline payment methods intentionally receive no unique code.
         [$donation, $uniqueCode, $totalAmount] = DB::transaction(function () use (
             $invoiceNumber,
             $campaign,
@@ -523,7 +521,6 @@ class PublicPortalController extends BaseApiController
         $methodBadge = strtolower(trim((string) ($method['badge'] ?? '')));
         $hasQrisImage = ! empty($method['qr_image']);
 
-        // Explicit manual/offline/cash channels never receive a transfer code.
         foreach (['manual', 'offline', 'tunai', 'cash'] as $excluded) {
             if (str_contains($methodId, $excluded)
                 || str_contains($methodName, $excluded)
@@ -547,16 +544,12 @@ class PublicPortalController extends BaseApiController
 
     private function generateUniqueTransferCode(int $baseAmount): int
     {
-        // Reservations older than the transfer matching window can be reused.
         DB::table('donation_transfer_code_reservations')
             ->where('expires_at', '<=', now())
             ->delete();
 
-        // A database unique index on total_amount prevents duplicate totals
-        // even when two donation requests arrive at the same time.
         $startCode = random_int(101, 999);
         for ($offset = 0; $offset < 899; $offset++) {
-            // Walk every allowed 3-digit value once from a randomized start.
             $candidate = 101 + (($startCode - 101 + $offset) % 899);
             $totalAmount = $baseAmount + $candidate;
             $now = now();
@@ -697,6 +690,12 @@ class PublicPortalController extends BaseApiController
     {
         $createAccount = $request->boolean('create_account', true);
 
+        if ($request->filled('email')) {
+            $request->merge([
+                'email' => Str::lower(trim((string) $request->input('email'))),
+            ]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['required', 'string', 'max:30'],
@@ -709,6 +708,14 @@ class PublicPortalController extends BaseApiController
             'password' => $createAccount
                 ? ['required', 'string', 'min:6']
                 : ['nullable', 'string'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'phone.required' => 'Nomor HP / WhatsApp wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.unique' => 'Alamat email ini sudah terdaftar. Silakan masuk menggunakan akun Anda atau gunakan alamat email lain.',
+            'password.required' => 'Kata sandi wajib diisi.',
+            'password.min' => 'Kata sandi minimal terdiri dari 6 karakter.',
         ]);
 
         $email = $validated['email'] ?? ('donatur-'.preg_replace('/\D+/', '', $validated['phone']).'-'.Str::lower(Str::random(5)).'@donatur.lazisnujombang.local');
@@ -738,6 +745,7 @@ class PublicPortalController extends BaseApiController
                 'name' => $donor->name,
                 'email' => $createAccount ? $donor->email : null,
                 'phone' => $donor->phone,
+                'avatar_url' => $donor->avatarUrl(),
                 'npwz' => $donor->npwz,
                 'npwz_registered_at' => $donor->npwz_registered_at?->toISOString(),
                 'address' => $donor->address,
@@ -895,8 +903,6 @@ class PublicPortalController extends BaseApiController
             ->where(function ($query) use ($donor) {
                 $query->where('user_id', $donor->id);
 
-                // Include legacy verified donations recorded before account linking,
-                // but never claim a transaction already owned by another account.
                 if ($donor->email && ! str_ends_with($donor->email, '@donatur.lazisnujombang.local')) {
                     $query->orWhere(function ($legacy) use ($donor) {
                         $legacy->whereNull('user_id')
@@ -938,21 +944,48 @@ class PublicPortalController extends BaseApiController
             return $this->error('Akses khusus akun donatur.', 403);
         }
 
+        if ($request->filled('email')) {
+            $request->merge([
+                'email' => Str::lower(trim((string) $request->input('email'))),
+            ]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($donor->id)],
             'phone' => ['required', 'string', 'max:30'],
             'address' => ['nullable', 'string', 'max:500'],
             'monthly_donation_amount' => ['nullable', 'integer', 'min:0'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_avatar' => ['nullable', 'boolean'],
+        ], [
+            'name.required' => 'Nama lengkap wajib diisi.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+            'email.unique' => 'Alamat email sudah digunakan oleh akun lain.',
+            'phone.required' => 'Nomor HP / WhatsApp wajib diisi.',
+            'avatar.image' => 'File foto profil harus berupa gambar.',
+            'avatar.mimes' => 'Format foto profil harus JPG, JPEG, PNG, atau WEBP.',
+            'avatar.max' => 'Ukuran foto profil maksimal 2 MB.',
         ]);
 
-        $donor->update([
+        $updateData = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'address' => $validated['address'] ?? null,
             'monthly_donation_amount' => $validated['monthly_donation_amount'] ?? null,
-        ]);
+        ];
+
+        if ($request->hasFile('avatar')) {
+            $this->deleteStoredDonorAvatar($donor);
+            $updateData['avatar'] = $request->file('avatar')->store('donor-avatars', 'public');
+        } elseif ($request->boolean('remove_avatar')) {
+            $this->deleteStoredDonorAvatar($donor);
+            $updateData['avatar'] = null;
+        }
+
+        $donor->update($updateData);
 
         ActivityLogger::record(
             action: 'donor_update_profile',
@@ -968,6 +1001,75 @@ class PublicPortalController extends BaseApiController
         ], 'Profil donatur berhasil diperbarui.');
     }
 
+    public function uploadDonorAvatar(Request $request): JsonResponse
+    {
+        $donor = $request->user();
+        if ($donor->user_type !== 'donor') {
+            return $this->error('Akses khusus akun donatur.', 403);
+        }
+
+        $request->validate([
+            'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'avatar.required' => 'Silakan pilih file foto profil terlebih dahulu.',
+            'avatar.image' => 'File yang diunggah harus berupa gambar.',
+            'avatar.mimes' => 'Format foto profil harus JPG, JPEG, PNG, atau WEBP.',
+            'avatar.max' => 'Ukuran foto profil maksimal 2 MB.',
+        ]);
+
+        $this->deleteStoredDonorAvatar($donor);
+        $path = $request->file('avatar')->store('donor-avatars', 'public');
+        $donor->update(['avatar' => $path]);
+
+        ActivityLogger::record(
+            action: 'donor_upload_avatar',
+            module: 'donors',
+            description: "Donatur {$donor->name} memperbarui foto profil.",
+            user: $donor,
+            subject: $donor,
+            request: $request,
+        );
+
+        return $this->success([
+            'donor' => $this->transformDonor($donor->fresh()),
+        ], 'Foto profil berhasil diperbarui.');
+    }
+
+    public function deleteDonorAvatar(Request $request): JsonResponse
+    {
+        $donor = $request->user();
+        if ($donor->user_type !== 'donor') {
+            return $this->error('Akses khusus akun donatur.', 403);
+        }
+
+        $this->deleteStoredDonorAvatar($donor);
+        $donor->update(['avatar' => null]);
+
+        ActivityLogger::record(
+            action: 'donor_delete_avatar',
+            module: 'donors',
+            description: "Donatur {$donor->name} menghapus foto profil.",
+            user: $donor,
+            subject: $donor,
+            request: $request,
+        );
+
+        return $this->success([
+            'donor' => $this->transformDonor($donor->fresh()),
+        ], 'Foto profil berhasil dihapus.');
+    }
+
+    private function deleteStoredDonorAvatar(User $donor): void
+    {
+        if (! $donor->avatar) {
+            return;
+        }
+        $normalized = ltrim(preg_replace('#^/storage/#', '', $donor->avatar) ?? '', '/');
+        if ($normalized !== '' && ! str_starts_with($normalized, 'http://') && ! str_starts_with($normalized, 'https://')) {
+            Storage::disk('public')->delete($normalized);
+        }
+    }
+
     public function updateDonorPassword(Request $request): JsonResponse
     {
         $donor = $request->user();
@@ -978,6 +1080,11 @@ class PublicPortalController extends BaseApiController
         $validated = $request->validate([
             'current_password' => ['required', 'string'],
             'password' => ['required', 'string', 'min:6', 'confirmed'],
+        ], [
+            'current_password.required' => 'Kata sandi saat ini wajib diisi.',
+            'password.required' => 'Kata sandi baru wajib diisi.',
+            'password.min' => 'Kata sandi baru minimal terdiri dari 6 karakter.',
+            'password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
         ]);
 
         if (! Hash::check($validated['current_password'], $donor->password)) {
@@ -986,7 +1093,7 @@ class PublicPortalController extends BaseApiController
             ]);
         }
 
-        $donor->update(['password' => Hash::make($validated['password'])]);
+        $donor->update(['password' => $validated['password']]);
 
         return $this->success(null, 'Kata sandi berhasil diperbarui.');
     }
@@ -1061,6 +1168,7 @@ class PublicPortalController extends BaseApiController
             'name' => $donor->name,
             'email' => $donor->email,
             'phone' => $donor->phone,
+            'avatar_url' => $donor->avatarUrl(),
             'npwz' => $donor->npwz,
             'npwz_registered_at' => $donor->npwz_registered_at?->toISOString(),
             'address' => $donor->address,

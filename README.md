@@ -18,29 +18,30 @@ Repository monorepo ini menggabungkan **Frontend (`frontend/`)** dan **Backend R
 ---
 
 ### 1. Ghazi — Project Leader & System Architect (Setup Frontend & Backend)
-- **Setup & Fondasi Monorepo:** Menyiapkan struktur `frontend/` (Next.js + TypeScript + Tailwind) dan `backend/` (Laravel + Sanctum + MySQL/SQLite), proxy `/api/v1`, serta konfigurasi CORS & akses jaringan LAN.
-- **Design System & Layout Inti:** Menyediakan token variabel CSS (`frontend/src/app/globals.css`), Theme Engine dinamis (`frontend/src/context/ThemeContext.tsx`) yang dapat dikustomisasi langsung oleh admin lewat `/admin/design-system`, komponen UI bersama (`frontend/src/components/ui/`), shell Website Publik (`PublicShell.tsx`), dan shell Dashboard Admin (`AdminLayout.tsx`).
-- **Sistem Inti, RBAC & Audit:** Autentikasi Laravel Sanctum, Role & Permission (`/admin/roles`), manajemen akun admin (`/admin/users`), pengaturan website (`/admin/settings`), log aktivitas (`/admin/activity-logs`), serta dokumentasi skema ERD & API Contract.
+- **Setup & Fondasi Monorepo:** Menyiapkan struktur `frontend/` (Next.js + TypeScript + Tailwind) dan `backend/` (Laravel + Sanctum + MySQL/SQLite), proxy `/api/v1` & `/storage`, konfigurasi CORS & jaringan LAN, serta dukungan **Progressive Web App (PWA)** (`manifest.json`, `sw.js`, `/offline`).
+- **Design System & Layout Inti:** Menyediakan token variabel CSS (`frontend/src/app/globals.css`), Theme Engine dinamis (`frontend/src/context/ThemeContext.tsx`) yang dapat dikustomisasi langsung oleh admin lewat `/admin/design-system`, komponen UI & sistem Portal Dialog bersama (`frontend/src/components/ui/`), shell Website Publik (`PublicShell.tsx`), dan shell Dashboard Admin (`AdminLayout.tsx`).
+- **Sistem Inti, RBAC & Audit:** Autentikasi Laravel Sanctum, Role & Permission (`/admin/roles`), manajemen akun admin (`/admin/users`), pengaturan website (`/admin/settings`), log aktivitas (`/admin/activity-logs`), serta dokumentasi skema ERD (20 migrasi) & API Contract.
 - **Manajemen GitHub:** Menjaga branch `main`, mereview Pull Request dari tim, menyelesaikan *merge conflict*, dan mengawal integrasi akhir.
 
 ### 2. Rafi — Frontend Developer
 - **Website Publik (`frontend/src/app/(public)/`):**
-  - Halaman Beranda (`/`), Layanan ZIS (`/zis`, `/zis/[slug]`), Kalkulator ZIS (`/kalkulator`), Form Sedekah (`/form-sedekah`), dan Program (`/program`).
-  - Daftar Kampanye (`/kampanye`), Riwayat & Detail Transaksi (`/donasi-saya`, `/donasi-saya/[trxId]`), dan Portal Donatur (`/daftar`, `/akun`, `/donatur/login`, `/donatur/register`, `/donatur/profil`).
-  - Berita (`/kabar`, `/berita/[slug]`), Galeri (`/galeri`), Profil & Tentang (`/tentang`, `/profil`), FAQ (`/faq`), serta Kontak (`/kontak`).
+  - Halaman Beranda (`/` dengan banner direct URL & Waktu Sholat Jombang), Layanan ZIS (`/zis`, `/zis/[slug]`), Kalkulator ZIS (`/kalkulator`), Form Sedekah (`/form-sedekah`), dan Program (`/program`).
+  - Daftar & Halaman Penuh Detail Kampanye (`/kampanye`, `/kampanye/[slug]`), Kartu Digital & Verifikasi NPWZ (`/npwz`), Riwayat & Instruksi Pembayaran Kode Unik 3 Digit (`/donasi-saya`, `/donasi-saya/[trxId]`), serta Portal Akun Donatur (`/masuk`, `/daftar`, `/akun`, `/akun/edit`, `/akun/keamanan`, `/donatur/profil`).
+  - Berita (`/kabar`, `/berita/[slug]`), Galeri (`/galeri`), Profil & Tentang (`/tentang`, `/profil`), FAQ (`/faq`), Kontak (`/kontak`), serta komponen Bagikan ke Semua Media Sosial (`SocialShareSheet.tsx`) dan Avatar Donatur (`DonorAvatar.tsx`).
 - **Dashboard Admin (`frontend/src/app/admin/(protected)/`):**
-  - Modul ZIS (`/admin/zis`), Kampanye (`/admin/campaigns`), Transaksi & Verifikasi (`/admin/donations`), Data Donatur (`/admin/donors`), Publikasi Berita & Galeri (`/admin/publications`), Tentang/Banner/Dampak (`/admin/content`), FAQ (`/admin/faqs`), serta Pesan & Pengaturan (`/admin/settings`).
-  - *(Rute lama `/admin/donasi` dan `/admin/konten` dipertahankan sebagai redirect otomatis ke `/admin/donations` dan `/admin/publications`.)*
+  - Modul ZIS (`/admin/zis`), Kampanye (`/admin/campaigns`), Transaksi, Rincian Kode Unik & Verifikasi (`/admin/donations`), Data Donatur & Cetak Daftar NPWZ (`/admin/donors`), Publikasi Berita & Galeri (`/admin/publications`), Tentang/Banner/Dampak (`/admin/content`), FAQ (`/admin/faqs`), serta Pesan & Pengaturan (`/admin/settings`).
+  - *(Rute lama `/admin/donasi`, `/admin/konten`, dan `/donatur/login` dipertahankan sebagai redirect otomatis ke rute terbaru.)*
 
 ### 3. Rahmat — Backend Developer
-- **API Layanan ZIS & Homepage:** Controller CRUD & konfigurasi untuk `zis_services`, `banners`, dan `impact_statistics` (`backend/app/Http/Controllers/Api/V1/Admin/`).
-- **API Donasi & Donatur:**
-  - Endpoint autentikasi & profil donatur (`/public/donors/*`), transaksi tamu dengan `X-Donation-Access`, pembatalan transaksi pending, dan upload bukti pembayaran.
-  - Endpoint CRUD kampanye (`CampaignController`), verifikasi/penolakan transaksi (`DonationController`), serta pengelolaan data donatur (`DonorController`).
+- **API Layanan ZIS, Banner & Homepage:** Controller CRUD & validasi untuk `zis_services`, `banners` (mendukung mode gambar murni `show_text = false` & validasi URL aman), dan `impact_statistics` (`backend/app/Http/Controllers/Api/V1/Admin/`).
+- **API Donasi, Kode Unik 3 Digit & NPWZ:**
+  - Sistem reservasi kode unik pembayaran 3 digit (`101`–`999`) anti-bentrok di tabel `donation_transfer_code_reservations` khusus QRIS & Transfer Bank (otomatis mengecualikan metode manual/offline/tunai).
+  - Generator otomatis & endpoint verifikasi Nomor Pokok Wajib Zakat (`NPWZ-3517-YYYY-XXXXXX`), autentikasi, foto profil (`avatar`), dan keamanan akun donatur (`/public/donors/*`), transaksi tamu dengan `X-Donation-Access`, pembatalan transaksi pending, dan upload bukti pembayaran.
+  - Endpoint CRUD kampanye (`CampaignController` dengan cerita opsional), verifikasi/penolakan transaksi (`DonationController`), serta pengelolaan data donatur (`DonorController`).
 - **API Konten, Publikasi, FAQ & Kontak:** Controller CRUD `PublicationController`, `ContentController`, `FaqController`, dan `ContactMessageController` lengkap dengan validasi Laravel, upload disk publik, dan `ActivityLogger`.
 
 ### 4. Rangga — Quality Control (QC / QA)
-- **Pengujian Fungsional (End-to-End):** Menguji alur donasi publik (guest & donatur, konfirmasi bukti transfer, BSZ, pembatalan, *Doa #OrangBaik*), kalkulator zakat, dan seluruh fitur CRUD di Dashboard Admin.
+- **Pengujian Fungsional (End-to-End):** Menguji alur donasi publik (guest & donatur, kode unik 3 digit QRIS/bank, konfirmasi bukti transfer, BSZ, pembatalan, kartu & verifikasi NPWZ, share semua sosmed, jadwal sholat & install PWA), kalkulator zakat, dan seluruh fitur CRUD + ekspor Excel/CSV di Dashboard Admin.
 - **Pengujian Responsivitas (Cross-Device):** Menguji Website Publik dan Dashboard Admin pada ukuran layar **Smartphone** (termasuk via IP Wi-Fi lokal), **Tablet**, dan **Desktop**.
 - **Pengujian API & Keamanan RBAC:** Menguji endpoint REST API (status `200`, `201`, `401`, `403`, `422`) dan pembatasan hak akses antar role.
 - **Automated Test & Bug Reporting:** Menjalankan `php artisan test` serta `npm run build && npm run lint`, mencatat temuan bug, dan melakukan *re-test* sebelum Pull Request di-merge ke `main`.
@@ -107,7 +108,7 @@ Aplikasi menggunakan **2 peran pengguna utama** sesuai kesepakatan tim:
 1. **Admin (`user_type = admin`)** — Mengelola seluruh 10 menu Dashboard Admin (`/admin/login`):
    - **Email:** `superadmin@lazisnujombang.org`
    - **Password:** `Lazisnu2026!`
-2. **User / Donatur (`user_type = donor`)** — Mendaftar mandiri melalui halaman `/daftar` atau `/donatur/register`, lalu login melalui form login donatur untuk berdonasi, konfirmasi pembayaran, dan melihat riwayat transaksi.
+2. **User / Donatur (`user_type = donor`)** — Mendaftar mandiri melalui halaman `/daftar` (otomatis menerbitkan nomor **NPWZ**), lalu masuk melalui halaman `/masuk` untuk berdonasi, mengunggah bukti pembayaran, mencetak Kartu NPWZ (`/npwz`), mengelola foto profil (`/akun/edit`), dan melihat riwayat transaksi.
 
 *(Catatan: Struktur tabel RBAC di backend tetap dipertahankan untuk keamanan middleware dan automated testing `php artisan test`, namun pada alur operasional aplikasi hanya digunakan 2 peran utama: **Admin** dan **User/Donatur**.)*
 
@@ -115,6 +116,6 @@ Aplikasi menggunakan **2 peran pengguna utama** sesuai kesepakatan tim:
 
 ## Dokumentasi Lanjutan
 
-- [Diagram Sistem, Use Case & ERD (16 Migrasi)](docs/DIAGRAMS.md)
+- [Diagram Sistem, Use Case & ERD (20 Migrasi)](docs/DIAGRAMS.md)
 - [Kontrak REST API v1 Lengkap](docs/API_CONTRACT.md)
 - [Panduan Kolaborasi Tim](docs/TEAM_GUIDE.md)

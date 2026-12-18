@@ -306,6 +306,7 @@ export const api = {
         name: string;
         email?: string | null;
         phone: string;
+        avatar_url?: string | null;
         npwz?: string | null;
         npwz_registered_at?: string | null;
         address?: string | null;
@@ -370,6 +371,22 @@ export const api = {
       method: "PUT",
       donorAuth: true,
       body: JSON.stringify(body),
+    }),
+
+  uploadDonorAvatar: (file: File) => {
+    const form = new FormData();
+    form.append("avatar", file);
+    return request<{ donor: DonorProfile }>("/public/donors/avatar", {
+      method: "POST",
+      donorAuth: true,
+      body: form,
+    });
+  },
+
+  deleteDonorAvatar: () =>
+    request<{ donor: DonorProfile }>("/public/donors/avatar", {
+      method: "DELETE",
+      donorAuth: true,
     }),
 
   updateDonorPassword: (body: {

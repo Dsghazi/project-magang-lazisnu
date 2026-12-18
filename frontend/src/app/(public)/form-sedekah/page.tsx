@@ -74,6 +74,19 @@ const JENIS_OPTIONS: {
 const SEDEKAH_QUICK_AMOUNTS = [25000, 50000, 100000, 250000, 500000, 1000000];
 const SALUTATIONS: DonorSalutation[] = ["Bapak", "Ibu", "Saudara", "Saudari"];
 
+const WAKTU_SHOLAT_LABELS: Record<string, string> = {
+  subuh: "Subuh",
+  dzuhur: "Dzuhur",
+  ashar: "Ashar",
+  maghrib: "Maghrib",
+  isya: "Isya",
+};
+
+function parseWaktuParam(raw: string | null): string | null {
+  const normalized = (raw || "").trim().toLowerCase();
+  return WAKTU_SHOLAT_LABELS[normalized] ?? null;
+}
+
 function parseJenisParam(raw: string | null): JenisZis {
   const normalized = (raw || "")
     .trim()
@@ -155,10 +168,23 @@ function StepperInput({
 function FormSedekahContent() {
   const searchParams = useSearchParams();
   const initialJenis = parseJenisParam(searchParams.get("jenis"));
-  return <FormSedekahInner key={initialJenis} initialJenis={initialJenis} />;
+  const prayerTimeLabel = parseWaktuParam(searchParams.get("waktu"));
+  return (
+    <FormSedekahInner
+      key={`${initialJenis}-${prayerTimeLabel || ""}`}
+      initialJenis={initialJenis}
+      prayerTimeLabel={prayerTimeLabel}
+    />
+  );
 }
 
-function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
+function FormSedekahInner({
+  initialJenis,
+  prayerTimeLabel,
+}: {
+  initialJenis: JenisZis;
+  prayerTimeLabel: string | null;
+}) {
   const router = useRouter();
   const { data, submitDonation } = usePublicData();
   const { showToast } = useToast();
@@ -238,6 +264,10 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
 
   const activeMeta =
     JENIS_OPTIONS.find((item) => item.value === jenis) || JENIS_OPTIONS[2];
+  const displayServiceLabel =
+    jenis === "sedekah" && prayerTimeLabel
+      ? `Sedekah ${prayerTimeLabel}`
+      : activeMeta.label;
   const parsedAmount = parseNominalInput(nominalInput);
 
   const maalGross =
@@ -373,12 +403,12 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
         donorEmail: emailTrimmed,
         prayer: finalPrayer,
         zisType: activeMeta.zisType,
-        zisServiceName: activeMeta.label,
+        zisServiceName: displayServiceLabel,
         skipReceiptModal: true,
       });
 
       showToast(
-        `Alhamdulillah, transaksi ${activeMeta.label} berhasil dibuat.`,
+        `Alhamdulillah, transaksi ${displayServiceLabel} berhasil dibuat.`,
         "success"
       );
       const accessQuery = record.accessKey
@@ -402,7 +432,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
         </Link>
         <div>
           <h1 className="font-heading font-bold text-lg text-slate-900 leading-tight">
-            Tunaikan {activeMeta.label}
+            Tunaikan {displayServiceLabel}
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
             NU Care-LAZISNU Kab. Jombang
@@ -419,7 +449,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
             <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2.4} /> Resmi PCNU Kabupaten Jombang
           </span>
           <h3 className="font-heading text-base font-bold leading-snug">
-            {activeMeta.label}
+            {displayServiceLabel}
           </h3>
           <p className="text-xs text-emerald-100 leading-relaxed">
             {activeMeta.subtitle}
@@ -877,7 +907,7 @@ function FormSedekahInner({ initialJenis }: { initialJenis: JenisZis }) {
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
           <div className="flex items-center justify-between text-xs sm:text-sm">
             <span className="text-emerald-900 font-semibold">
-              Nominal {activeMeta.label}:
+              Nominal {displayServiceLabel}:
             </span>
             <strong className="font-heading text-xl font-extrabold text-nu-green">
               {formatRupiah(parsedAmount)}

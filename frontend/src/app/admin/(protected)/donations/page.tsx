@@ -1022,6 +1022,7 @@ function AdminDonationsContent() {
       <Modal
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
+        closeDisabled={Boolean(selected && processingId === selected.id)}
         title={`Detail Transaksi & BSZ — ${selected?.invoice_number || ""}`}
         maxWidthClass="max-w-2xl"
       >
@@ -1173,7 +1174,7 @@ function AdminDonationsContent() {
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+            <div className="no-print flex flex-wrap items-center justify-between gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"

@@ -61,12 +61,15 @@ Header untuk endpoint terproteksi donatur:
 
 | Method | Endpoint | Middleware | Keterangan |
 |---|---|---|---|
-| `POST` | `/public/donors/register` | Publik | Registrasi akun donatur baru (`user_type = donor`) + komitmen donasi rutin opsional |
-| `POST` | `/public/donors/login` | `throttle:15,1` | Login donatur menggunakan email/telepon & kata sandi -> mengembalikan token Sanctum |
-| `GET` | `/public/donors/me` | `auth:sanctum` | Mengambil profil donatur login, statistik total donasi terverifikasi, dan riwayat transaksinya |
+| `POST` | `/public/donors/register` | Publik | Registrasi akun donatur baru (`user_type = donor`) + penerbitan otomatis `npwz` + komitmen donasi rutin opsional |
+| `POST` | `/public/donors/login` | `throttle:15,1` | Login donatur menggunakan email/telepon & kata sandi -> mengembalikan token Sanctum & objek `donor` (termasuk `npwz` dan `avatar_url`) |
+| `GET` | `/public/donors/me` | `auth:sanctum` | Mengambil profil donatur login (`npwz`, `avatar_url`), statistik total donasi terverifikasi, dan riwayat transaksinya |
 | `POST` | `/public/donors/npwz/issue` | `auth:sanctum` | Menerbitkan NPWZ jika akun donatur belum memilikinya; bukan fitur penerbitan ulang nomor yang sudah ada. |
 | `PUT` | `/public/donors/profile` | `auth:sanctum` | Memperbarui profil donatur (`name`, `email`, `phone`, `address`, `monthly_donation_amount`) |
-| `PUT` | `/public/donors/password` | `auth:sanctum` | Mengubah kata sandi akun donatur |
+| `POST` | `/public/donors/profile` | `auth:sanctum` | Memperbarui profil donatur (`multipart/form-data` atau JSON; mendukung upload `avatar` JPG/JPEG/PNG/WEBP maks 2 MB atau `remove_avatar = true`) |
+| `POST` | `/public/donors/avatar` | `auth:sanctum` | Mengunggah / mengganti foto profil donatur (`multipart/form-data`, field `avatar`, maks 2 MB) -> mengembalikan `donor.avatar_url` |
+| `DELETE` | `/public/donors/avatar` | `auth:sanctum` | Menghapus foto profil donatur dari storage publik |
+| `PUT` | `/public/donors/password` | `auth:sanctum` | Mengubah kata sandi akun donatur (`current_password`, `password`, `password_confirmation`) |
 | `POST` | `/public/donors/logout` | `auth:sanctum` | Mencabut token Sanctum aktif milik donatur |
 
 ---
@@ -136,11 +139,11 @@ Seluruh endpoint di bawah ini dilindungi middleware `auth:sanctum`, `admin.activ
 
 | Method | Endpoint | Permission | Keterangan |
 |---|---|---|---|
-| `GET` | `/admin/donations` | `donations.manage` | Daftar transaksi donasi (filter status, pencarian, paginasi) |
-| `GET` | `/admin/donations/{donation}` | `donations.manage` | Detail transaksi termasuk bukti pembayaran & catatan konfirmasi |
+| `GET` | `/admin/donations` | `donations.manage` | Daftar transaksi donasi (filter status, pencarian, paginasi; menyertakan `base_amount` dan `unique_code`) |
+| `GET` | `/admin/donations/{donation}` | `donations.manage` | Detail transaksi termasuk rincian kode unik, bukti pembayaran & catatan konfirmasi |
 | `POST` | `/admin/donations/{donation}/verify` | `donations.manage` | Verifikasi transaksi donasi (menambah `collected_amount` & `donors_count` kampanye) |
-| `POST` | `/admin/donations/{donation}/reject` | `donations.manage` | Tolak transaksi donasi (mengurangi saldo kampanye jika sebelumnya `verified`) |
-| `GET` | `/admin/donors` | `donations.manage` | Daftar donatur terdaftar beserta ringkasan donasi rutin & total donasi terverifikasi; pencarian mendukung nama, email, telepon, alamat, dan NPWZ. NPWZ juga disertakan dalam ekspor CSV/Excel admin. |
+| `POST` | `/admin/donations/{donation}/reject` | `donations.manage` | Tolak transaksi donasi (mengurangi saldo kampanye jika sebelumnya `verified` & melepas reservasi kode unik pending) |
+| `GET` | `/admin/donors` | `donations.manage` | Daftar donatur terdaftar (`avatar_url`, `npwz`, ringkasan donasi rutin & total donasi terverifikasi); pencarian mendukung nama, email, telepon, alamat, dan NPWZ. Mendukung ekspor CSV/Excel serta cetak daftar NPWZ. |
 | `GET` | `/admin/donors/{user}` | `donations.manage` | Detail profil donatur & seluruh riwayat transaksinya |
 | `PATCH` | `/admin/donors/{user}/toggle-status` | `donations.manage` | Aktifkan / nonaktifkan akun donatur |
 
