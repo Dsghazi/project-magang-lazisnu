@@ -67,7 +67,7 @@ export function PaymentMethodSelector({
             />
           </div>
           <p className="text-[11px] text-slate-600 leading-relaxed">
-            Scan QRIS di atas melalui GoPay, OVO, DANA, ShopeePay, atau Mobile Banking. Setelah transaksi dibuat, masukkan nominal tepat sesuai total pembayaran termasuk 3 digit kode unik, lalu unggah bukti pembayaran.
+            Scan QRIS di atas melalui GoPay, OVO, DANA, ShopeePay, atau Mobile Banking. Setelah transaksi dibuat, masukkan nominal tepat sesuai total pembayaran termasuk infak operasional, lalu unggah bukti pembayaran.
           </p>
         </div>
       )}

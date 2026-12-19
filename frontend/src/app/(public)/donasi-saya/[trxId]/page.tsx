@@ -347,7 +347,7 @@ function DonationDetailContent() {
         </p>
         {uniqueCode > 0 && !isCancelled && (
           <p className="text-xs font-medium text-emerald-100">
-            Termasuk kode unik <strong className="text-emerald-200 tabular-nums">+ Rp {uniqueCode}</strong> untuk membedakan transaksi Anda secara otomatis.
+            Termasuk infak operasional <strong className="text-emerald-200 tabular-nums">+ Rp {uniqueCode}</strong> untuk mempermudah verifikasi transaksi Anda.
           </p>
         )}
         <p className="text-xs text-emerald-100 leading-relaxed">
@@ -356,8 +356,8 @@ function DonationDetailContent() {
               ? `Transaksi dibatalkan (${record.cancelReason}). Tidak ada pembayaran yang perlu diselesaikan.`
               : "Transaksi ini telah dibatalkan. Tidak ada tagihan pembayaran yang perlu diselesaikan."
             : isQrisPayment
-              ? "Scan QRIS, lalu masukkan nominal pembayaran persis seperti total di atas. Pastikan 3 digit kode unik terakhir tidak diubah, kemudian kirim bukti pembayaran."
-              : "Silakan transfer tepat sesuai nominal di atas, termasuk 3 digit kode unik terakhir, lalu kirim bukti pembayaran."}
+              ? "Scan QRIS, lalu masukkan nominal pembayaran persis seperti total di atas (termasuk infak operasional), kemudian kirim bukti pembayaran."
+              : "Silakan transfer tepat sesuai nominal di atas (termasuk infak operasional), lalu kirim bukti pembayaran."}
         </p>
       </div>
 
@@ -480,7 +480,7 @@ function DonationDetailContent() {
                       <span className="font-semibold text-slate-800">{formatRupiah(baseAmount)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Kode Unik Verifikasi</span>
+                      <span>Infak Operasional</span>
                       <span className="font-bold tabular-nums text-emerald-700">+ Rp {uniqueCode}</span>
                     </div>
                   </div>
@@ -522,8 +522,8 @@ function DonationDetailContent() {
                 {uniqueCode > 0 && (
                   <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-950 leading-relaxed">
                     <strong>Penting:</strong> Mohon transfer tepat hingga 3 digit terakhir (
-                    <strong>{totalSuffix}</strong>) agar verifikasi lebih cepat. Kode unik tetap
-                    disalurkan sebagai bagian dari donasi/infak Anda.
+                    <strong>{totalSuffix}</strong>) agar verifikasi lebih cepat. Tambahan infak operasional
+                    tersebut turut disalurkan untuk mendukung operasional dan program kebaikan lembaga.
                   </div>
                 )}
               </div>
@@ -723,7 +723,7 @@ function DonationDetailContent() {
           )}
           {uniqueCode > 0 && (
             <div className="flex justify-between gap-2 text-[11px] text-slate-500 tabular-nums">
-              <span>Rincian (Pokok + Kode Unik):</span>
+              <span>Rincian (Pokok + Infak Operasional):</span>
               <span>
                 {formatRupiah(baseAmount)}{" "}
                 <span className="font-semibold text-emerald-700">+ Rp {uniqueCode}</span>

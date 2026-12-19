@@ -455,7 +455,7 @@ function CheckoutModalInner({
 
             <div className="pt-2 border-t border-slate-200 sticky bottom-0 bg-white pb-1 space-y-2">
               <p className="text-[11px] text-slate-500 text-center leading-snug">
-                Nominal akan ditambahkan <strong>kode unik 3 digit</strong> otomatis untuk
+                Nominal akan ditambahkan <strong>infak operasional 3 digit</strong> otomatis untuk
                 mempermudah verifikasi transfer Anda.
               </p>
               <button

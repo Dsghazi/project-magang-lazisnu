@@ -49,7 +49,7 @@ Untuk error validasi (`422`), belum login (`401`), atau ditolak hak akses (`403`
 | `GET` | `/public/contact-responses` | Publik | Daftar pesan kontak yang telah dibalas admin dan ditandai `is_public = true` |
 | `POST` | `/public/contact` | Publik | Mengirim pesan dari halaman kontak pengunjung |
 
-**Aturan nominal donasi:** kode unik 3 digit ditambahkan untuk pembayaran QRIS dan transfer rekening bank (BSI, BRI, Mandiri, BCA, atau rekening bank yang dikonfigurasi admin). Pembayaran manual/offline/tunai tidak mendapat kode unik. Total nominal yang dibayar adalah `base_amount + unique_code`; sesuai aturan bisnis klien, nilai `amount` (termasuk kode unik) ikut dihitung dalam total donasi dan laporan. Total nominal pembayaran QRIS/bank yang masih berlaku direservasi di database selama 48 jam agar tidak dipakai oleh transaksi QRIS/bank lain. Untuk QRIS statis, donatur harus memasukkan total nominal tersebut secara tepat setelah memindai kode QR.
+**Aturan nominal donasi:** tambahan infak operasional 3 digit (field `unique_code`) ditambahkan untuk pembayaran QRIS dan transfer rekening bank (BSI, BRI, Mandiri, BCA, atau rekening bank yang dikonfigurasi admin). Pembayaran manual/offline/tunai tidak mendapat tambahan infak operasional. Total nominal yang dibayar adalah `base_amount + unique_code`; sesuai aturan bisnis klien, nilai `amount` (termasuk infak operasional) ikut dihitung dalam total donasi dan laporan. Total nominal pembayaran QRIS/bank yang masih berlaku direservasi di database selama 48 jam agar tidak dipakai oleh transaksi QRIS/bank lain. Untuk QRIS statis, donatur harus memasukkan total nominal tersebut secara tepat setelah memindai kode QR.
 
 ---
 
@@ -140,9 +140,9 @@ Seluruh endpoint di bawah ini dilindungi middleware `auth:sanctum`, `admin.activ
 | Method | Endpoint | Permission | Keterangan |
 |---|---|---|---|
 | `GET` | `/admin/donations` | `donations.manage` | Daftar transaksi donasi (filter status, pencarian, paginasi; menyertakan `base_amount` dan `unique_code`) |
-| `GET` | `/admin/donations/{donation}` | `donations.manage` | Detail transaksi termasuk rincian kode unik, bukti pembayaran & catatan konfirmasi |
+| `GET` | `/admin/donations/{donation}` | `donations.manage` | Detail transaksi termasuk rincian infak operasional (`unique_code`), bukti pembayaran & catatan konfirmasi |
 | `POST` | `/admin/donations/{donation}/verify` | `donations.manage` | Verifikasi transaksi donasi (menambah `collected_amount` & `donors_count` kampanye) |
-| `POST` | `/admin/donations/{donation}/reject` | `donations.manage` | Tolak transaksi donasi (mengurangi saldo kampanye jika sebelumnya `verified` & melepas reservasi kode unik pending) |
+| `POST` | `/admin/donations/{donation}/reject` | `donations.manage` | Tolak transaksi donasi (mengurangi saldo kampanye jika sebelumnya `verified` & melepas reservasi infak operasional pending) |
 | `GET` | `/admin/donors` | `donations.manage` | Daftar donatur terdaftar (`avatar_url`, `npwz`, ringkasan donasi rutin & total donasi terverifikasi); pencarian mendukung nama, email, telepon, alamat, dan NPWZ. Mendukung ekspor CSV/Excel serta cetak daftar NPWZ. |
 | `GET` | `/admin/donors/{user}` | `donations.manage` | Detail profil donatur & seluruh riwayat transaksinya |
 | `PATCH` | `/admin/donors/{user}/toggle-status` | `donations.manage` | Aktifkan / nonaktifkan akun donatur |

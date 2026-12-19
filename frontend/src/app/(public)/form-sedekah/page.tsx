@@ -1044,8 +1044,8 @@ function FormSedekahInner({
             </strong>
           </div>
           <p className="text-xs text-emerald-900/90 leading-relaxed">
-            Kode unik <strong>3 digit</strong> akan ditambahkan otomatis pada halaman instruksi
-            pembayaran agar transaksi Anda mudah diverifikasi.
+            Tambahan <strong>infak operasional 3 digit</strong> akan ditambahkan otomatis pada
+            halaman instruksi pembayaran agar transaksi Anda mudah diverifikasi.
           </p>
 
           <button

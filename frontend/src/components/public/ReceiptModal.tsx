@@ -110,7 +110,7 @@ export function ReceiptModal() {
               </div>
               {Number(receiptRecord.uniqueCode || 0) > 0 && (
                 <div className="flex justify-between gap-2 text-[11px] text-slate-500 tabular-nums">
-                  <span>Kode Unik Verifikasi:</span>
+                  <span>Infak Operasional:</span>
                   <span className="font-semibold text-emerald-700">+ Rp {receiptRecord.uniqueCode}</span>
                 </div>
               )}

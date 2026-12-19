@@ -298,7 +298,7 @@ function AdminDonationsContent() {
       "Metode Pembayaran",
       "Nominal Transfer (Rp)",
       "Nominal Donasi Dasar (Rp)",
-      "Kode Unik",
+      "Infak Operasional (Rp)",
       "Status Transaksi",
       "Status Konfirmasi Bukti",
       "Waktu Konfirmasi Bukti",
@@ -642,7 +642,7 @@ function AdminDonationsContent() {
           "Metode Pembayaran",
           "Nominal Transfer (Rp)",
           "Nominal Donasi Dasar (Rp)",
-          "Kode Unik",
+          "Infak Operasional (Rp)",
           "Status Transaksi",
           "Status Konfirmasi",
           "Waktu Konfirmasi",
@@ -1108,7 +1108,7 @@ function AdminDonationsContent() {
                       </strong>
                     </div>
                     <div>
-                      <span className="text-slate-500">Kode Unik Transfer:</span>{" "}
+                      <span className="text-slate-500">Infak Operasional:</span>{" "}
                       <strong className="tabular-nums text-emerald-700">
                         + Rp {selected.unique_code}
                       </strong>

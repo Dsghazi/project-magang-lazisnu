@@ -368,7 +368,7 @@ class PublicPortalController extends BaseApiController
         ActivityLogger::record(
             action: 'public_donation',
             module: 'donations',
-            description: "Donasi masuk {$invoiceNumber} sebesar Rp ".number_format($donation->amount, 0, ',', '.')." (kode unik {$uniqueCode}) untuk ".($donation->zis_service_name ?: $campaign->title).".",
+            description: "Donasi masuk {$invoiceNumber} sebesar Rp ".number_format($donation->amount, 0, ',', '.')." (infak operasional Rp {$uniqueCode}) untuk ".($donation->zis_service_name ?: $campaign->title).".",
             subject: $donation,
             properties: [
                 'invoice_number' => $invoiceNumber,
@@ -568,7 +568,7 @@ class PublicPortalController extends BaseApiController
         }
 
         throw ValidationException::withMessages([
-            'amount' => 'Kode unik untuk nominal ini sedang penuh. Silakan coba nominal lain atau ulangi beberapa saat lagi.',
+            'amount' => 'Slot nominal infak operasional untuk angka ini sedang penuh. Silakan coba nominal lain atau ulangi beberapa saat lagi.',
         ]);
     }
 
