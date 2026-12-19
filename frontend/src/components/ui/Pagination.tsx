@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "@/components/icons";
 import { cn } from "@/lib/format";
 
 export interface PaginationProps {
@@ -60,13 +60,13 @@ export function Pagination({
     >
       <p
         className={cn(
-          "text-slate-500",
+          "text-slate-500 tabular-nums",
           compact ? "text-[11px] text-center" : "text-xs text-center sm:text-left"
         )}
       >
         Menampilkan{" "}
         <span className="font-semibold text-slate-700">
-          {startItem}–{endItem}
+          {startItem}-{endItem}
         </span>{" "}
         dari <span className="font-semibold text-slate-700">{totalItems}</span> {itemLabel}
         <span className="text-slate-400">
@@ -85,11 +85,11 @@ export function Pagination({
           disabled={safePage <= 1}
           aria-label="Halaman sebelumnya"
           className={cn(
-            "inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-nu-green hover:text-nu-green disabled:opacity-40 disabled:pointer-events-none cursor-pointer",
-            compact ? "h-8 px-2 text-xs gap-0.5" : "h-9 px-2.5 text-xs gap-1 font-semibold"
+            "inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:border-nu-green hover:text-nu-green disabled:opacity-40 disabled:pointer-events-none cursor-pointer",
+            compact ? "h-8 px-2 text-xs gap-0.5" : "h-8.5 px-2.5 text-xs gap-1 font-medium"
           )}
         >
-          <ChevronLeft className="w-3.5 h-3.5" />
+          <ChevronLeft className="w-3.5 h-3.5" strokeWidth={2} />
           {!compact && <span className="hidden sm:inline">Sebelumnya</span>}
         </button>
 
@@ -99,7 +99,7 @@ export function Pagination({
               key={`ellipsis-${idx}`}
               className="px-1.5 text-xs text-slate-400 select-none"
             >
-              …
+              ...
             </span>
           ) : (
             <button
@@ -108,10 +108,10 @@ export function Pagination({
               onClick={() => onPageChange(item)}
               aria-current={item === safePage ? "page" : undefined}
               className={cn(
-                "inline-flex items-center justify-center rounded-xl font-bold transition cursor-pointer",
-                compact ? "min-w-8 h-8 px-2 text-xs" : "min-w-9 h-9 px-2.5 text-xs",
+                "inline-flex items-center justify-center rounded-lg font-semibold tabular-nums transition-colors cursor-pointer",
+                compact ? "min-w-8 h-8 px-2 text-xs" : "min-w-8.5 h-8.5 px-2.5 text-xs",
                 item === safePage
-                  ? "bg-nu-green text-white shadow-sm border border-nu-green"
+                  ? "bg-nu-green text-white border border-nu-green"
                   : "bg-white text-slate-600 border border-slate-200 hover:border-nu-green hover:text-nu-green"
               )}
             >
@@ -126,12 +126,12 @@ export function Pagination({
           disabled={safePage >= safeTotalPages}
           aria-label="Halaman berikutnya"
           className={cn(
-            "inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-nu-green hover:text-nu-green disabled:opacity-40 disabled:pointer-events-none cursor-pointer",
-            compact ? "h-8 px-2 text-xs gap-0.5" : "h-9 px-2.5 text-xs gap-1 font-semibold"
+            "inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:border-nu-green hover:text-nu-green disabled:opacity-40 disabled:pointer-events-none cursor-pointer",
+            compact ? "h-8 px-2 text-xs gap-0.5" : "h-8.5 px-2.5 text-xs gap-1 font-medium"
           )}
         >
           {!compact && <span className="hidden sm:inline">Berikutnya</span>}
-          <ChevronRight className="w-3.5 h-3.5" />
+          <ChevronRight className="w-3.5 h-3.5" strokeWidth={2} />
         </button>
       </nav>
     </div>

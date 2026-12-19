@@ -14,7 +14,7 @@ import {
   Search,
   UserCheck,
   Users,
-} from "lucide-react";
+} from "@/components/icons";
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
@@ -714,7 +714,7 @@ function AdminDonorsContent() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Data Donatur Terdaftar
           </h2>
           <p className="text-xs text-slate-500">
@@ -742,7 +742,7 @@ function AdminDonorsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Total Donatur Terdaftar</p>
-              <p className="font-heading text-2xl font-extrabold text-slate-900 mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-slate-900 mt-1">
                 {(summary.total_donors ?? 0).toLocaleString("id-ID")}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -759,7 +759,7 @@ function AdminDonorsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Akun Aktif</p>
-              <p className="font-heading text-2xl font-extrabold text-slate-900 mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-slate-900 mt-1">
                 {(summary.active_donors ?? 0).toLocaleString("id-ID")}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -776,7 +776,7 @@ function AdminDonorsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Donatur Rutin Bulanan</p>
-              <p className="font-heading text-2xl font-extrabold text-slate-900 mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-slate-900 mt-1">
                 {(summary.routine_donors ?? 0).toLocaleString("id-ID")}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -793,7 +793,7 @@ function AdminDonorsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Potensi Komitmen / Bulan</p>
-              <p className="font-heading text-2xl font-extrabold text-nu-green mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-nu-green mt-1">
                 {formatCompactRupiah(summary.total_monthly_commitment ?? 0)}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -957,7 +957,7 @@ function AdminDonorsContent() {
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <p className="font-heading font-extrabold text-nu-green">
+                        <p className="font-heading font-bold tabular-nums text-nu-green">
                           {formatRupiah(d.total_donated)}
                         </p>
                         <p className="text-[11px] text-slate-500">
@@ -1045,7 +1045,7 @@ function AdminDonorsContent() {
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-heading font-extrabold text-sm text-slate-900 truncate">
+                  <p className="font-heading font-bold text-sm text-slate-900 truncate">
                     {selectedDonor.name}
                   </p>
                   <Badge variant={selectedDonor.is_active ? "emerald" : "rose"}>
@@ -1088,7 +1088,7 @@ function AdminDonorsContent() {
               </div>
               <div>
                 <p className="text-[11px] text-slate-500">Total Donasi Terverifikasi</p>
-                <p className="font-heading font-extrabold text-sm text-nu-green mt-0.5">
+                <p className="font-heading font-bold tabular-nums text-sm text-nu-green mt-0.5">
                   {formatRupiah(selectedDonor.total_donated)}
                 </p>
               </div>
@@ -1145,7 +1145,7 @@ function AdminDonorsContent() {
                           {trx.created_at ? formatDateTime(trx.created_at) : "-"}
                         </p>
                       </div>
-                      <p className="font-heading font-extrabold text-slate-900 shrink-0">
+                      <p className="font-heading font-bold tabular-nums text-slate-900 shrink-0">
                         {formatRupiah(trx.amount)}
                       </p>
                     </div>

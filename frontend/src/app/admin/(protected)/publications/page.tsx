@@ -10,7 +10,7 @@ import {
   Plus,
   Trash2,
   Upload,
-} from "lucide-react";
+} from "@/components/icons";
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import {
@@ -313,7 +313,7 @@ export default function AdminPublicationsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Publikasi: Berita, Galeri Foto &amp; Video
           </h2>
           <p className="text-xs text-slate-500">

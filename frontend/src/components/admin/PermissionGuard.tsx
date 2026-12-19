@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert } from "@/components/icons";
 import { useAuth } from "@/context/AuthContext";
 import { Button, Card, CardContent } from "@/components/ui";
 

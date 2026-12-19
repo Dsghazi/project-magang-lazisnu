@@ -9,7 +9,7 @@ import {
   Save,
   Shield,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -212,7 +212,7 @@ function RolesContent() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Role &amp; Permission (RBAC)
           </h2>
           <p className="text-xs text-slate-500">
@@ -313,7 +313,7 @@ function RolesContent() {
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <CardTitle>
-                  Matriks Hak Akses — {selectedRole?.name || "Pilih Role"}
+                  Matriks Hak Akses - {selectedRole?.name || "Pilih Role"}
                 </CardTitle>
                 <CardDescription>
                   {isSuperAdminRole

@@ -142,7 +142,7 @@ class SettingController extends BaseApiController
     {
         return match ($group) {
             'general' => 'Identitas Lembaga & Umum',
-            'appearance' => 'Tampilan & Design System',
+            'appearance' => 'Tampilan Website',
             'contact' => 'Kontak, Alamat & WhatsApp',
             'zakat' => 'Konfigurasi Nisab, Fitrah & Fidyah',
             'payment' => 'Rekening & Metode Pembayaran',

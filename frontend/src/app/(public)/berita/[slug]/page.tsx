@@ -3,11 +3,10 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Calendar, Share2 } from "lucide-react";
+import { ArrowLeft, Calendar, Share2 } from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import {
   resolvePublicShareUrl,
-  SocialShareBar,
   SocialShareModal,
 } from "@/components/public/SocialShareSheet";
 
@@ -24,56 +23,53 @@ export default function BeritaDetailPage() {
   const shareText = `${article.title} - Kabar NU Care-LAZISNU Kabupaten Jombang:`;
 
   return (
-    <div className="flex-1 p-4 space-y-4">
-      <div className="flex items-center justify-between gap-2">
+    <div className="flex-1 bg-white p-4 space-y-4">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
         <Link
           href="/kabar"
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-nu-green hover:underline"
         >
-          <ArrowLeft className="w-4 h-4" strokeWidth={2.4} />
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.9} />
           <span>Kembali ke Kabar</span>
         </Link>
         <button
           type="button"
           onClick={() => setShareOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-nu-green text-xs font-bold cursor-pointer transition"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer transition-colors"
         >
-          <Share2 className="w-4 h-4" strokeWidth={2.3} />
+          <Share2 className="w-3.5 h-3.5 text-nu-green" strokeWidth={1.9} />
           <span>Bagikan</span>
         </button>
       </div>
 
-      <article className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs">
-        <img
-          src={article.image}
-          alt={article.title}
-          className="w-full h-52 object-cover bg-slate-200"
-        />
-        <div className="p-4 sm:p-5 space-y-3.5">
+      <article className="space-y-4">
+        <div className="space-y-2.5">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span className="font-bold text-nu-green bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
+            <span className="font-semibold text-nu-green bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
               {article.category}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5 text-nu-green" strokeWidth={2.2} />
+              <Calendar className="w-3.5 h-3.5 text-nu-green" strokeWidth={1.9} />
               {article.date}
             </span>
           </div>
-          <h1 className="font-heading font-bold text-lg sm:text-xl text-slate-900 leading-snug">
+          <h1 className="font-editorial font-bold text-xl sm:text-2xl text-slate-900 leading-snug">
             {article.title}
           </h1>
-          <div className="text-sm text-slate-700 leading-7 whitespace-pre-line">
-            {article.content || article.summary}
-          </div>
+        </div>
+
+        <div className="rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+          <img
+            src={article.image}
+            alt={article.title}
+            className="w-full h-52 object-cover"
+          />
+        </div>
+
+        <div className="text-sm text-slate-700 leading-7 whitespace-pre-line">
+          {article.content || article.summary}
         </div>
       </article>
-
-      <SocialShareBar
-        title={article.title}
-        text={shareText}
-        url={shareUrl}
-        heading="Bagikan Kabar Ini"
-      />
 
       <SocialShareModal
         open={shareOpen}

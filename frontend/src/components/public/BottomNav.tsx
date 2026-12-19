@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, Calculator, Heart, Newspaper, Receipt } from "lucide-react";
+import { Building2, Calculator, Heart, Newspaper, Receipt } from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { isDonationActiveForTotals } from "@/lib/donationStatus";
 
@@ -67,12 +67,12 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navigasi Utama"
-      className="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 z-30 px-2 py-1.5"
+      className="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 z-30 px-1.5"
     >
       <div
         className={`grid ${
           isAuthenticated ? "grid-cols-5" : "grid-cols-4"
-        } text-center gap-1`}
+        } text-center`}
       >
         {visibleItems.map((item) => {
           const active = item.match(pathname);
@@ -83,15 +83,21 @@ export function BottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`relative flex flex-col items-center py-1 transition-colors ${
+              className={`relative flex flex-col items-center py-2 transition-colors ${
                 active
                   ? "text-nu-green"
                   : "text-slate-500 hover:text-slate-800"
               }`}
             >
+              {active && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-nu-green rounded-b"
+                />
+              )}
               <Icon
                 className="w-5 h-5"
-                strokeWidth={active ? 2.4 : 2}
+                strokeWidth={active ? 2.1 : 1.75}
               />
               <span
                 className={`text-[11px] mt-0.5 leading-tight ${
@@ -101,7 +107,7 @@ export function BottomNav() {
                 {item.label}
               </span>
               {isAuthenticated && isDonations && activeDonationCount > 0 && (
-                <span className="absolute top-0 right-3 sm:right-4 min-w-[16px] h-4 px-1 rounded-full bg-cta-amber text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute top-1 right-3 sm:right-4 min-w-[16px] h-4 px-1 rounded-full bg-cta-amber text-white text-[10px] font-semibold tabular-nums flex items-center justify-center">
                   {activeDonationCount}
                 </span>
               )}

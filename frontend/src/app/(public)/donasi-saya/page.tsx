@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BadgeCheck, LogOut, ShieldCheck, Trash2, XCircle } from "lucide-react";
+import { BadgeCheck, LogOut, ShieldCheck, Trash2, XCircle } from "@/components/icons";
 import { CancelDonationModal } from "@/components/public/CancelDonationModal";
 import { DonorAuthGuard } from "@/components/public/DonorAuthGuard";
 import { usePublicData } from "@/context/PublicDataContext";
@@ -38,13 +38,13 @@ function DonasiSayaContent() {
   const avatarInitial = donorAccount.name?.trim().charAt(0).toUpperCase() || "D";
 
   return (
-    <div className="flex-1 p-4 pb-28 space-y-4">
-      <div className="living-emerald-surface text-white rounded-2xl p-4 shadow-md ring-1 ring-white/15">
-        <p className="text-xs text-emerald-100">Total Kebaikan Anda</p>
-        <h2 className="font-heading text-2xl font-extrabold mt-0.5">
+    <div className="flex-1 bg-surface p-4 pb-28 space-y-4">
+      <div className="nu-header-surface text-white rounded-xl p-4 border border-nu-green-dark">
+        <p className="text-xs text-emerald-100">Total Donasi &amp; Zakat Anda</p>
+        <h2 className="font-heading text-2xl font-bold tabular-nums mt-0.5">
           {formatRupiah(totalAmount)}
         </h2>
-        <div className="flex items-center gap-4 mt-3 pt-3 border-t border-white/15 text-xs">
+        <div className="flex items-center gap-4 mt-3 pt-3 border-t border-white/15 text-xs tabular-nums">
           <div>
             <span className="text-emerald-200">Transaksi:</span>
             <strong className="ml-1">{verifiedTransactionCount} kali</strong>
@@ -56,9 +56,9 @@ function DonasiSayaContent() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl p-3.5 border border-emerald-100 shadow-sm flex items-center justify-between gap-3">
+      <div className="bg-white rounded-xl p-3.5 border border-slate-200 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-full bg-emerald-100 text-nu-green font-heading font-extrabold text-sm flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-full bg-emerald-50 border border-emerald-200 text-nu-green font-heading font-bold text-sm flex items-center justify-center shrink-0">
             {avatarInitial}
           </div>
           <div className="min-w-0">
@@ -141,10 +141,10 @@ function DonasiSayaContent() {
                       router.push(detailHref);
                     }
                   }}
-                  className={`campaign-card block bg-white p-3.5 rounded-2xl border shadow-sm space-y-2 cursor-pointer ${
+                  className={`campaign-card block bg-white p-3.5 rounded-xl border space-y-2 cursor-pointer ${
                     uiStatus === "cancelled"
-                      ? "border-slate-200/80 bg-slate-50/60"
-                      : "border-slate-100 hover:border-emerald-200"
+                      ? "border-slate-200 bg-slate-50"
+                      : "border-slate-200 hover:border-nu-green"
                   }`}
                 >
                   <div className="flex justify-between items-center gap-2 text-[10px]">
@@ -196,11 +196,11 @@ function DonasiSayaContent() {
                         : d.donorName}
                     </span>
                     <strong
-                      className={
+                      className={`tabular-nums ${
                         uiStatus === "cancelled"
                           ? "text-slate-400 line-through"
                           : "text-nu-green"
-                      }
+                      }`}
                     >
                       {formatRupiah(d.amount)}
                     </strong>
@@ -209,7 +209,7 @@ function DonasiSayaContent() {
                   {uiStatus === "pending" && (
                     <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                       <span className="text-[11px] font-semibold text-nu-green">
-                        Lanjutkan pembayaran →
+                        Lanjutkan pembayaran
                       </span>
                       <button
                         type="button"

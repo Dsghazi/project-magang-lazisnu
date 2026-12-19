@@ -2,7 +2,7 @@
 
 import React, { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 
 export function DonorAuthGuard({ children }: { children: React.ReactNode }) {

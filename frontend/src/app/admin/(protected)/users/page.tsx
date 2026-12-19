@@ -9,7 +9,7 @@ import {
   Trash2,
   UserCheck,
   UserX,
-} from "lucide-react";
+} from "@/components/icons";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -211,7 +211,7 @@ function AdminUsersContent() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Manajemen Akun Admin
           </h2>
           <p className="text-xs text-slate-500">

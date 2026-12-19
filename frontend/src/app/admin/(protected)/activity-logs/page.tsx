@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Activity, Eye, RefreshCw, Search } from "lucide-react";
+import { Activity, Eye, RefreshCw, Search } from "@/components/icons";
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
@@ -78,7 +78,7 @@ function ActivityLogsContent() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Log Aktivitas &amp; Audit Sistem
           </h2>
           <p className="text-xs text-slate-500">

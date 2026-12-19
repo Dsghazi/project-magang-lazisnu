@@ -18,7 +18,7 @@ import {
   HeartHandshake,
   Smartphone,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
 import {
@@ -155,27 +155,25 @@ export function PwaInstallBanner() {
   if (isInstalled || dismissed) return null;
 
   return (
-    <div className="bg-emerald-50/80 border-b border-emerald-100 px-4 py-2.5 flex items-center gap-2.5">
-      <div className="w-8 h-8 rounded-lg bg-nu-green text-white flex items-center justify-center shrink-0">
-        <Smartphone className="w-4 h-4" strokeWidth={2.2} />
-      </div>
-      <p className="flex-1 min-w-0 text-xs font-medium text-slate-700 leading-snug">
-        Pasang di layar utama HP untuk akses cepat
+    <div className="bg-slate-50 border-b border-slate-200 px-4 py-2.5 flex items-center gap-2.5">
+      <Smartphone className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
+      <p className="flex-1 min-w-0 text-xs text-slate-700 leading-snug">
+        Pasang pintasan LAZISNU di layar utama HP
       </p>
       <div className="flex items-center gap-1.5 shrink-0">
         {canInstall ? (
           <button
             type="button"
             onClick={() => void triggerInstall()}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-nu-green hover:bg-nu-green-dark text-white text-xs font-semibold cursor-pointer transition"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md bg-nu-green hover:bg-nu-green-dark text-white text-xs font-semibold cursor-pointer transition-colors"
           >
-            <Download className="w-3.5 h-3.5" strokeWidth={2.2} />
+            <Download className="w-3.5 h-3.5" strokeWidth={1.9} />
             <span>Pasang</span>
           </button>
         ) : (
           <Link
             href="/tentang#pasang-app"
-            className="px-2.5 py-1.5 rounded-lg bg-white border border-emerald-200 text-nu-green text-xs font-semibold hover:bg-emerald-50 transition"
+            className="px-2.5 py-1 rounded-md bg-white border border-slate-300 text-slate-700 text-xs font-semibold hover:border-nu-green hover:text-nu-green transition-colors"
           >
             Cara Pasang
           </Link>
@@ -184,9 +182,9 @@ export function PwaInstallBanner() {
           type="button"
           onClick={dismissBanner}
           aria-label="Tutup tawaran pasang aplikasi"
-          className="p-1 rounded-lg text-slate-400 hover:text-slate-700 cursor-pointer"
+          className="p-1 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" strokeWidth={1.9} />
         </button>
       </div>
     </div>
@@ -299,7 +297,7 @@ export function DailyUtilityRetentionCard() {
     <section className="bg-white px-4 py-4 space-y-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <Clock className="w-4 h-4 text-nu-green shrink-0" strokeWidth={2.2} />
+          <Clock className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
           <div className="min-w-0">
             <h2 className="font-heading font-bold text-sm text-slate-900 truncate">
               Waktu Sholat Jombang
@@ -309,9 +307,9 @@ export function DailyUtilityRetentionCard() {
             </p>
           </div>
         </div>
-        <span className="text-xs font-semibold text-nu-green bg-emerald-50 px-2.5 py-1 rounded-full shrink-0">
+        <span className="text-[11px] font-semibold tabular-nums text-nu-green bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md shrink-0">
           {schedule
-            ? `Berikutnya: ${schedule.nextPrayer.label} ${schedule.nextPrayer.time}`
+            ? `${schedule.nextPrayer.label} ${schedule.nextPrayer.time}`
             : "Jadwal WIB"}
         </span>
       </div>
@@ -324,10 +322,10 @@ export function DailyUtilityRetentionCard() {
           return (
             <div
               key={item.id}
-              className={`rounded-lg py-2 px-1 border text-center transition ${
+              className={`rounded-lg py-2 px-1 border text-center transition-colors ${
                 isCurrent
                   ? "bg-emerald-50 border-nu-green text-nu-green"
-                  : "bg-slate-50 border-slate-100 text-slate-700"
+                  : "bg-slate-50 border-slate-200/80 text-slate-700"
               }`}
             >
               <p
@@ -337,7 +335,7 @@ export function DailyUtilityRetentionCard() {
               >
                 {item.label}
               </p>
-              <p className="font-heading font-bold text-xs mt-0.5">
+              <p className="font-heading font-bold tabular-nums text-xs mt-0.5">
                 {item.time}
               </p>
             </div>
@@ -345,31 +343,31 @@ export function DailyUtilityRetentionCard() {
         })}
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-1">
+      <div className="flex items-center justify-between gap-2 pt-0.5">
         <Link
           href={sedekahHref}
-          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-nu-green hover:bg-nu-green-dark text-white text-xs font-semibold transition"
+          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-nu-green hover:bg-nu-green-dark text-white text-xs font-semibold transition-colors"
         >
-          <HeartHandshake className="w-4 h-4" strokeWidth={2.2} />
+          <HeartHandshake className="w-4 h-4" strokeWidth={1.9} />
           <span>{sedekahLabel}</span>
         </Link>
         <button
           type="button"
           onClick={() => void handleToggleReminder()}
-          className={`inline-flex items-center gap-1.5 py-2 px-3 rounded-lg border text-xs font-semibold cursor-pointer transition shrink-0 ${
+          className={`inline-flex items-center gap-1.5 py-2 px-3 rounded-lg border text-xs font-semibold cursor-pointer transition-colors shrink-0 ${
             reminderEnabled
               ? "bg-emerald-50 border-nu-green text-nu-green"
-              : "bg-white border-slate-200 text-slate-700 hover:border-nu-green hover:text-nu-green"
+              : "bg-white border-slate-300 text-slate-700 hover:border-nu-green hover:text-nu-green"
           }`}
         >
           {reminderEnabled ? (
             <>
-              <BellRing className="w-4 h-4" strokeWidth={2.2} />
+              <BellRing className="w-3.5 h-3.5" strokeWidth={1.9} />
               <span>Pengingat Aktif</span>
             </>
           ) : (
             <>
-              <Bell className="w-4 h-4" strokeWidth={2.2} />
+              <Bell className="w-3.5 h-3.5" strokeWidth={1.9} />
               <span>Pengingat</span>
             </>
           )}
@@ -377,9 +375,9 @@ export function DailyUtilityRetentionCard() {
       </div>
 
       {donorAccount && (
-        <div className="rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2 flex items-center justify-between gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 text-slate-700 truncate">
-            <CheckCircle2 className="w-4 h-4 text-nu-green shrink-0" strokeWidth={2.2} />
+        <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 text-slate-700 truncate tabular-nums">
+            <CheckCircle2 className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
             <span className="truncate">
               {monthlyCommitment > 0
                 ? `Komitmen bulanan: ${formatRupiah(monthlyCommitment)}`

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, Flame, RotateCcw } from "lucide-react";
+import { CheckCircle2, Flame, RotateCcw } from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { Pagination } from "@/components/ui";
 import { calcProgress, formatRupiah } from "@/lib/format";
@@ -87,7 +87,7 @@ export default function KampanyePage() {
                 key={item.id}
                 type="button"
                 onClick={() => setStatusFilter(item.id)}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors cursor-pointer ${
                   active
                     ? "bg-emerald-50 text-nu-green border-nu-green font-semibold"
                     : "bg-white text-slate-600 border-slate-200 hover:border-nu-green hover:text-nu-green"
@@ -181,13 +181,13 @@ export default function KampanyePage() {
                       <div className="flex items-end justify-between gap-2">
                         <div>
                           <p className="text-[11px] text-slate-500">Terkumpul</p>
-                          <p className="text-[13px] font-bold text-slate-900">
+                          <p className="text-[13px] font-bold tabular-nums text-slate-900">
                             {formatRupiah(c.collected)}
                           </p>
                         </div>
                         <div className="text-right">
                           <p className="text-[11px] text-slate-500">Sisa hari</p>
-                          <p className="text-[13px] font-semibold text-slate-700">
+                          <p className="text-[13px] font-semibold tabular-nums text-slate-700">
                             {c.days_left > 0 ? c.days_left : "Selesai"}
                           </p>
                         </div>

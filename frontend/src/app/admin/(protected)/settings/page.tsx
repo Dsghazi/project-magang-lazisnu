@@ -20,7 +20,7 @@ import {
   Trash2,
   Upload,
   UserCog,
-} from "lucide-react";
+} from "@/components/icons";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -338,7 +338,7 @@ export default function AdminSettingsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="font-heading text-xl font-extrabold text-slate-900">
+        <h2 className="font-heading text-xl font-bold text-slate-900">
           Pesan Kontak Masuk &amp; Pengaturan Website
         </h2>
         <p className="text-xs text-slate-500">
@@ -630,14 +630,14 @@ export default function AdminSettingsPage() {
                     Ingin mengubah warna tema, font, atau tampilan website?
                   </p>
                   <p className="text-[11px] text-slate-600 mt-0.5">
-                    Buka menu Design System &amp; Tampilan untuk mengatur warna brand, preset tema,
+                    Buka menu Tampilan Website untuk mengatur warna brand, preset tema,
                     dan gaya sudut website secara langsung.
                   </p>
                 </div>
               </div>
               <Link href="/admin/design-system" className="shrink-0">
                 <Button type="button" size="xs" variant="secondary">
-                  <span>Buka Design System</span>
+                  <span>Buka Tampilan Website</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Button>
               </Link>

@@ -58,6 +58,9 @@ interface PublicDataContextValue {
   donorStats: DonorAccountStats | null;
   donorAuthReady: boolean;
   isLoggingOut: boolean;
+  guestCheckoutChosen: boolean;
+  chooseGuestCheckout: () => void;
+  resetGuestCheckout: () => void;
   openDonorLogin: () => void;
   openDonorRegister: () => void;
   donorLogoutConfirmOpen: boolean;
@@ -105,6 +108,7 @@ const PublicDataContext = createContext<PublicDataContextValue | undefined>(unde
 
 const AAMIIN_KEY = "lazisnu_aamiin";
 const DONOR_SESSION_KEY = "lazisnu_donor_session";
+const GUEST_CHECKOUT_KEY = "lazisnu_guest_checkout_chosen";
 
 export function PublicDataProvider({ children }: { children: React.ReactNode }) {
   const { showToast } = useToast();
@@ -118,6 +122,7 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
   const [checkoutCampaign, setCheckoutCampaign] = useState<CampaignItem | null>(null);
   const [checkoutPresetAmount, setCheckoutPresetAmount] = useState<number>(50000);
   const [checkoutOptions, setCheckoutOptions] = useState<CheckoutOptions | null>(null);
+  const [guestCheckoutChosen, setGuestCheckoutChosen] = useState<boolean>(false);
   const [receiptRecord, setReceiptRecord] = useState<LocalDonationRecord | null>(null);
 
   const [myDonations, setMyDonations] = useState<LocalDonationRecord[]>([]);
@@ -154,6 +159,9 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
           window.localStorage.removeItem(DONOR_SESSION_KEY);
           setDonorAccount(null);
           setMyDonations([]);
+        }
+        if (window.sessionStorage.getItem(GUEST_CHECKOUT_KEY) === "1") {
+          setGuestCheckoutChosen(true);
         }
       } catch {
       } finally {
@@ -287,6 +295,20 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     setCheckoutOptions(null);
   }, []);
   const closeReceipt = useCallback(() => setReceiptRecord(null), []);
+  const chooseGuestCheckout = useCallback(() => {
+    setGuestCheckoutChosen(true);
+    try {
+      window.sessionStorage.setItem(GUEST_CHECKOUT_KEY, "1");
+    } catch {
+    }
+  }, []);
+  const resetGuestCheckout = useCallback(() => {
+    setGuestCheckoutChosen(false);
+    try {
+      window.sessionStorage.removeItem(GUEST_CHECKOUT_KEY);
+    } catch {
+    }
+  }, []);
   const openDonorLogin = useCallback(() => {
     const shouldCarryRedirect =
       pathname &&
@@ -345,10 +367,12 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       setIsLoggingOut(false);
       setDonorAccount(donor);
       setDonorAuthReady(true);
+      setGuestCheckoutChosen(false);
       setDonorRefreshKey((value) => value + 1);
       setMyDonations([]);
       try {
         window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(donor));
+        window.sessionStorage.removeItem(GUEST_CHECKOUT_KEY);
       } catch {
       }
 
@@ -661,6 +685,9 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         donorStats,
         donorAuthReady,
         isLoggingOut,
+        guestCheckoutChosen,
+        chooseGuestCheckout,
+        resetGuestCheckout,
         openDonorLogin,
         openDonorRegister,
         donorLogoutConfirmOpen,

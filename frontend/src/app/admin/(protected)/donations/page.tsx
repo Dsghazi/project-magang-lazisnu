@@ -13,7 +13,7 @@ import {
   ReceiptText,
   Search,
   XCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import {
@@ -719,7 +719,7 @@ function AdminDonationsContent() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Transaksi Donasi &amp; Konfirmasi Pembayaran
           </h2>
           <p className="text-xs text-slate-500">
@@ -743,7 +743,7 @@ function AdminDonationsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Total Transaksi</p>
-              <p className="font-heading text-2xl font-extrabold text-slate-900 mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-slate-900 mt-1">
                 {recap.totalCount.toLocaleString("id-ID")}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -760,7 +760,7 @@ function AdminDonationsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Dana Terverifikasi</p>
-              <p className="font-heading text-2xl font-extrabold text-nu-green mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-nu-green mt-1">
                 {formatCompactRupiah(recap.verifiedAmount)}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -778,7 +778,7 @@ function AdminDonationsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Menunggu Verifikasi</p>
-              <p className="font-heading text-2xl font-extrabold text-cta-amber mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-cta-amber mt-1">
                 {recap.pendingCount.toLocaleString("id-ID")}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -796,7 +796,7 @@ function AdminDonationsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Bukti Terkonfirmasi</p>
-              <p className="font-heading text-2xl font-extrabold text-sky-700 mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-sky-700 mt-1">
                 {recap.confirmedProofCount.toLocaleString("id-ID")}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -815,7 +815,7 @@ function AdminDonationsContent() {
           <CardContent className="p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                <h3 className="text-xs font-semibold text-slate-700">
                   Rekapitulasi per Jenis Layanan
                 </h3>
                 <p className="text-[11px] text-slate-400">
@@ -835,7 +835,7 @@ function AdminDonationsContent() {
                   <p className="text-[11px] font-bold text-slate-700 truncate">
                     {cat.label}
                   </p>
-                  <p className="font-heading text-sm font-extrabold text-nu-green mt-0.5">
+                  <p className="font-heading text-sm font-bold tabular-nums text-nu-green mt-0.5">
                     {formatRupiah(cat.verifiedAmount)}
                   </p>
                   <p className="text-[10px] text-slate-500 mt-0.5">
@@ -963,12 +963,13 @@ function AdminDonationsContent() {
                       )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <p className="font-heading font-extrabold text-slate-900">
+                      <p className="font-heading font-bold tabular-nums text-slate-900">
                         {formatRupiah(d.amount)}
                       </p>
                       {(d.unique_code ?? 0) > 0 && (
-                        <p className="text-[10px] text-slate-500 mt-0.5">
-                          Donasi {formatRupiah(d.base_amount ?? d.amount)} + kode {d.unique_code}
+                        <p className="text-[10px] text-slate-500 tabular-nums mt-0.5">
+                          Donasi {formatRupiah(d.base_amount ?? d.amount)}{" "}
+                          <span className="font-semibold text-emerald-700">+ Rp {d.unique_code}</span>
                         </p>
                       )}
                     </td>
@@ -1023,7 +1024,7 @@ function AdminDonationsContent() {
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
         closeDisabled={Boolean(selected && processingId === selected.id)}
-        title={`Detail Transaksi & BSZ — ${selected?.invoice_number || ""}`}
+        title={`Detail Transaksi & BSZ - ${selected?.invoice_number || ""}`}
         maxWidthClass="max-w-2xl"
       >
         {selected && (
@@ -1031,10 +1032,10 @@ function AdminDonationsContent() {
             <div className="p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-300 space-y-2 text-xs">
               <div className="flex items-center justify-between pb-2 border-b border-slate-200">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-nu-green">
+                  <p className="text-[11px] font-medium text-nu-green">
                     Bukti Setor Zakat / Infak Digital (BSZ)
                   </p>
-                  <p className="font-heading font-extrabold text-sm text-slate-900">
+                  <p className="font-heading font-bold text-sm text-slate-900">
                     NU Care-LAZISNU Kabupaten Jombang
                   </p>
                 </div>
@@ -1108,8 +1109,8 @@ function AdminDonationsContent() {
                     </div>
                     <div>
                       <span className="text-slate-500">Kode Unik Transfer:</span>{" "}
-                      <strong className="text-cta-amber-hover">
-                        +{selected.unique_code}
+                      <strong className="tabular-nums text-emerald-700">
+                        + Rp {selected.unique_code}
                       </strong>
                     </div>
                   </>
@@ -1165,7 +1166,7 @@ function AdminDonationsContent() {
                           rel="noopener noreferrer"
                           className="inline-block font-semibold text-nu-green underline"
                         >
-                          Buka File Bukti Transfer →
+                          Buka File Bukti Transfer
                         </a>
                       </div>
                     );

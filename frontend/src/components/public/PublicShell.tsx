@@ -16,7 +16,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     <PublicDataProvider>
       <PwaInstallProvider>
         <div className="min-h-screen public-shell-backdrop">
-          <div className="mx-auto min-h-screen w-full max-w-[480px] bg-white border-x border-slate-200/80 relative flex flex-col pb-16">
+          <div className="mx-auto min-h-screen w-full max-w-[480px] bg-white border-x border-slate-200 relative flex flex-col pb-16">
             <PublicNavbar />
             <main className="flex-1 flex flex-col">{children}</main>
             <PublicFooter />

@@ -14,7 +14,7 @@ import {
   Newspaper,
   Search,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import {
   DailyUtilityRetentionCard,
@@ -69,25 +69,21 @@ const HOME_FEATURE_MENU = [
     label: "Kalkulator",
     href: "/kalkulator",
     icon: Calculator,
-    bgClass: "bg-emerald-50 text-nu-green border border-emerald-200/80",
   },
   {
     label: "Cek NPWZ",
     href: "/npwz",
     icon: BadgeCheck,
-    bgClass: "bg-nu-green text-white",
   },
   {
     label: "Program",
     href: "/kampanye",
     icon: HeartHandshake,
-    bgClass: "bg-amber-50 text-cta-amber-hover border border-amber-200/80",
   },
   {
     label: "Kabar",
     href: "/kabar",
     icon: Newspaper,
-    bgClass: "bg-sky-50 text-sky-700 border border-sky-200/80",
   },
 ];
 
@@ -388,13 +384,13 @@ export default function HomePage() {
                               <div className="flex items-end justify-between gap-2">
                                 <div>
                                   <p className="text-[11px] text-slate-500">Terkumpul</p>
-                                  <p className="text-[13px] font-bold text-slate-900">
+                                  <p className="text-[13px] font-bold tabular-nums text-slate-900">
                                     {formatRupiah(c.collected)}
                                   </p>
                                 </div>
                                 <div className="text-right">
                                   <p className="text-[11px] text-slate-500">Sisa hari</p>
-                                  <p className="text-[13px] font-semibold text-slate-700">
+                                  <p className="text-[13px] font-semibold tabular-nums text-slate-700">
                                     {c.days_left > 0 ? c.days_left : "Selesai"}
                                   </p>
                                 </div>
@@ -472,9 +468,9 @@ export default function HomePage() {
           <PwaInstallBanner />
 
           <section className="px-4 pt-3.5 pb-3 bg-white">
-            <div className="relative overflow-hidden rounded-xl bg-nu-green-dark">
+            <div className="relative overflow-hidden rounded-xl bg-nu-green-dark border border-nu-green-dark">
               <div
-                className="flex transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="flex transition-transform duration-500 ease-out"
                 style={{ transform: `translateX(-${carouselIdx * 100}%)` }}
               >
                 {data.banners.map((b) => {
@@ -490,11 +486,11 @@ export default function HomePage() {
                       <img
                         src={b.image_url}
                         alt={b.title || ""}
-                        className="h-[164px] w-full object-cover block"
+                        className="h-[168px] w-full object-cover block"
                       />
                     ) : (
                       <div
-                        className={`relative isolate w-full h-[164px] overflow-hidden bg-gradient-to-br ${cleanGradient} text-white p-4 flex flex-col justify-between`}
+                        className={`relative isolate w-full h-[168px] overflow-hidden bg-nu-green-dark bg-gradient-to-br ${cleanGradient} text-white p-4 flex flex-col justify-between`}
                       >
                         {b.image_url && (
                           <>
@@ -504,31 +500,31 @@ export default function HomePage() {
                               aria-hidden="true"
                               className="absolute inset-0 h-full w-full object-cover"
                             />
-                            <div className="absolute inset-0 bg-slate-950/55" />
+                            <div className="absolute inset-0 bg-slate-950/60" />
                           </>
                         )}
                         <div className="relative z-10 space-y-1">
                           {b.tag && (
-                            <span className="inline-block text-[11px] font-semibold bg-white/20 px-2.5 py-0.5 rounded-full">
+                            <span className="inline-block text-[11px] font-medium bg-white/15 border border-white/20 px-2 py-0.5 rounded-md">
                               {b.tag}
                             </span>
                           )}
-                          <h2 className="font-heading font-bold text-base sm:text-lg leading-snug line-clamp-2">
+                          <h2 className="font-editorial font-bold text-lg leading-snug line-clamp-2">
                             {b.title}
                           </h2>
                           {b.subtitle && (
-                            <p className="text-xs text-emerald-50/95 line-clamp-1">
+                            <p className="text-xs text-emerald-50/90 line-clamp-1">
                               {b.subtitle}
                             </p>
                           )}
                         </div>
                         <div className="relative z-10">
-                          <span className="inline-flex items-center gap-1.5 bg-cta-amber text-white text-xs font-semibold px-3.5 py-1.5 rounded-full">
+                          <span className="inline-flex items-center gap-1.5 bg-cta-amber text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
                             <span>{b.cta_text || "Selengkapnya"}</span>
                             {external ? (
-                              <ExternalLink className="w-3.5 h-3.5" strokeWidth={2.2} />
+                              <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.9} />
                             ) : (
-                              <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.3} />
+                              <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.9} />
                             )}
                           </span>
                         </div>
@@ -602,10 +598,8 @@ export default function HomePage() {
                     href={feat.href}
                     className="group flex flex-col items-center"
                   >
-                    <div
-                      className={`w-11 h-11 mx-auto rounded-2xl flex items-center justify-center ${feat.bgClass}`}
-                    >
-                      <Icon className="w-5 h-5" strokeWidth={2.2} />
+                    <div className="w-11 h-11 mx-auto rounded-xl bg-slate-50 border border-slate-200 text-nu-green group-hover:bg-emerald-50 group-hover:border-nu-green flex items-center justify-center transition-colors">
+                      <Icon className="w-5 h-5" strokeWidth={1.85} />
                     </div>
                     <span className="text-xs font-medium text-slate-700 group-hover:text-nu-green mt-1.5 block leading-tight transition-colors">
                       {feat.label}
@@ -616,7 +610,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <div className="ktb-divider" />
+          <div className="section-divider" />
 
           <section className="py-4 bg-white">
             <div className="px-4 flex items-center justify-between mb-3 gap-2">
@@ -649,7 +643,7 @@ export default function HomePage() {
                         loading="lazy"
                       />
                       {showOverlay && (
-                        <span className="absolute bottom-2 left-2 bg-slate-900/75 text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
+                        <span className="absolute bottom-2 left-2 bg-slate-900/80 text-white text-[10px] font-medium tabular-nums px-2 py-0.5 rounded-md">
                           Sisa {c.days_left} hari
                         </span>
                       )}
@@ -658,9 +652,9 @@ export default function HomePage() {
                       <div>
                         <p className="text-[11px] text-slate-500 flex items-center gap-1">
                           <span className="truncate">NU Care-LAZISNU Jombang</span>
-                          <CheckCircle2 className="w-3 h-3 text-nu-green shrink-0" strokeWidth={2.4} />
+                          <CheckCircle2 className="w-3 h-3 text-nu-green shrink-0" strokeWidth={2} />
                         </p>
-                        <h3 className="font-heading font-semibold text-[13px] text-slate-900 group-hover:text-nu-green line-clamp-2 leading-snug min-h-[36px] mt-0.5 transition">
+                        <h3 className="font-heading font-semibold text-[13px] text-slate-900 group-hover:text-nu-green line-clamp-2 leading-snug min-h-[36px] mt-0.5 transition-colors">
                           {c.title}
                         </h3>
                       </div>
@@ -672,7 +666,7 @@ export default function HomePage() {
                       </div>
                       <div>
                         <p className="text-[11px] text-slate-500">Terkumpul</p>
-                        <p className="font-heading font-bold text-[13px] text-slate-900">
+                        <p className="font-heading font-bold tabular-nums text-[13px] text-slate-900">
                           {formatRupiah(c.collected)}
                         </p>
                       </div>
@@ -683,11 +677,11 @@ export default function HomePage() {
             </div>
           </section>
 
-          <div className="ktb-divider" />
+          <div className="section-divider" />
 
           <DailyUtilityRetentionCard />
 
-          <div className="ktb-divider" />
+          <div className="section-divider" />
 
           <section
             id="program-kebaikan"
@@ -770,13 +764,13 @@ export default function HomePage() {
                               <div className="flex items-end justify-between gap-2">
                                 <div>
                                   <p className="text-[11px] text-slate-500">Terkumpul</p>
-                                  <p className="text-[13px] font-bold text-slate-900">
+                                  <p className="text-[13px] font-bold tabular-nums text-slate-900">
                                     {formatRupiah(c.collected)}
                                   </p>
                                 </div>
                                 <div className="text-right">
                                   <p className="text-[11px] text-slate-500">Sisa hari</p>
-                                  <p className="text-[13px] font-semibold text-slate-700">
+                                  <p className="text-[13px] font-semibold tabular-nums text-slate-700">
                                     {c.days_left > 0 ? c.days_left : "Selesai"}
                                   </p>
                                 </div>
@@ -804,7 +798,7 @@ export default function HomePage() {
 
           {data.prayers.length > 0 && (
             <>
-              <div className="ktb-divider" />
+              <div className="section-divider" />
 
               <section className="py-4 bg-white">
                 <div className="px-4 mb-3">
@@ -851,8 +845,8 @@ export default function HomePage() {
                           }`}
                         >
                           <Heart
-                            className={`w-3.5 h-3.5 ${liked ? "fill-current" : ""}`}
-                            strokeWidth={2.2}
+                            filled={liked}
+                            className="w-4 h-4"
                           />
                           <span>Aamiin ({count})</span>
                         </button>
@@ -866,7 +860,7 @@ export default function HomePage() {
 
           {data.statistics.length > 0 && (
             <>
-              <div className="ktb-divider" />
+              <div className="section-divider" />
 
               <section className="px-4 py-4 bg-white space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
@@ -880,7 +874,7 @@ export default function HomePage() {
                 <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5 grid grid-cols-3 gap-2 text-center divide-x divide-slate-200">
                   {data.statistics.slice(0, 3).map((stat) => (
                     <div key={stat.id} className="px-1">
-                      <p className="font-heading font-bold text-base text-nu-green">
+                      <p className="font-heading font-bold tabular-nums text-base text-nu-green">
                         {stat.value}
                       </p>
                       <p className="text-xs text-slate-600 mt-0.5">

@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   Trash2,
   UserCog,
-} from "lucide-react";
+} from "@/components/icons";
 import { DonorAuthGuard } from "@/components/public/DonorAuthGuard";
 import { DonorAvatar } from "@/components/public/DonorAvatar";
 import { usePublicData } from "@/context/PublicDataContext";
@@ -187,14 +187,14 @@ function AkunContent() {
   };
 
   return (
-    <div className="flex-1 bg-slate-50/70 p-4 pb-28 space-y-4">
+    <div className="flex-1 bg-surface p-4 pb-28 space-y-4">
       <div className="flex items-center gap-2.5">
         <Link
           href="/"
-          className="p-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition shrink-0"
+          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors shrink-0"
           aria-label="Kembali ke beranda"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.9} />
         </Link>
         <div className="min-w-0">
           <h1 className="font-heading font-bold text-lg text-slate-900 leading-tight">
@@ -205,7 +205,7 @@ function AkunContent() {
           </p>
         </div>
       </div>
-      <div className="living-emerald-surface text-white rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="nu-header-surface text-white rounded-xl p-4 sm:p-5 border border-nu-green-dark space-y-4">
         <div className="flex items-center gap-4 min-w-0">
           <div className="relative shrink-0">
             <DonorAvatar
@@ -241,14 +241,14 @@ function AkunContent() {
 
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              <h2 className="font-heading font-extrabold text-sm sm:text-base truncate">
+              <h2 className="font-heading font-bold text-sm sm:text-base truncate">
                 {donorAccount.salutation
                   ? `${donorAccount.salutation} ${donorAccount.name}`
                   : donorAccount.name}
               </h2>
-              <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-amber-400/20 text-amber-200 border border-amber-300/35 px-2 py-0.5 rounded-full shrink-0">
-                <ShieldCheck className="w-3 h-3" />
-                Donatur Aktif
+              <span className="inline-flex items-center gap-1 text-[10px] font-medium bg-white/15 text-emerald-50 border border-white/25 px-2 py-0.5 rounded-md shrink-0">
+                <ShieldCheck className="w-3 h-3" strokeWidth={1.9} />
+                Aktif
               </span>
             </div>
 
@@ -306,17 +306,17 @@ function AkunContent() {
             </div>
           </div>
         </div>
-        <div className="rounded-2xl bg-white/12 border border-white/15 p-3.5 space-y-2">
+        <div className="rounded-lg bg-white/10 border border-white/15 p-3.5 space-y-2">
           <div className="flex items-center justify-between gap-2 text-[11px]">
-            <span className="font-semibold text-emerald-100">
+            <span className="font-medium text-emerald-100">
               Komitmen Bulan {currentMonthLabel}
             </span>
             {savedCommitment > 0 ? (
-              <span className="font-extrabold text-amber-300">
+              <span className="font-bold tabular-nums text-amber-300">
                 {commitmentPct}%
               </span>
             ) : (
-              <span className="text-[10px] bg-white/15 px-2 py-0.5 rounded-full text-emerald-100">
+              <span className="text-[10px] bg-white/15 px-2 py-0.5 rounded text-emerald-100">
                 Belum diatur
               </span>
             )}
@@ -324,12 +324,12 @@ function AkunContent() {
 
           <div className="w-full h-2 rounded-full bg-black/20 overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-300 to-amber-500 transition-all duration-700"
+              className="h-full rounded-full bg-amber-400 transition-all duration-500"
               style={{ width: `${savedCommitment > 0 ? commitmentPct : 0}%` }}
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] tabular-nums">
             <span className="text-emerald-100">
               Terkumpul bulan ini:{" "}
               <strong className="text-white">
@@ -348,95 +348,87 @@ function AkunContent() {
         </div>
       </div>
       <div className="space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+        <p className="text-xs font-semibold text-slate-500 px-0.5">
           Pengaturan Akun
         </p>
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs divide-y divide-slate-100 overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-200 overflow-hidden">
           <Link
             href="/akun/edit"
-            className="w-full px-4 py-3.5 hover:bg-slate-50/80 flex items-center gap-3.5 transition"
+            className="w-full px-4 py-3.5 hover:bg-slate-50 flex items-center gap-3 transition-colors"
           >
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-nu-green flex items-center justify-center shrink-0">
-              <UserCog className="w-5 h-5" />
-            </div>
+            <UserCog className="w-5 h-5 text-nu-green shrink-0" strokeWidth={1.9} />
             <div className="min-w-0 flex-1">
-              <p className="font-heading font-bold text-sm text-slate-900">
+              <p className="font-heading font-semibold text-sm text-slate-900">
                 Edit Profil &amp; Komitmen Bulanan
               </p>
               <p className="text-xs text-slate-500 mt-0.5">
                 Foto profil, data diri, alamat &amp; target sedekah bulanan
               </p>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" strokeWidth={1.9} />
           </Link>
 
           <Link
             href="/akun/keamanan"
-            className="w-full px-4 py-3.5 hover:bg-slate-50/80 flex items-center gap-3.5 transition"
+            className="w-full px-4 py-3.5 hover:bg-slate-50 flex items-center gap-3 transition-colors"
           >
-            <div className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-100 text-sky-700 flex items-center justify-center shrink-0">
-              <KeyRound className="w-5 h-5" />
-            </div>
+            <KeyRound className="w-5 h-5 text-nu-green shrink-0" strokeWidth={1.9} />
             <div className="min-w-0 flex-1">
-              <p className="font-heading font-bold text-sm text-slate-900">
+              <p className="font-heading font-semibold text-sm text-slate-900">
                 Keamanan Akun
               </p>
               <p className="text-xs text-slate-500 mt-0.5">
                 Ubah kata sandi &amp; informasi keamanan akun donatur
               </p>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" strokeWidth={1.9} />
           </Link>
         </div>
       </div>
       <div className="space-y-2">
-        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-1">
+        <p className="text-xs font-semibold text-slate-500 px-0.5">
           Layanan Donatur
         </p>
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs divide-y divide-slate-100 overflow-hidden">
+        <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-200 overflow-hidden">
           <Link
             href="/npwz"
-            className="w-full px-4 py-3.5 hover:bg-amber-50/40 flex items-center gap-3.5 transition"
+            className="w-full px-4 py-3.5 hover:bg-slate-50 flex items-center gap-3 transition-colors"
           >
-            <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200/70 text-cta-amber-hover flex items-center justify-center shrink-0">
-              <BadgeCheck className="w-5 h-5" strokeWidth={2.2} />
-            </div>
+            <BadgeCheck className="w-5 h-5 text-nu-green shrink-0" strokeWidth={1.9} />
             <div className="min-w-0 flex-1">
-              <p className="font-heading font-bold text-sm text-slate-900">
+              <p className="font-heading font-semibold text-sm text-slate-900">
                 Kartu NPWZ Digital Saya
               </p>
-              <p className="text-xs text-slate-500 truncate mt-0.5">
+              <p className="text-xs text-slate-500 font-mono truncate mt-0.5">
                 {donorAccount.npwz || "Lihat & cetak Nomor Pokok Wajib Zakat resmi"}
               </p>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" strokeWidth={1.9} />
           </Link>
 
           <Link
             href="/donasi-saya"
-            className="w-full px-4 py-3.5 hover:bg-emerald-50/40 flex items-center gap-3.5 transition"
+            className="w-full px-4 py-3.5 hover:bg-slate-50 flex items-center gap-3 transition-colors"
           >
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-nu-green flex items-center justify-center shrink-0">
-              <Receipt className="w-5 h-5" />
-            </div>
+            <Receipt className="w-5 h-5 text-nu-green shrink-0" strokeWidth={1.9} />
             <div className="min-w-0 flex-1">
-              <p className="font-heading font-bold text-sm text-slate-900">
+              <p className="font-heading font-semibold text-sm text-slate-900">
                 Riwayat Donasi &amp; BSZ
               </p>
               <p className="text-xs text-slate-500 mt-0.5">
                 Pantau seluruh transaksi &amp; unduh Bukti Setor Zakat
               </p>
             </div>
-            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+            <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" strokeWidth={1.9} />
           </Link>
         </div>
       </div>
       <button
         type="button"
         onClick={logoutDonor}
-        className="w-full px-4 py-3.5 rounded-2xl bg-white hover:bg-rose-50 border border-rose-200/80 text-rose-600 font-bold text-sm flex items-center justify-center gap-2 shadow-xs cursor-pointer transition"
+        className="w-full px-4 py-3 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition-colors"
       >
-        <LogOut className="w-4 h-4" />
+        <LogOut className="w-4 h-4" strokeWidth={1.9} />
         <span>Keluar Akun</span>
       </button>
     </div>

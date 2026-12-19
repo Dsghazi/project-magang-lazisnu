@@ -10,7 +10,7 @@ import {
   Plus,
   Search,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
 import {
   Badge,
@@ -247,7 +247,7 @@ function FaqManagerContent() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading font-extrabold text-xl text-slate-900 flex items-center gap-2">
+          <h1 className="font-heading font-bold text-xl text-slate-900 flex items-center gap-2">
             <HelpCircle className="w-5 h-5 text-nu-green" />
             Kelola FAQ (Pertanyaan Umum)
           </h1>

@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Calculator, ExternalLink, Save } from "lucide-react";
+import { Calculator, ExternalLink, Save } from "@/components/icons";
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import { AdminRupiahInput } from "@/components/admin/AdminRupiahInput";
@@ -161,7 +161,7 @@ export default function AdminZisModulePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Layanan ZIS &amp; Pengaturan Kalkulator
           </h2>
           <p className="text-xs text-slate-500">

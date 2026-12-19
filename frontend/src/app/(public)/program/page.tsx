@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight } from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { ZisBagIcon, type ZisBagVariant } from "@/components/public/ZisBagIcon";
 

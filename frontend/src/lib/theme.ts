@@ -1,6 +1,10 @@
 export type RadiusScale = "compact" | "default" | "rounded";
 
-export type FontChoice = "Plus Jakarta Sans" | "Inter" | "Poppins" | "Nunito";
+export type FontChoice =
+  | "Noto Sans"
+  | "Source Serif 4"
+  | "IBM Plex Sans"
+  | "Source Sans 3";
 
 export interface ThemeConfig {
   primaryColor: string;
@@ -24,43 +28,43 @@ export interface ThemePreset {
   config: ThemeConfig;
 }
 
-export const THEME_STORAGE_KEY = "lazisnu_theme_v1";
+export const THEME_STORAGE_KEY = "lazisnu_theme_v2";
 
 export const DEFAULT_THEME: ThemeConfig = {
   primaryColor: "#006837",
   greenDark: "#0a4d2e",
-  greenDeep: "#064e3b",
-  greenLight: "#10b981",
-  greenSoft: "#ecfdf5",
-  ctaAmber: "#d97706",
-  ctaAmberHover: "#b45309",
-  bgSurface: "#f8fafc",
-  bgBackdrop: "#e2e8f0",
-  fontHeading: "Plus Jakarta Sans",
-  fontBody: "Inter",
+  greenDeep: "#083d24",
+  greenLight: "#15803d",
+  greenSoft: "#edf7f1",
+  ctaAmber: "#c96a0a",
+  ctaAmberHover: "#a65506",
+  bgSurface: "#f6f7f5",
+  bgBackdrop: "#eaece8",
+  fontHeading: "Noto Sans",
+  fontBody: "Noto Sans",
   radiusScale: "default",
 };
 
 export const FONT_OPTIONS: { value: FontChoice; label: string; note: string }[] = [
   {
-    value: "Plus Jakarta Sans",
-    label: "Plus Jakarta Sans",
-    note: "Modern & tegas (bawaan LAZISNU)",
+    value: "Noto Sans",
+    label: "Noto Sans",
+    note: "Jelas, ringan, nyaman dibaca di layar HP",
   },
   {
-    value: "Inter",
-    label: "Inter",
-    note: "Bersih, netral & sangat mudah dibaca",
+    value: "Source Serif 4",
+    label: "Source Serif 4",
+    note: "Serif editorial, formal untuk judul & publikasi",
   },
   {
-    value: "Poppins",
-    label: "Poppins",
-    note: "Ramah, geometris & modern",
+    value: "IBM Plex Sans",
+    label: "IBM Plex Sans",
+    note: "Rapi dan terukur untuk angka & tabel laporan",
   },
   {
-    value: "Nunito",
-    label: "Nunito",
-    note: "Hangat, bersahabat & humanis",
+    value: "Source Sans 3",
+    label: "Source Sans 3",
+    note: "Humanis, netral, cocok untuk teks panjang",
   },
 ];
 
@@ -72,17 +76,17 @@ export const RADIUS_OPTIONS: {
   {
     value: "compact",
     label: "Tegas",
-    description: "Sudut lebih kotak & formal",
+    description: "Sudut lebih kotak dan formal (4-8 px)",
   },
   {
     value: "default",
-    label: "Seimbang",
-    description: "Standar aplikasi mobile modern",
+    label: "Standar Resmi",
+    description: "Proporsional untuk portal layanan (6-12 px)",
   },
   {
     value: "rounded",
-    label: "Membulat",
-    description: "Sudut lembut & ramah pengguna",
+    label: "Lembut",
+    description: "Sudut sedikit lebih melengkung (8-16 px)",
   },
 ];
 
@@ -90,63 +94,55 @@ export const THEME_PRESETS: ThemePreset[] = [
   {
     id: "nu-official",
     name: "Hijau NU Resmi",
-    description: "Identitas resmi PCNU & LAZISNU Jombang dengan aksen emas amber",
+    description: "Warna standar PCNU & LAZISNU Jombang dengan permukaan netral hangat",
     config: { ...DEFAULT_THEME },
   },
   {
-    id: "ramadhan-gold",
-    name: "Ramadhan Emas",
-    description: "Nuansa hijau zamrud hangat dengan tombol emas terang untuk kampanye Ramadhan",
+    id: "nu-editorial",
+    name: "Editorial PCNU",
+    description: "Judul serif formal dipadukan huruf isi Noto Sans yang mudah dibaca",
     config: {
-      primaryColor: "#047857",
-      greenDark: "#065f46",
-      greenDeep: "#064e3b",
-      greenLight: "#34d399",
-      greenSoft: "#ecfdf5",
-      ctaAmber: "#ea580c",
-      ctaAmberHover: "#c2410c",
-      bgSurface: "#fafaf9",
-      bgBackdrop: "#e7e5e4",
-      fontHeading: "Poppins",
-      fontBody: "Inter",
-      radiusScale: "rounded",
+      ...DEFAULT_THEME,
+      fontHeading: "Source Serif 4",
+      fontBody: "Noto Sans",
+      radiusScale: "compact",
     },
   },
   {
-    id: "teal-modern",
-    name: "Teal Modern",
-    description: "Sentuhan biru-hijau toska yang segar dan kontemporer",
+    id: "ramadhan-gold",
+    name: "Ramadhan Hangat",
+    description: "Hijau tua yang tenang dengan aksen tombol donasi oranye keemasan",
     config: {
-      primaryColor: "#0f766e",
-      greenDark: "#115e59",
-      greenDeep: "#134e4a",
-      greenLight: "#14b8a6",
-      greenSoft: "#f0fdfa",
-      ctaAmber: "#d97706",
-      ctaAmberHover: "#b45309",
-      bgSurface: "#f8fafc",
-      bgBackdrop: "#e2e8f0",
-      fontHeading: "Plus Jakarta Sans",
-      fontBody: "Nunito",
+      primaryColor: "#046c4e",
+      greenDark: "#06513b",
+      greenDeep: "#043c2c",
+      greenLight: "#15803d",
+      greenSoft: "#edf7f1",
+      ctaAmber: "#c2590c",
+      ctaAmberHover: "#9a4408",
+      bgSurface: "#f7f6f2",
+      bgBackdrop: "#ebe9e2",
+      fontHeading: "Noto Sans",
+      fontBody: "Source Sans 3",
       radiusScale: "default",
     },
   },
   {
-    id: "zamrud-klasik",
-    name: "Zamrud Klasik",
-    description: "Hijau tua berwibawa dengan sudut lebih tegas untuk tampilan institusional",
+    id: "zamrud-formal",
+    name: "Institusional Formal",
+    description: "Hijau daun tegas dengan tipografi IBM Plex Sans untuk tampilan resmi",
     config: {
-      primaryColor: "#15803d",
-      greenDark: "#166534",
-      greenDeep: "#14532d",
-      greenLight: "#22c55e",
-      greenSoft: "#f0fdf4",
-      ctaAmber: "#ca8a04",
-      ctaAmberHover: "#a16207",
-      bgSurface: "#f8fafc",
-      bgBackdrop: "#e2e8f0",
-      fontHeading: "Inter",
-      fontBody: "Inter",
+      primaryColor: "#146c35",
+      greenDark: "#0f5329",
+      greenDeep: "#0b3d1e",
+      greenLight: "#1b8543",
+      greenSoft: "#eef7f1",
+      ctaAmber: "#b57407",
+      ctaAmberHover: "#8f5b05",
+      bgSurface: "#f6f7f5",
+      bgBackdrop: "#e8eae6",
+      fontHeading: "IBM Plex Sans",
+      fontBody: "IBM Plex Sans",
       radiusScale: "compact",
     },
   },
@@ -156,16 +152,27 @@ const RADIUS_SCALE_MAP: Record<
   RadiusScale,
   { lg: string; xl: string; "2xl": string; "3xl": string }
 > = {
-  compact: { lg: "0.35rem", xl: "0.5rem", "2xl": "0.75rem", "3xl": "1rem" },
-  default: { lg: "0.5rem", xl: "0.75rem", "2xl": "1rem", "3xl": "1.5rem" },
-  rounded: { lg: "0.75rem", xl: "1rem", "2xl": "1.35rem", "3xl": "1.85rem" },
+  compact: { lg: "0.25rem", xl: "0.375rem", "2xl": "0.5rem", "3xl": "0.625rem" },
+  default: { lg: "0.375rem", xl: "0.5rem", "2xl": "0.75rem", "3xl": "0.875rem" },
+  rounded: { lg: "0.5rem", xl: "0.75rem", "2xl": "1rem", "3xl": "1.25rem" },
+};
+
+const FONT_STACK_MAP: Record<FontChoice, string> = {
+  "Noto Sans":
+    'var(--font-noto-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  "Source Serif 4":
+    'var(--font-source-serif), Georgia, "Times New Roman", serif',
+  "IBM Plex Sans":
+    'var(--font-ibm-plex), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  "Source Sans 3":
+    'var(--font-source-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
 };
 
 const VALID_FONTS = new Set<FontChoice>([
-  "Plus Jakarta Sans",
-  "Inter",
-  "Poppins",
-  "Nunito",
+  "Noto Sans",
+  "Source Serif 4",
+  "IBM Plex Sans",
+  "Source Sans 3",
 ]);
 
 const VALID_RADII = new Set<RadiusScale>(["compact", "default", "rounded"]);
@@ -188,10 +195,27 @@ function pickRadius(val: string | undefined, fallback: RadiusScale): RadiusScale
   return trimmed && VALID_RADII.has(trimmed) ? trimmed : fallback;
 }
 
+function isLegacyDefaultSettings(
+  s: Record<string, string | undefined>
+): boolean {
+  const legacyHeading = s.theme_font_heading?.trim();
+  const legacyBody = s.theme_font_body?.trim();
+  const legacySurface = s.theme_bg_surface?.trim().toLowerCase();
+  return (
+    (legacyHeading === "Plus Jakarta Sans" || !legacyHeading) &&
+    (legacyBody === "Inter" || !legacyBody) &&
+    (!legacySurface || legacySurface === "#f8fafc") &&
+    (!s.primary_color || s.primary_color.trim().toLowerCase() === "#006837")
+  );
+}
+
 export function extractThemeFromSettings(
   settings: Record<string, string | undefined> | null | undefined
 ): ThemeConfig {
   const s = settings || {};
+  if (isLegacyDefaultSettings(s)) {
+    return { ...DEFAULT_THEME };
+  }
   return {
     primaryColor: pickHex(s.primary_color, DEFAULT_THEME.primaryColor),
     greenDark: pickHex(s.theme_green_dark, DEFAULT_THEME.greenDark),
@@ -244,11 +268,8 @@ export function themesEqual(a: ThemeConfig, b: ThemeConfig): boolean {
   );
 }
 
-function buildFontStack(font: FontChoice, withUiFallback = false): string {
-  const quote = font.includes(" ") ? `"${font}"` : font;
-  return withUiFallback
-    ? `${quote}, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`
-    : `${quote}, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+function buildFontStack(font: FontChoice): string {
+  return FONT_STACK_MAP[font] || FONT_STACK_MAP["Noto Sans"];
 }
 
 export function applyThemeToDocument(theme: ThemeConfig): void {
@@ -270,14 +291,8 @@ export function applyThemeToDocument(theme: ThemeConfig): void {
   root.style.setProperty("--bg-surface", theme.bgSurface);
   root.style.setProperty("--bg-backdrop", theme.bgBackdrop);
 
-  root.style.setProperty(
-    "--font-heading-family",
-    buildFontStack(theme.fontHeading, false)
-  );
-  root.style.setProperty(
-    "--font-sans-family",
-    buildFontStack(theme.fontBody, true)
-  );
+  root.style.setProperty("--font-heading-family", buildFontStack(theme.fontHeading));
+  root.style.setProperty("--font-sans-family", buildFontStack(theme.fontBody));
 
   root.style.setProperty("--radius-lg", radii.lg);
   root.style.setProperty("--radius-xl", radii.xl);

@@ -13,7 +13,7 @@ import {
   Save,
   User,
   UserPlus,
-} from "lucide-react";
+} from "@/components/icons";
 import { Button, Input, Textarea } from "@/components/ui";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
@@ -43,7 +43,7 @@ export default function DonaturProfilPage() {
             <User className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <h2 className="font-heading font-extrabold text-base text-slate-900">
+            <h2 className="font-heading font-bold text-base text-slate-900">
               Profil Akun Donatur
             </h2>
             <p className="text-xs text-slate-500">
@@ -266,9 +266,9 @@ function DonaturProfilInner({
         </button>
       </div>
 
-      <div className="bg-nu-green text-white rounded-2xl p-4 shadow-sm space-y-3">
+      <div className="bg-nu-green text-white rounded-xl p-4 border border-nu-green-dark space-y-3">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-heading font-extrabold text-lg shrink-0">
+          <div className="w-12 h-12 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center font-heading font-bold text-lg shrink-0">
             {donorAccount.name.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
@@ -296,13 +296,13 @@ function DonaturProfilInner({
         <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/15 text-xs">
           <div className="bg-white/10 rounded-xl p-2.5">
             <p className="text-[10px] text-emerald-100">Total Donasi Terverifikasi</p>
-            <p className="font-heading font-extrabold text-sm mt-0.5">
+            <p className="font-heading font-bold tabular-nums text-sm mt-0.5">
               {formatRupiah(totalVerifiedAmount)}
             </p>
           </div>
           <div className="bg-white/10 rounded-xl p-2.5">
             <p className="text-[10px] text-emerald-100">Jumlah Transaksi</p>
-            <p className="font-heading font-extrabold text-sm mt-0.5">
+            <p className="font-heading font-bold tabular-nums text-sm mt-0.5">
               {totalTransactions} kali
             </p>
           </div>
@@ -313,13 +313,13 @@ function DonaturProfilInner({
           className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-200 hover:text-white transition"
         >
           <Receipt className="w-3.5 h-3.5" />
-          Lihat Riwayat Donasi &amp; Bukti Setor Zakat →
+          Lihat Riwayat Donasi &amp; Bukti Setor Zakat
         </Link>
       </div>
 
       <form
         onSubmit={handleSaveProfile}
-        className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5"
+        className="bg-white rounded-xl p-4 border border-slate-200 space-y-3.5"
       >
         <div>
           <h3 className="font-heading font-bold text-sm text-slate-900">
@@ -383,7 +383,7 @@ function DonaturProfilInner({
 
       <form
         onSubmit={handleChangePassword}
-        className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5"
+        className="bg-white rounded-xl p-4 border border-slate-200 space-y-3.5"
       >
         <div className="flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-nu-green" />

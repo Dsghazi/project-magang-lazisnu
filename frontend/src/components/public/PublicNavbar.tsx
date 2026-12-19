@@ -16,7 +16,7 @@ import {
   UserCog,
   UserPlus,
   X,
-} from "lucide-react";
+} from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { DonorAvatar } from "@/components/public/DonorAvatar";
 
@@ -60,7 +60,7 @@ export function PublicNavbar() {
   }, []);
 
   return (
-    <header className="no-print sticky top-0 z-30 h-14 bg-nu-green text-white px-3.5 flex items-center justify-between gap-2.5">
+    <header className="no-print sticky top-0 z-30 h-14 bg-nu-green text-white px-3.5 flex items-center justify-between gap-2.5 border-b border-nu-green-dark">
       {isHome ? (
         <Link
           href="/"
@@ -89,7 +89,7 @@ export function PublicNavbar() {
               className="w-full h-full object-contain"
             />
           </div>
-          <span className="font-heading font-bold text-sm truncate">
+          <span className="font-heading font-semibold text-sm truncate">
             LAZISNU Jombang
           </span>
         </Link>
@@ -103,7 +103,7 @@ export function PublicNavbar() {
         >
           <Search
             className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
-            strokeWidth={2.2}
+            strokeWidth={1.9}
           />
           <input
             type="search"
@@ -112,18 +112,18 @@ export function PublicNavbar() {
             onKeyDown={(e) => {
               if (e.key === "Escape") setHomeSearchQuery("");
             }}
-            placeholder="Cari program kebaikan, zakat..."
-            aria-label="Cari program kebaikan, zakat"
-            className="w-full h-9 bg-white text-slate-800 placeholder-slate-400 text-[13px] rounded-full pl-9 pr-8 focus:outline-none"
+            placeholder="Cari program, zakat, atau layanan..."
+            aria-label="Cari program, zakat, atau layanan"
+            className="w-full h-9 bg-white text-slate-800 placeholder-slate-400 text-[13px] rounded-lg pl-9 pr-8 focus:outline-none"
           />
           {homeSearchQuery && (
             <button
               type="button"
               onClick={() => setHomeSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full text-slate-400 hover:text-slate-700 cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
               aria-label="Hapus pencarian"
             >
-              <X className="w-3.5 h-3.5" strokeWidth={2.3} />
+              <X className="w-3.5 h-3.5" strokeWidth={2} />
             </button>
           )}
         </form>
@@ -135,9 +135,9 @@ export function PublicNavbar() {
             type="button"
             onClick={() => router.push("/")}
             aria-label="Cari program"
-            className="p-2 rounded-full hover:bg-white/15 text-white cursor-pointer transition"
+            className="p-2 rounded-lg hover:bg-white/15 text-white cursor-pointer transition-colors"
           >
-            <Search className="w-4 h-4" strokeWidth={2.2} />
+            <Search className="w-4 h-4" strokeWidth={1.9} />
           </button>
         )}
 
@@ -147,7 +147,7 @@ export function PublicNavbar() {
             onClick={() => setAkunOpen((prev) => !prev)}
             aria-expanded={akunOpen}
             aria-haspopup="menu"
-            className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-2.5 py-1.5 rounded-full border border-white/25 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-white/25 transition-colors cursor-pointer"
           >
             {isAuthenticated ? (
               <DonorAvatar
@@ -156,38 +156,35 @@ export function PublicNavbar() {
                 sizeClass="w-5 h-5"
                 textClass="text-[9px]"
                 fallbackClass="bg-amber-400 text-slate-900"
-                className="ring-1 ring-white/40"
               />
             ) : (
-              <User className="w-3.5 h-3.5 shrink-0" strokeWidth={2.2} />
+              <User className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} />
             )}
             <span className="max-w-[68px] sm:max-w-[92px] truncate">
               {isAuthenticated ? donorFirstName : "Masuk"}
             </span>
             <ChevronDown
-              className={`w-3.5 h-3.5 opacity-90 shrink-0 transition-transform duration-200 ${
+              className={`w-3.5 h-3.5 opacity-90 shrink-0 transition-transform duration-150 ${
                 akunOpen ? "rotate-180" : ""
               }`}
-              strokeWidth={2.2}
+              strokeWidth={1.9}
             />
           </button>
 
           {akunOpen && (
             <div
               role="menu"
-              className="absolute right-0 mt-2 w-[264px] max-w-[calc(100vw-24px)] bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden text-slate-800 z-50"
+              className="absolute right-0 mt-2 w-[256px] max-w-[calc(100vw-24px)] bg-white rounded-xl border border-slate-200 shadow-md overflow-hidden text-slate-800 z-50"
             >
               {!isAuthenticated ? (
-                <div className="p-2 space-y-1">
+                <div className="p-1.5 divide-y divide-slate-100">
                   <Link
                     href="/masuk"
                     role="menuitem"
                     onClick={() => setAkunOpen(false)}
-                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-50 flex items-center gap-3 transition"
+                    className="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-3 transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-emerald-50 text-nu-green flex items-center justify-center shrink-0">
-                      <LogIn className="w-4 h-4" strokeWidth={2.2} />
-                    </div>
+                    <LogIn className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-xs text-slate-900">
                         Masuk Akun
@@ -196,18 +193,16 @@ export function PublicNavbar() {
                         Lihat riwayat donasi &amp; BSZ
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" strokeWidth={1.8} />
                   </Link>
 
                   <Link
                     href="/daftar"
                     role="menuitem"
                     onClick={() => setAkunOpen(false)}
-                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-50 flex items-center gap-3 transition"
+                    className="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-3 transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-amber-50 text-cta-amber-hover flex items-center justify-center shrink-0">
-                      <UserPlus className="w-4 h-4" strokeWidth={2.2} />
-                    </div>
+                    <UserPlus className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-xs text-slate-900">
                         Daftar Akun
@@ -216,18 +211,16 @@ export function PublicNavbar() {
                         Otomatis terbit nomor NPWZ
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" strokeWidth={1.8} />
                   </Link>
 
                   <Link
                     href="/npwz"
                     role="menuitem"
                     onClick={() => setAkunOpen(false)}
-                    className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-50 flex items-center gap-3 transition"
+                    className="w-full text-left px-3 py-2.5 hover:bg-slate-50 flex items-center gap-3 transition-colors"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-slate-100 text-nu-green flex items-center justify-center shrink-0">
-                      <BadgeCheck className="w-4 h-4" strokeWidth={2.2} />
-                    </div>
+                    <BadgeCheck className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-xs text-slate-900">
                         Kartu NPWZ
@@ -236,25 +229,24 @@ export function PublicNavbar() {
                         Cek nomor wajib zakat
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" strokeWidth={1.8} />
                   </Link>
                 </div>
               ) : (
                 <>
-                  <div className="px-3.5 py-3 bg-slate-50 border-b border-slate-100 flex items-center gap-2.5">
+                  <div className="px-3.5 py-3 bg-slate-50 border-b border-slate-200/80 flex items-center gap-2.5">
                     <DonorAvatar
                       name={donorAccount?.name}
                       src={donorAccount?.avatar_url}
                       sizeClass="w-9 h-9"
                       textClass="text-xs"
                       fallbackClass="bg-nu-green text-white"
-                      className="border border-emerald-200/70"
                     />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-xs text-slate-900 truncate">
                         {donorAccount?.name}
                       </p>
-                      <p className="text-[11px] text-slate-500 truncate">
+                      <p className="text-[11px] text-slate-500 font-mono truncate">
                         {donorAccount?.npwz || donorAccount?.phone}
                       </p>
                     </div>
@@ -265,31 +257,31 @@ export function PublicNavbar() {
                       href="/npwz"
                       role="menuitem"
                       onClick={() => setAkunOpen(false)}
-                      className="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-nu-green flex items-center gap-2.5 transition"
+                      className="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-nu-green flex items-center gap-2.5 transition-colors"
                     >
-                      <BadgeCheck className="w-4 h-4 text-nu-green shrink-0" strokeWidth={2.2} />
+                      <BadgeCheck className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
                       <span className="flex-1">Kartu NPWZ</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.8} />
                     </Link>
                     <Link
                       href="/donasi-saya"
                       role="menuitem"
                       onClick={() => setAkunOpen(false)}
-                      className="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-nu-green flex items-center gap-2.5 transition"
+                      className="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-nu-green flex items-center gap-2.5 transition-colors"
                     >
-                      <Receipt className="w-4 h-4 text-nu-green shrink-0" strokeWidth={2.2} />
+                      <Receipt className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
                       <span className="flex-1">Riwayat Donasi &amp; BSZ</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.8} />
                     </Link>
                     <Link
                       href="/akun"
                       role="menuitem"
                       onClick={() => setAkunOpen(false)}
-                      className="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-nu-green flex items-center gap-2.5 transition"
+                      className="w-full px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-nu-green flex items-center gap-2.5 transition-colors"
                     >
-                      <UserCog className="w-4 h-4 text-nu-green shrink-0" strokeWidth={2.2} />
+                      <UserCog className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
                       <span className="flex-1">Pengaturan Profil</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                      <ChevronRight className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.8} />
                     </Link>
                   </div>
 
@@ -301,9 +293,9 @@ export function PublicNavbar() {
                         setAkunOpen(false);
                         logoutDonor();
                       }}
-                      className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer transition"
+                      className="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 cursor-pointer transition-colors"
                     >
-                      <LogOut className="w-4 h-4 shrink-0" strokeWidth={2.2} />
+                      <LogOut className="w-4 h-4 shrink-0" strokeWidth={1.9} />
                       <span>Keluar</span>
                     </button>
                   </div>

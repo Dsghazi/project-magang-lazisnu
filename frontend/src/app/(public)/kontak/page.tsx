@@ -10,7 +10,7 @@ import {
   Phone,
   Send,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/icons";
 import { Button, Input, Textarea } from "@/components/ui";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
@@ -71,7 +71,7 @@ export default function KontakPage() {
         subject,
         message,
       });
-      showToast("Pesan Anda berhasil terkirim ke admin LAZISNU Jombang!", "success");
+      showToast("Pesan Anda berhasil terkirim ke sekretariat LAZISNU Jombang.", "success");
       setName("");
       setEmail("");
       setPhone("");
@@ -79,8 +79,8 @@ export default function KontakPage() {
       setMessage("");
     } catch {
       showToast(
-        "Pesan dicatat (pastikan server API Laravel berjalan untuk menyimpan ke DB).",
-        "info"
+        "Pesan belum dapat dikirim saat ini. Silakan coba lagi atau hubungi WhatsApp resmi kami.",
+        "error"
       );
     } finally {
       setLoading(false);
@@ -88,9 +88,9 @@ export default function KontakPage() {
   };
 
   return (
-    <div className="flex-1 p-4 pb-24 space-y-4">
-      <div>
-        <h1 className="font-heading font-bold text-lg text-slate-900">
+    <div className="flex-1 bg-surface p-4 pb-24 space-y-4">
+      <div className="pb-2 border-b border-slate-200">
+        <h1 className="font-editorial font-bold text-xl text-slate-900">
           Hubungi Kami
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
@@ -98,23 +98,23 @@ export default function KontakPage() {
         </p>
       </div>
 
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
         <div className="space-y-2 text-xs">
           <a
             href={officeMapsHref}
             target="_blank"
             rel="noopener noreferrer"
             title="Buka lokasi kantor di Google Maps"
-            className="group flex items-start gap-2.5 text-slate-700 hover:text-nu-green transition"
+            className="group flex items-start gap-2.5 text-slate-700 hover:text-nu-green transition-colors"
           >
-            <MapPin className="w-4 h-4 text-nu-green shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+            <MapPin className="w-4 h-4 text-nu-green shrink-0 mt-0.5" strokeWidth={1.9} />
             <span className="leading-relaxed group-hover:underline">
               {officeAddress}
-              <ExternalLink className="w-3 h-3 inline-block ml-1 opacity-60 group-hover:opacity-100 align-text-top" />
+              <ExternalLink className="w-3 h-3 inline-block ml-1 opacity-60 align-text-top" />
             </span>
           </a>
           <div className="flex items-center gap-2.5">
-            <Phone className="w-4 h-4 text-nu-green shrink-0" />
+            <Phone className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
             <span className="text-slate-700 font-medium">
               WhatsApp Resmi: {waDisplay}
             </span>
@@ -125,18 +125,18 @@ export default function KontakPage() {
           href={waHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-nu-green font-bold text-xs transition"
+          className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-nu-green font-semibold text-xs transition-colors"
         >
-          <MessageCircle className="w-4 h-4" />
-          <span>Konsultasi Cepat via WhatsApp</span>
+          <MessageCircle className="w-4 h-4" strokeWidth={1.9} />
+          <span>Konsultasi via WhatsApp</span>
         </a>
       </div>
 
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-4">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-4">
         <div>
-          <h3 className="font-heading font-bold text-sm text-slate-900">
+          <h2 className="font-heading font-semibold text-sm text-slate-900">
             Kirim Pesan Langsung
-          </h3>
+          </h2>
           <p className="text-xs text-slate-500 mt-0.5">
             Kirim pertanyaan, konsultasi zakat, atau permintaan layanan jemput zakat.
           </p>
@@ -182,8 +182,8 @@ export default function KontakPage() {
             required
           />
           <Button type="submit" loading={loading} fullWidth>
-            <Send className="w-4 h-4" />
-            Kirim Pesan Sekarang
+            <Send className="w-4 h-4" strokeWidth={1.9} />
+            Kirim Pesan
           </Button>
         </form>
       </div>
@@ -191,20 +191,20 @@ export default function KontakPage() {
       <section className="space-y-3 pt-1">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <MessageSquareReply className="w-4 h-4 text-nu-green shrink-0" />
-            <h3 className="font-heading font-bold text-sm text-slate-900">
+            <MessageSquareReply className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
+            <h2 className="font-heading font-semibold text-sm text-slate-900">
               Tanggapan Resmi Admin
-            </h3>
+            </h2>
           </div>
           {responses.length > 0 && (
-            <span className="text-[10px] font-bold text-nu-green bg-emerald-50 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-medium tabular-nums text-nu-green bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
               {responses.length} terjawab
             </span>
           )}
         </div>
 
         {responses.length === 0 ? (
-          <div className="bg-white rounded-2xl p-6 text-center border border-dashed border-slate-200 text-xs text-slate-500">
+          <div className="bg-white rounded-xl p-6 text-center border border-dashed border-slate-300 text-xs text-slate-500">
             Belum ada tanggapan publik. Silakan kirim pertanyaan Anda melalui formulir di atas.
           </div>
         ) : (
@@ -212,16 +212,16 @@ export default function KontakPage() {
             {responses.map((item) => (
               <article
                 key={item.id}
-                className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3"
+                className="bg-white rounded-xl p-4 border border-slate-200 space-y-3"
               >
                 <div className="space-y-1.5">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-heading font-bold text-xs flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-700 font-heading font-semibold text-xs flex items-center justify-center shrink-0">
                         {item.name.trim().charAt(0).toUpperCase() || "P"}
                       </div>
                       <div className="min-w-0">
-                        <p className="font-heading font-bold text-xs text-slate-900 truncate">
+                        <p className="font-heading font-semibold text-xs text-slate-900 truncate">
                           {item.name}
                         </p>
                         {item.created_at && (
@@ -233,7 +233,7 @@ export default function KontakPage() {
                     </div>
                   </div>
 
-                  <p className="font-heading font-bold text-xs text-nu-green">
+                  <p className="font-heading font-semibold text-xs text-nu-green">
                     {item.subject}
                   </p>
                   <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
@@ -241,14 +241,14 @@ export default function KontakPage() {
                   </p>
                 </div>
 
-                <div className="bg-emerald-50/80 border-l-4 border-nu-green rounded-r-xl p-3 space-y-1.5">
+                <div className="bg-emerald-50 border-l-3 border-nu-green rounded-r-lg p-3 space-y-1.5">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-nu-green">
-                      <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-nu-green">
+                      <ShieldCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} />
                       Admin NU Care-LAZISNU Jombang
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-white text-nu-green border border-emerald-200 px-2 py-0.5 rounded-full">
-                      <CheckCircle2 className="w-3 h-3" />
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium bg-white text-nu-green border border-emerald-200 px-2 py-0.5 rounded-md">
+                      <CheckCircle2 className="w-3 h-3" strokeWidth={1.9} />
                       Terjawab
                     </span>
                   </div>
@@ -256,7 +256,7 @@ export default function KontakPage() {
                     {item.admin_reply}
                   </p>
                   {item.replied_at && (
-                    <p className="text-[10px] text-emerald-700/80">
+                    <p className="text-[10px] text-emerald-800/80">
                       Dibalas pada {formatDateTime(item.replied_at)}
                     </p>
                   )}

@@ -18,7 +18,7 @@ import {
   Trash2,
   Upload,
   XCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import { CancelDonationModal } from "@/components/public/CancelDonationModal";
 import {
   resolvePublicShareUrl,
@@ -276,14 +276,14 @@ function DonationDetailContent() {
   const shareText = `Alhamdulillah saya baru saja berpartisipasi dalam "${record.zisServiceName || record.campaignTitle}" melalui NU Care-LAZISNU Kabupaten Jombang. Mari ikut menebar kebaikan bersama:`;
 
   return (
-    <div className="flex-1 p-4 pb-28 space-y-4">
+    <div className="flex-1 bg-surface p-4 pb-28 space-y-4">
       <div className="flex items-center gap-2.5">
         <Link
           href="/donasi-saya"
-          className="p-2 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors"
           aria-label="Kembali ke Donasi Saya"
         >
-          <ArrowLeft className="w-4 h-4" strokeWidth={2.4} />
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.9} />
         </Link>
         <div>
           <p className="text-xs font-medium text-slate-500">
@@ -305,8 +305,8 @@ function DonationDetailContent() {
       )}
 
       <div
-        className={`text-white rounded-2xl p-4 sm:p-5 shadow-sm space-y-2 ${
-          isCancelled ? "bg-slate-700" : "bg-nu-green"
+        className={`text-white rounded-xl p-4 sm:p-5 border space-y-2 ${
+          isCancelled ? "bg-slate-700 border-slate-800" : "bg-nu-green border-nu-green-dark"
         }`}
       >
         <div className="flex items-center justify-between gap-2">
@@ -330,7 +330,7 @@ function DonationDetailContent() {
           </span>
         </div>
         <p
-          className={`font-heading text-2xl sm:text-3xl font-extrabold tracking-tight ${
+          className={`font-heading text-2xl sm:text-3xl font-bold tabular-nums tracking-tight ${
             isCancelled ? "line-through opacity-75" : ""
           }`}
         >
@@ -346,8 +346,8 @@ function DonationDetailContent() {
           )}
         </p>
         {uniqueCode > 0 && !isCancelled && (
-          <p className="text-xs font-medium text-amber-200">
-            Termasuk kode unik <strong>+{uniqueCode}</strong> untuk membedakan transaksi Anda secara otomatis.
+          <p className="text-xs font-medium text-emerald-100">
+            Termasuk kode unik <strong className="text-emerald-200 tabular-nums">+ Rp {uniqueCode}</strong> untuk membedakan transaksi Anda secara otomatis.
           </p>
         )}
         <p className="text-xs text-emerald-100 leading-relaxed">
@@ -402,7 +402,7 @@ function DonationDetailContent() {
         </div>
       ) : (
         <>
-          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+          <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
             <h3 className="font-heading font-bold text-sm text-slate-900">
               Detail Instruksi Pembayaran
             </h3>
@@ -442,7 +442,7 @@ function DonationDetailContent() {
                       rel="noopener noreferrer"
                       className="text-[11px] font-bold text-nu-green hover:underline"
                     >
-                      Buka / Simpan Foto QRIS →
+                      Buka / Simpan Foto QRIS
                     </a>
                   </div>
                 </div>
@@ -450,7 +450,7 @@ function DonationDetailContent() {
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
                   <div>
                     <p className="text-[11px] text-slate-500">Nomor Rekening Tujuan</p>
-                    <p className="font-mono font-extrabold text-sm text-slate-900 mt-0.5">
+                    <p className="font-mono font-bold tabular-nums text-sm text-slate-900 mt-0.5">
                       {paymentCode}
                     </p>
                   </div>
@@ -481,7 +481,7 @@ function DonationDetailContent() {
                     </div>
                     <div className="flex justify-between">
                       <span>Kode Unik Verifikasi</span>
-                      <span className="font-bold text-cta-amber-hover">+ Rp {uniqueCode}</span>
+                      <span className="font-bold tabular-nums text-emerald-700">+ Rp {uniqueCode}</span>
                     </div>
                   </div>
                 )}
@@ -489,7 +489,7 @@ function DonationDetailContent() {
                 <div className="flex items-center justify-between gap-2 pt-1">
                   <div>
                     <p className="text-[11px] text-slate-500">Total Pembayaran (Tepat)</p>
-                    <p className="font-heading font-extrabold text-base text-nu-green mt-0.5">
+                    <p className="font-heading font-bold tabular-nums text-base text-nu-green mt-0.5">
                       {hasHighlightedDigits ? (
                         <>
                           {totalPrefix}
@@ -551,7 +551,7 @@ function DonationDetailContent() {
             )}
           </div>
 
-          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+          <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-1.5">
                 <FileCheck2 className="w-4 h-4 text-nu-green" />
@@ -592,7 +592,7 @@ function DonationDetailContent() {
                           rel="noopener noreferrer"
                           className="inline-block font-semibold text-nu-green underline"
                         >
-                          Lihat Bukti Transfer Terunggah →
+                          Lihat Bukti Transfer Terunggah
                         </a>
                       </div>
                     );
@@ -651,7 +651,7 @@ function DonationDetailContent() {
               <button
                 type="submit"
                 disabled={submittingProof}
-                className="w-full bg-cta-amber hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-cta-amber hover:bg-cta-amber-hover disabled:opacity-60 text-white font-semibold text-sm py-3 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 {submittingProof && <Loader2 className="w-4 h-4 animate-spin" />}
                 {isProofConfirmed ? "Perbarui Bukti Pembayaran" : "Kirim Konfirmasi Pembayaran"}
@@ -661,7 +661,7 @@ function DonationDetailContent() {
         </>
       )}
 
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-1.5">
             <ReceiptText className="w-4 h-4 text-nu-green" />
@@ -722,10 +722,11 @@ function DonationDetailContent() {
             </div>
           )}
           {uniqueCode > 0 && (
-            <div className="flex justify-between gap-2 text-[11px] text-slate-500">
+            <div className="flex justify-between gap-2 text-[11px] text-slate-500 tabular-nums">
               <span>Rincian (Pokok + Kode Unik):</span>
               <span>
-                {formatRupiah(baseAmount)} + Rp {uniqueCode}
+                {formatRupiah(baseAmount)}{" "}
+                <span className="font-semibold text-emerald-700">+ Rp {uniqueCode}</span>
               </span>
             </div>
           )}

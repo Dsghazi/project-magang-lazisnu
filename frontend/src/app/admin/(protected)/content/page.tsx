@@ -10,7 +10,7 @@ import {
   Save,
   Trash2,
   Users,
-} from "lucide-react";
+} from "@/components/icons";
 import { api } from "@/lib/api";
 import { normalizeThemeClasses } from "@/lib/format";
 import { useToast } from "@/context/ToastContext";
@@ -279,7 +279,7 @@ export default function AdminContentPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="font-heading text-xl font-extrabold text-slate-900">
+        <h2 className="font-heading text-xl font-bold text-slate-900">
           Tentang Kami, Struktur Organisasi, Banner &amp; Dampak
         </h2>
         <p className="text-xs text-slate-500">
@@ -633,7 +633,7 @@ export default function AdminContentPage() {
                       key={s.id}
                       className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-2"
                     >
-                      <p className="font-heading text-xl font-extrabold text-nu-green">
+                      <p className="font-heading text-xl font-bold tabular-nums text-nu-green">
                         {s.value}
                       </p>
                       <p className="text-xs font-bold text-slate-800">{s.label}</p>

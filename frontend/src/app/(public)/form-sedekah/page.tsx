@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
+  BadgeCheck,
   Calculator,
   CheckCircle2,
   CreditCard,
@@ -14,9 +15,11 @@ import {
   Minus,
   Plus,
   RotateCcw,
-} from "lucide-react";
+} from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
+import { DonationAuthChoiceModal } from "@/components/public/DonationAuthChoiceModal";
+import { DonorAvatar } from "@/components/public/DonorAvatar";
 import { NominalRupiahInput } from "@/components/public/NominalRupiahInput";
 import { PaymentMethodSelector } from "@/components/public/PaymentMethodSelector";
 import { ZisBagIcon, type ZisBagVariant } from "@/components/public/ZisBagIcon";
@@ -146,7 +149,7 @@ function StepperInput({
               const parsed = Number.parseInt(e.target.value || "0", 10);
               onChange(Number.isNaN(parsed) ? min : Math.max(min, parsed));
             }}
-            className="w-full h-10 border border-slate-300 rounded-xl px-3 pr-12 text-center text-sm font-extrabold text-slate-900 focus:outline-none focus:border-nu-green"
+            className="w-full h-10 border border-slate-300 bg-white rounded-lg px-3 pr-12 text-center text-sm font-bold tabular-nums text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15"
           />
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 pointer-events-none">
             {unit}
@@ -169,11 +172,16 @@ function FormSedekahContent() {
   const searchParams = useSearchParams();
   const initialJenis = parseJenisParam(searchParams.get("jenis"));
   const prayerTimeLabel = parseWaktuParam(searchParams.get("waktu"));
+  const queryString = searchParams.toString();
+  const currentRedirect = queryString
+    ? `/form-sedekah?${queryString}`
+    : "/form-sedekah";
   return (
     <FormSedekahInner
       key={`${initialJenis}-${prayerTimeLabel || ""}`}
       initialJenis={initialJenis}
       prayerTimeLabel={prayerTimeLabel}
+      currentRedirect={currentRedirect}
     />
   );
 }
@@ -181,12 +189,21 @@ function FormSedekahContent() {
 function FormSedekahInner({
   initialJenis,
   prayerTimeLabel,
+  currentRedirect,
 }: {
   initialJenis: JenisZis;
   prayerTimeLabel: string | null;
+  currentRedirect: string;
 }) {
   const router = useRouter();
-  const { data, submitDonation } = usePublicData();
+  const {
+    data,
+    donorAccount,
+    donorAuthReady,
+    guestCheckoutChosen,
+    chooseGuestCheckout,
+    submitDonation,
+  } = usePublicData();
   const { showToast } = useToast();
   const cfg = data.zakat_config;
 
@@ -251,16 +268,33 @@ function FormSedekahInner({
     getDefaultNominalForJenis(initialJenis)
   );
 
-  const [salutation, setSalutation] = useState<DonorSalutation>("Bapak");
-  const [donorName, setDonorName] = useState<string>("");
+  const [salutation, setSalutation] = useState<DonorSalutation>(
+    () => donorAccount?.salutation || "Bapak"
+  );
+  const [donorName, setDonorName] = useState<string>(() => donorAccount?.name || "");
   const [isAnonymous, setIsAnonymous] = useState<boolean>(false);
-  const [whatsapp, setWhatsapp] = useState<string>("");
-  const [donorEmail, setDonorEmail] = useState<string>("");
+  const [whatsapp, setWhatsapp] = useState<string>(() => donorAccount?.phone || "");
+  const [donorEmail, setDonorEmail] = useState<string>(() =>
+    donorAccount?.email &&
+    !donorAccount.email.endsWith("@donatur.lazisnujombang.local")
+      ? donorAccount.email
+      : ""
+  );
   const [prayer, setPrayer] = useState<string>("");
   const [methodId, setMethodId] = useState<string>(
     data.payment_methods[0]?.id || "qris"
   );
   const [submitting, setSubmitting] = useState<boolean>(false);
+
+  const accountEmail =
+    donorAccount?.email &&
+    !donorAccount.email.endsWith("@donatur.lazisnujombang.local")
+      ? donorAccount.email
+      : "";
+  const showAuthChoice = donorAuthReady && !donorAccount && !guestCheckoutChosen;
+
+  const loginHref = `/masuk?redirect=${encodeURIComponent(currentRedirect)}`;
+  const registerHref = `/daftar?redirect=${encodeURIComponent(currentRedirect)}`;
 
   const activeMeta =
     JENIS_OPTIONS.find((item) => item.value === jenis) || JENIS_OPTIONS[2];
@@ -354,18 +388,26 @@ function FormSedekahInner({
       return;
     }
 
-    if (!isAnonymous && !donorName.trim()) {
+    const effectiveSalutation = donorAccount?.salutation || salutation;
+    const effectiveName = donorAccount ? donorAccount.name : donorName;
+    const effectivePhone = donorAccount ? donorAccount.phone : whatsapp;
+    const effectiveEmail = donorAccount ? accountEmail : donorEmail.trim();
+
+    if (!donorAccount && !isAnonymous && !effectiveName.trim()) {
       showToast("Mohon isi Nama Lengkap atau centang Hamba Allah", "error");
       return;
     }
 
-    if (!whatsapp.trim()) {
+    if (!donorAccount && !effectivePhone.trim()) {
       showToast("Mohon isi Nomor HP / WhatsApp untuk notifikasi & kwitansi", "error");
       return;
     }
 
-    const emailTrimmed = donorEmail.trim();
-    if (!emailTrimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailTrimmed)) {
+    if (
+      !donorAccount &&
+      effectiveEmail &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(effectiveEmail)
+    ) {
       showToast("Mohon isi Alamat Email yang valid", "error");
       return;
     }
@@ -396,11 +438,11 @@ function FormSedekahInner({
         campaign: targetCampaign,
         amount: parsedAmount,
         methodId,
-        donorSalutation: salutation,
-        donorName,
+        donorSalutation: effectiveSalutation,
+        donorName: effectiveName,
         isAnonymous,
-        whatsapp: whatsapp.trim(),
-        donorEmail: emailTrimmed,
+        whatsapp: effectivePhone.trim(),
+        donorEmail: effectiveEmail || undefined,
         prayer: finalPrayer,
         zisType: activeMeta.zisType,
         zisServiceName: displayServiceLabel,
@@ -421,14 +463,14 @@ function FormSedekahInner({
   };
 
   return (
-    <div className="flex-1 p-4 space-y-4">
+    <div className="flex-1 bg-surface p-4 space-y-4">
       <div className="flex items-center gap-2.5">
         <Link
           href="/"
-          className="p-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors"
           aria-label="Kembali ke beranda"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.9} />
         </Link>
         <div>
           <h1 className="font-heading font-bold text-lg text-slate-900 leading-tight">
@@ -440,25 +482,23 @@ function FormSedekahInner({
         </div>
       </div>
 
-      <div className="bg-nu-green text-white rounded-2xl p-4 shadow-sm flex items-center gap-3.5">
-        <div className="shrink-0 bg-white rounded-2xl p-1 shadow-xs">
-          <ZisBagIcon variant={activeMeta.bagVariant} className="w-12 h-12" />
-        </div>
-        <div className="min-w-0 space-y-1">
-          <span className="inline-flex items-center gap-1 text-[11px] font-bold bg-white/15 px-2.5 py-0.5 rounded-full">
-            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2.4} /> Resmi PCNU Kabupaten Jombang
-          </span>
-          <h3 className="font-heading text-base font-bold leading-snug">
-            {displayServiceLabel}
-          </h3>
-          <p className="text-xs text-emerald-100 leading-relaxed">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 flex items-start gap-3">
+        <ZisBagIcon variant={activeMeta.bagVariant} className="w-11 h-11 shrink-0" />
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex items-center gap-1.5">
+            <h2 className="font-heading text-sm font-bold text-slate-900 leading-snug">
+              {displayServiceLabel}
+            </h2>
+            <CheckCircle2 className="w-3.5 h-3.5 text-nu-green shrink-0" strokeWidth={2} />
+          </div>
+          <p className="text-xs text-slate-600 leading-relaxed">
             {activeMeta.subtitle}
           </p>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+        <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
           <div>
             <label
               htmlFor={jenisSelectId}
@@ -501,7 +541,7 @@ function FormSedekahInner({
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5">
+        <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3.5">
           <div className="flex items-center gap-2">
             <Calculator className="w-4 h-4 text-nu-green" />
             <h4 className="font-heading font-bold text-sm text-slate-900">
@@ -519,7 +559,7 @@ function FormSedekahInner({
                 </p>
                 <p
                   dir="rtl"
-                  className="text-right font-semibold text-sm leading-loose text-slate-900"
+                  className="font-arabic text-right text-lg text-slate-900"
                 >
                   نَوَيْتُ أَنْ أُخْرِجَ زَكَاةَ الْفِطْرِ عَنْ نَفْسِي وَعَنْ جَمِيعِ مَا يَلْزَمُنِي نَفَقَاتُهُمْ شَرْعًا فَرْضًا لِلّٰهِ تَعَالَى
                 </p>
@@ -573,7 +613,7 @@ function FormSedekahInner({
                 </p>
                 <p
                   dir="rtl"
-                  className="text-right font-semibold text-sm leading-loose text-slate-900"
+                  className="font-arabic text-right text-lg text-slate-900"
                 >
                   نَوَيْتُ أَنْ أُخْرِجَ زَكَاةَ مَالِي فَرْضًا لِلّٰهِ تَعَالَى
                 </p>
@@ -689,7 +729,23 @@ function FormSedekahInner({
                       : "bg-amber-50 border-amber-200 text-amber-950"
                   }`}
                 >
-                  <div className="flex justify-between">
+                  {maalMode === "penghasilan" && parseNominalInput(profesiBonus) > 0 && (
+                    <div className="flex justify-between tabular-nums">
+                      <span>Tambahan Bonus / Pendapatan Lain:</span>
+                      <strong className="text-emerald-700">
+                        + {formatRupiah(parseNominalInput(profesiBonus))}
+                      </strong>
+                    </div>
+                  )}
+                  {maalSubDebt > 0 && (
+                    <div className="flex justify-between tabular-nums">
+                      <span>Pengurang Hutang Jatuh Tempo:</span>
+                      <strong className="text-rose-600">
+                        - {formatRupiah(maalSubDebt)}
+                      </strong>
+                    </div>
+                  )}
+                  <div className="flex justify-between tabular-nums">
                     <span>Harta / Penghasilan Bersih:</span>
                     <strong>{formatRupiah(maalNet)}</strong>
                   </div>
@@ -705,7 +761,7 @@ function FormSedekahInner({
                       {maalWajib ? "Mencapai Nishab" : "Belum Nishab (Infak)"}
                     </span>
                   </div>
-                  <p className="font-heading font-extrabold text-base text-nu-green">
+                  <p className="font-heading font-bold tabular-nums text-base text-nu-green">
                     {formatRupiah(maalCalculated)}
                   </p>
                 </div>
@@ -748,7 +804,7 @@ function FormSedekahInner({
                     </p>
                     <p
                       dir="rtl"
-                      className="text-right font-semibold text-sm leading-loose text-slate-900"
+                      className="font-arabic text-right text-lg text-slate-900"
                     >
                       نَوَيْتُ أَنْ أُخْرِجَ هٰذِهِ الْفِدْيَةَ عَنْ إِفْطَارِ صَوْمِ رَمَضَانَ فَرْضًا لِلّٰهِ تَعَالَى
                     </p>
@@ -791,10 +847,20 @@ function FormSedekahInner({
           )}
         </div>
 
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5">
-          <h4 className="font-heading font-bold text-sm text-slate-900">
-            Nominal &amp; Data Muzakki / Donatur
-          </h4>
+        <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <h4 className="font-heading font-bold text-sm text-slate-900">
+              Nominal &amp; Data Muzakki / Donatur
+            </h4>
+            {donorAccount && (
+              <Link
+                href="/akun/edit"
+                className="text-xs font-semibold text-nu-green hover:underline"
+              >
+                Ubah profil
+              </Link>
+            )}
+          </div>
 
           <NominalRupiahInput
             label={`Nominal ${activeMeta.label} (Min. Rp 10.000)`}
@@ -803,79 +869,143 @@ function FormSedekahInner({
             error={parsedAmount < 10000 ? "Nominal donasi minimal Rp 10.000" : null}
           />
 
-          <div>
-            <label
-              htmlFor={sapaanSelectId}
-              className="block text-xs font-semibold text-slate-700 mb-1"
-            >
-              Sapaan
-            </label>
-            <select
-              id={sapaanSelectId}
-              value={salutation}
-              onChange={(e) => setSalutation(e.target.value as DonorSalutation)}
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-nu-green"
-            >
-              {SALUTATIONS.map((s) => (
-                <option key={s} value={s}>
-                  {s}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Nama Lengkap <span className="text-rose-500">*</span>
-            </label>
-            <input
-              type="text"
-              placeholder="Masukkan nama lengkap Anda"
-              value={donorName}
-              disabled={isAnonymous}
-              onChange={(e) => setDonorName(e.target.value)}
-              className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-nu-green disabled:bg-slate-100 disabled:text-slate-400"
-            />
-            <label className="inline-flex items-center gap-2 mt-2 text-xs text-slate-600 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isAnonymous}
-                onChange={(e) => setIsAnonymous(e.target.checked)}
-                className="rounded accent-nu-green"
-              />
-              <span>
-                Sembunyikan nama saya (<strong>Hamba Allah</strong>)
-              </span>
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Nomor HP / WhatsApp <span className="text-rose-500">*</span>
+          {donorAccount ? (
+            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 space-y-2.5">
+              <div className="flex items-center gap-2.5">
+                <DonorAvatar
+                  name={donorAccount.name}
+                  src={donorAccount.avatar_url}
+                  sizeClass="w-10 h-10"
+                  textClass="text-xs"
+                  fallbackClass="bg-nu-green text-white"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold text-slate-900 truncate">
+                    {donorAccount.salutation
+                      ? `${donorAccount.salutation} ${donorAccount.name}`
+                      : donorAccount.name}
+                  </p>
+                  <p className="text-[11px] text-slate-600 tabular-nums">
+                    {donorAccount.phone}
+                  </p>
+                  {accountEmail && (
+                    <p className="text-[11px] text-slate-600 truncate">
+                      {accountEmail}
+                    </p>
+                  )}
+                  {donorAccount.npwz && (
+                    <p className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-nu-green mt-0.5">
+                      <BadgeCheck className="w-3.5 h-3.5 shrink-0" strokeWidth={1.9} />
+                      <span>{donorAccount.npwz}</span>
+                    </p>
+                  )}
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-600">
+                Data muzakki diambil otomatis dari akun donatur Anda.
+              </p>
+              <label className="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isAnonymous}
+                  onChange={(e) => setIsAnonymous(e.target.checked)}
+                  className="rounded accent-nu-green"
+                />
+                <span>
+                  Sembunyikan nama saya (<strong>Hamba Allah</strong>)
+                </span>
               </label>
-              <input
-                type="tel"
-                placeholder="081234567890"
-                value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-nu-green"
-              />
             </div>
+          ) : (
+            <>
+              <div className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                <span>Anda berdonasi tanpa login.</span>
+                <div className="flex items-center gap-2.5 font-semibold text-nu-green">
+                  <Link href={loginHref} className="hover:underline">
+                    Masuk
+                  </Link>
+                  <span className="text-slate-300">|</span>
+                  <Link href={registerHref} className="hover:underline">
+                    Daftar
+                  </Link>
+                </div>
+              </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Alamat Email <span className="text-rose-500">*</span>
-              </label>
-              <input
-                type="email"
-                placeholder="email@contoh.com"
-                value={donorEmail}
-                onChange={(e) => setDonorEmail(e.target.value)}
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-nu-green"
-              />
-            </div>
-          </div>
+              <div>
+                <label
+                  htmlFor={sapaanSelectId}
+                  className="block text-xs font-semibold text-slate-700 mb-1"
+                >
+                  Sapaan
+                </label>
+                <select
+                  id={sapaanSelectId}
+                  value={salutation}
+                  onChange={(e) => setSalutation(e.target.value as DonorSalutation)}
+                  className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15"
+                >
+                  {SALUTATIONS.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Nama Lengkap <span className="text-rose-600">*</span>
+                </label>
+                <input
+                  type="text"
+                  placeholder="Masukkan nama lengkap Anda"
+                  value={donorName}
+                  disabled={isAnonymous}
+                  onChange={(e) => setDonorName(e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs bg-white focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 disabled:bg-slate-100 disabled:text-slate-400"
+                />
+                <label className="inline-flex items-center gap-2 mt-2 text-xs text-slate-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={isAnonymous}
+                    onChange={(e) => setIsAnonymous(e.target.checked)}
+                    className="rounded accent-nu-green"
+                  />
+                  <span>
+                    Sembunyikan nama saya (<strong>Hamba Allah</strong>)
+                  </span>
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Nomor HP / WhatsApp <span className="text-rose-600">*</span>
+                  </label>
+                  <input
+                    type="tel"
+                    placeholder="081234567890"
+                    value={whatsapp}
+                    onChange={(e) => setWhatsapp(e.target.value)}
+                    className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs bg-white focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Alamat Email <span className="font-normal text-slate-400">(opsional)</span>
+                  </label>
+                  <input
+                    type="email"
+                    placeholder="email@contoh.com"
+                    value={donorEmail}
+                    onChange={(e) => setDonorEmail(e.target.value)}
+                    className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs bg-white focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15"
+                  />
+                </div>
+              </div>
+            </>
+          )}
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
@@ -891,7 +1021,7 @@ function FormSedekahInner({
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2.5">
+        <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-2.5">
           <h4 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-1.5">
             <CreditCard className="w-4 h-4 text-nu-green" />
             Metode Pembayaran Resmi LAZISNU Jombang
@@ -904,12 +1034,12 @@ function FormSedekahInner({
           />
         </div>
 
-        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 space-y-3">
           <div className="flex items-center justify-between text-xs sm:text-sm">
             <span className="text-emerald-900 font-semibold">
               Nominal {displayServiceLabel}:
             </span>
-            <strong className="font-heading text-xl font-extrabold text-nu-green">
+            <strong className="font-heading text-xl font-bold tabular-nums text-nu-green">
               {formatRupiah(parsedAmount)}
             </strong>
           </div>
@@ -921,7 +1051,7 @@ function FormSedekahInner({
           <button
             type="submit"
             disabled={submitting || parsedAmount < 10000}
-            className="w-full bg-cta-amber hover:bg-cta-amber-hover disabled:opacity-60 text-white font-bold text-sm py-3.5 rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
+            className="w-full bg-cta-amber hover:bg-cta-amber-hover disabled:opacity-60 text-white font-semibold text-sm py-3 rounded-lg flex items-center justify-center gap-2 cursor-pointer transition-colors"
           >
             {submitting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -932,6 +1062,14 @@ function FormSedekahInner({
           </button>
         </div>
       </form>
+
+      <DonationAuthChoiceModal
+        open={showAuthChoice}
+        onClose={chooseGuestCheckout}
+        onContinueAsGuest={chooseGuestCheckout}
+        redirectPath={currentRedirect}
+        serviceLabel={displayServiceLabel}
+      />
     </div>
   );
 }

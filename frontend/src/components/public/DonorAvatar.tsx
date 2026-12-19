@@ -53,7 +53,7 @@ export function DonorAvatar({
           className="w-full h-full object-cover"
         />
       ) : (
-        <span className={cn("font-heading font-extrabold leading-none", textClass)}>
+        <span className={cn("font-heading font-semibold leading-none", textClass)}>
           {getDonorInitials(name)}
         </span>
       )}

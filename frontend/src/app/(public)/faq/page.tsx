@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, ExternalLink, HelpCircle } from "lucide-react";
+import { ArrowRight, ChevronDown, ExternalLink } from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { api } from "@/lib/api";
 import type { FaqItem } from "@/types";
@@ -41,7 +41,6 @@ export default function FaqPage() {
   }, [liveFaqs, data.faqs]);
 
   const [openId, setOpenId] = useState<number | null>(null);
-
   const effectiveOpenId = openId ?? faqs[0]?.id ?? null;
 
   const categories = useMemo(() => {
@@ -74,10 +73,10 @@ export default function FaqPage() {
   }, [faqs, selectedCategory]);
 
   return (
-    <div className="flex-1 p-4 pb-24 space-y-4">
-      <div>
-        <h1 className="font-heading font-bold text-lg text-slate-900">
-          Bantuan &amp; FAQ
+    <div className="flex-1 bg-surface p-4 pb-24 space-y-4">
+      <div className="pb-2 border-b border-slate-200">
+        <h1 className="font-editorial font-bold text-xl text-slate-900">
+          Bantuan &amp; Pertanyaan Umum
         </h1>
         <p className="text-xs text-slate-500 mt-0.5">
           Informasi layanan ZIS, akun donatur, Bukti Setor Zakat (BSZ), dan penyaluran.
@@ -100,23 +99,23 @@ export default function FaqPage() {
       </div>
 
       {groupedFaqs.length === 0 ? (
-        <div className="bg-white rounded-2xl p-6 text-center border border-slate-100 text-xs text-slate-500">
+        <div className="bg-white rounded-xl p-6 text-center border border-slate-200 text-xs text-slate-500">
           Belum ada pertanyaan FAQ pada kategori ini.
         </div>
       ) : (
         <div className="space-y-5">
           {groupedFaqs.map(([categoryTitle, items]) => (
-            <section key={categoryTitle} className="space-y-2.5">
+            <section key={categoryTitle} className="space-y-2">
               <div className="flex items-center justify-between gap-2 px-0.5">
-                <h3 className="font-heading font-bold text-sm text-nu-green">
+                <h2 className="font-heading font-semibold text-sm text-nu-green">
                   {categoryTitle}
-                </h3>
-                <span className="text-[10px] font-semibold text-slate-400 shrink-0">
+                </h2>
+                <span className="text-[11px] text-slate-400 tabular-nums shrink-0">
                   {items.length} tanya-jawab
                 </span>
               </div>
 
-              <div className="space-y-2.5">
+              <div className="bg-white rounded-xl border border-slate-200 divide-y divide-slate-200 overflow-hidden">
                 {items.map((faq) => {
                   const isOpen = effectiveOpenId === faq.id;
                   const isExternalCta = Boolean(
@@ -124,35 +123,26 @@ export default function FaqPage() {
                   );
 
                   return (
-                    <div
-                      key={faq.id}
-                      className={`bg-white rounded-2xl border shadow-sm overflow-hidden transition-colors ${
-                        isOpen ? "border-emerald-200" : "border-slate-100"
-                      }`}
-                    >
+                    <div key={faq.id}>
                       <button
                         type="button"
                         onClick={() => setOpenId(isOpen ? -1 : faq.id)}
                         aria-expanded={isOpen}
-                        className="w-full p-3.5 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-emerald-50/30 transition-colors"
+                        className="w-full p-3.5 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 transition-colors"
                       >
-                        <div className="flex items-start gap-2.5 min-w-0">
-                          <span className="w-6 h-6 rounded-lg bg-emerald-50 text-nu-green flex items-center justify-center shrink-0 mt-0.5">
-                            <HelpCircle className="w-3.5 h-3.5" />
-                          </span>
-                          <span className="font-heading font-bold text-xs text-slate-900 leading-snug">
-                            {faq.question}
-                          </span>
-                        </div>
+                        <span className="font-heading font-semibold text-xs sm:text-[13px] text-slate-900 leading-snug">
+                          {faq.question}
+                        </span>
                         <ChevronDown
-                          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-300 ${
+                          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-150 ${
                             isOpen ? "rotate-180 text-nu-green" : ""
                           }`}
+                          strokeWidth={1.9}
                         />
                       </button>
 
                       {isOpen && (
-                        <div className="px-3.5 pb-3.5 pt-2.5 text-xs text-slate-600 leading-relaxed border-t border-slate-100 space-y-3">
+                        <div className="px-3.5 pb-3.5 pt-1 text-xs sm:text-[13px] text-slate-600 leading-relaxed space-y-3 bg-slate-50/50">
                           <p>{faq.answer}</p>
 
                           {faq.cta_label && faq.cta_url && (
@@ -162,18 +152,18 @@ export default function FaqPage() {
                                   href={faq.cta_url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-nu-green bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 px-3 py-1.5 rounded-xl transition"
+                                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-nu-green bg-white hover:bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg transition-colors"
                                 >
                                   <span>{faq.cta_label}</span>
-                                  <ExternalLink className="w-3.5 h-3.5" />
+                                  <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.9} />
                                 </a>
                               ) : (
                                 <Link
                                   href={faq.cta_url}
-                                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-nu-green bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 px-3 py-1.5 rounded-xl transition"
+                                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-nu-green bg-white hover:bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg transition-colors"
                                 >
                                   <span>{faq.cta_label}</span>
-                                  <ArrowRight className="w-3.5 h-3.5" />
+                                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.9} />
                                 </Link>
                               )}
                             </div>
