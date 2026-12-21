@@ -750,6 +750,7 @@ class PublicPortalController extends BaseApiController
                 'npwz_registered_at' => $donor->npwz_registered_at?->toISOString(),
                 'address' => $donor->address,
                 'monthly_donation_amount' => $donor->monthly_donation_amount,
+                'avatar_url' => $donor->avatarUrl(),
             ],
         ], $createAccount ? 'Pendaftaran akun donatur berhasil.' : 'Data donatur berhasil didaftarkan.', 201);
     }

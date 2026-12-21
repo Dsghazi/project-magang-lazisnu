@@ -25,7 +25,6 @@ const MONTHLY_PRESETS = [25000, 50000, 100000, 250000];
 
 interface DonorRegisterFormProps {
   onSuccess?: () => void;
-  onSwitchToLogin?: () => void;
   loginHref?: string;
 }
 
@@ -362,6 +361,7 @@ export function DonorRegisterForm({
 
         <p className="text-xs text-center text-slate-600 pt-2 border-t border-slate-200">
           Sudah punya akun?{" "}
+<<<<<<< Updated upstream
           {onSwitchToLogin ? (
             <button
               type="button"
@@ -378,6 +378,14 @@ export function DonorRegisterForm({
               Masuk di sini
             </Link>
           )}
+=======
+          <Link
+            href={loginHref}
+            className="font-bold text-nu-green hover:underline"
+          >
+            Masuk di sini
+          </Link>
+>>>>>>> Stashed changes
         </p>
       </div>
     </form>
