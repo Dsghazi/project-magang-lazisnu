@@ -1,14 +1,7 @@
 "use client";
 
 import React, { useId, useRef, useState } from "react";
-import {
-  Check,
-  Copy,
-  Share2,
-  SocialBrandIcon,
-  X,
-  type SocialBrandKey,
-} from "@/components/icons";
+import { Check, Copy, MoreHorizontal, X } from "@/components/icons";
 import { useToast } from "@/context/ToastContext";
 import {
   DialogPortal,
@@ -23,31 +16,69 @@ export interface SharePayload {
 }
 
 interface SocialChannel {
-  id: SocialBrandKey;
+  id: "whatsapp" | "facebook" | "telegram" | "instagram" | "tiktok" | "x";
   label: string;
-  cardClass: string;
-  badgeClass: string;
-  href: (payload: SharePayload) => string;
+  iconSrc: string;
+  iconSizeClass: string;
+  href?: (payload: SharePayload) => string;
+  copyShareTarget?: {
+    toastMessage: string;
+    webUrl: string;
+  };
 }
 
 const SOCIAL_CHANNELS: SocialChannel[] = [
   {
     id: "whatsapp",
     label: "WhatsApp",
-    cardClass:
-      "bg-emerald-50/70 hover:bg-emerald-50 border-emerald-200 text-slate-800",
-    badgeClass: "bg-[#25D366] text-white",
+    iconSrc: "/icons/social/whatsapp.svg",
+    iconSizeClass: "w-10 h-10",
     href: ({ text, url }) =>
       `https://wa.me/?text=${encodeURIComponent(`${text}\n\n${url}`)}`,
   },
   {
     id: "facebook",
     label: "Facebook",
-    cardClass:
-      "bg-blue-50/70 hover:bg-blue-50 border-blue-200 text-slate-800",
-    badgeClass: "bg-[#1877F2] text-white",
+    iconSrc: "/icons/social/facebook.svg",
+    iconSizeClass: "w-10 h-10",
     href: ({ text, url }) =>
       `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(text)}`,
+  },
+  {
+    id: "telegram",
+    label: "Telegram",
+    iconSrc: "/icons/social/telegram.svg",
+    iconSizeClass: "w-10 h-10",
+    href: ({ text, url }) =>
+      `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
+  },
+  {
+    id: "instagram",
+    label: "Instagram",
+    iconSrc: "/icons/social/instagram.svg",
+    iconSizeClass: "w-10 h-10",
+    copyShareTarget: {
+      toastMessage: "Tautan disalin! Siap ditempel di Instagram.",
+      webUrl: "https://www.instagram.com/",
+    },
+  },
+  {
+    id: "tiktok",
+    label: "TikTok",
+    iconSrc: "/icons/social/tiktok.svg",
+    iconSizeClass: "w-9 h-9",
+    copyShareTarget: {
+      toastMessage: "Tautan disalin! Siap ditempel di TikTok.",
+      webUrl: "https://www.tiktok.com/",
+    },
+  },
+  {
+    id: "x",
+    label: "X",
+    iconSrc: "/icons/social/x.svg",
+    iconSizeClass: "w-8 h-8",
+    href: ({ text, url }) =>
+      `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
   },
 ];
 
@@ -127,11 +158,11 @@ export function SocialShareModal({
 
   if (!open) return null;
 
-  const handleCopy = async () => {
+  const handleCopy = async (customMessage?: string) => {
     const ok = await copyTextToClipboard(resolvedUrl);
     if (ok) {
       setCopied(true);
-      showToast("Tautan berhasil disalin!", "success");
+      showToast(customMessage || "Tautan berhasil disalin!", "success");
       setTimeout(() => setCopied(false), 2200);
     } else {
       showToast("Gagal menyalin tautan otomatis.", "error");
@@ -148,7 +179,36 @@ export function SocialShareModal({
         return;
       }
     }
-    await handleCopy();
+    await handleCopy("Tautan disalin! Siap dibagikan ke aplikasi lainnya.");
+  };
+
+  const handleCopyChannelClick = async (
+    target: NonNullable<SocialChannel["copyShareTarget"]>
+  ) => {
+    const isMobile =
+      typeof navigator !== "undefined" &&
+      /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (!isMobile && typeof window !== "undefined") {
+      window.open(target.webUrl, "_blank", "noopener,noreferrer");
+    }
+
+    await handleCopy(target.toastMessage);
+
+    if (isMobile) {
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        try {
+          await navigator.share({ title, text, url: resolvedUrl });
+          onClose();
+          return;
+        } catch {
+          return;
+        }
+      }
+      if (typeof window !== "undefined") {
+        window.open(target.webUrl, "_blank", "noopener,noreferrer");
+      }
+    }
   };
 
   return (
@@ -193,24 +253,46 @@ export function SocialShareModal({
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5">
-              {SOCIAL_CHANNELS.map((ch) => (
-                <a
-                  key={ch.id}
-                  href={ch.href({ title, text, url: resolvedUrl })}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={onClose}
-                  className={`flex items-center justify-center gap-2.5 py-2.5 px-3 rounded-lg border font-semibold text-xs transition-colors ${ch.cardClass}`}
-                >
-                  <span
-                    className={`w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 ${ch.badgeClass}`}
+            <div className="grid grid-cols-3 gap-2.5">
+              {SOCIAL_CHANNELS.map((ch) => {
+                const content = (
+                  <>
+                    <span className="w-11 h-11 inline-flex items-center justify-center shrink-0">
+                      <img
+                        src={ch.iconSrc}
+                        alt=""
+                        aria-hidden="true"
+                        className={`${ch.iconSizeClass} object-contain`}
+                      />
+                    </span>
+                    <span className="text-xs font-semibold text-slate-800">
+                      {ch.label}
+                    </span>
+                  </>
+                );
+
+                return ch.copyShareTarget ? (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => void handleCopyChannelClick(ch.copyShareTarget!)}
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 cursor-pointer transition-colors"
                   >
-                    <SocialBrandIcon brand={ch.id} className="w-4 h-4" />
-                  </span>
-                  <span>{ch.label}</span>
-                </a>
-              ))}
+                    {content}
+                  </button>
+                ) : (
+                  <a
+                    key={ch.id}
+                    href={ch.href!({ title, text, url: resolvedUrl })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={onClose}
+                    className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 transition-colors"
+                  >
+                    {content}
+                  </a>
+                );
+              })}
             </div>
 
             <div className="rounded-lg bg-slate-50 border border-slate-200 p-2 flex items-center gap-2">
@@ -233,11 +315,13 @@ export function SocialShareModal({
 
             <button
               type="button"
-              onClick={handleNativeShare}
-              className="w-full py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold text-xs inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              onClick={() => void handleNativeShare()}
+              className="w-full py-2.5 px-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-900 font-semibold text-xs inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
-              <Share2 className="w-4 h-4 text-nu-green" />
-              <span>Bagikan via Aplikasi Lain</span>
+              <span className="w-7 h-7 rounded-full bg-slate-100 border border-slate-300 text-slate-900 inline-flex items-center justify-center shrink-0">
+                <MoreHorizontal className="w-5 h-5" />
+              </span>
+              <span>Opsi Lainnya</span>
             </button>
           </div>
         </div>

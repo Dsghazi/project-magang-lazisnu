@@ -154,6 +154,7 @@ export const LogOut = createMaterialIcon("LogOut");
 export const Mail = createMaterialIcon("Mail");
 export const MapPin = createMaterialIcon("MapPin");
 export const Menu = createMaterialIcon("Menu");
+export const MoreHorizontal = createMaterialIcon("MoreHorizontal");
 export const MessageCircle = createMaterialIcon("MessageCircle");
 export const MessageSquare = createMaterialIcon("MessageSquare");
 export const MessageSquarePlus = createMaterialIcon("MessageSquarePlus");
