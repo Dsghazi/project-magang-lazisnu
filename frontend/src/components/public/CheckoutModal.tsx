@@ -13,11 +13,6 @@ import { DonationAuthChoiceModal } from "@/components/public/DonationAuthChoiceM
 import { DonorAvatar } from "@/components/public/DonorAvatar";
 import { usePublicData, type CheckoutOptions } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
-import {
-  DialogPortal,
-  useBackdropDismiss,
-  useDialogBehavior,
-} from "@/components/ui/dialog";
 import { NominalRupiahInput } from "@/components/public/NominalRupiahInput";
 import { PaymentMethodSelector } from "@/components/public/PaymentMethodSelector";
 import {
@@ -101,15 +96,6 @@ function CheckoutModalInner({
     data.payment_methods[0]?.id || "qris"
   );
   const [submitting, setSubmitting] = useState<boolean>(false);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const titleId = useId();
-
-  useDialogBehavior(true, {
-    onClose: closeCheckout,
-    panelRef,
-    closeDisabled: submitting,
-  });
-  const backdropProps = useBackdropDismiss(closeCheckout, submitting);
 
   useDialogBehavior(true, {
     onClose: closeCheckout,
