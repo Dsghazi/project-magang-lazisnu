@@ -14,7 +14,7 @@ import {
   Phone,
   User,
   UserPlus,
-} from "lucide-react";
+} from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { api, ApiError } from "@/lib/api";
 import { formatNominalInput, parseNominalInput } from "@/lib/format";
@@ -30,6 +30,7 @@ interface DonorRegisterFormProps {
 
 export function DonorRegisterForm({
   onSuccess,
+  onSwitchToLogin,
   loginHref = "/masuk",
 }: DonorRegisterFormProps) {
   const { setDonorSession } = usePublicData();
@@ -126,15 +127,14 @@ export function DonorRegisterForm({
       {errorMsg && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium"
+          className="flex items-start gap-2.5 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium"
         >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" strokeWidth={1.9} />
           <span>{errorMsg}</span>
         </div>
       )}
 
-      {/* Sapaan */}
-      <div className="space-y-1.5">
+      <div className="space-y-1">
         <label className="block text-xs font-semibold text-slate-700">
           Sapaan
         </label>
@@ -146,10 +146,10 @@ export function DonorRegisterForm({
                 key={item}
                 type="button"
                 onClick={() => setSalutation(item)}
-                className={`py-2 px-1 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                className={`py-2 px-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#006837] text-white border-[#006837] shadow-xs"
-                    : "bg-slate-50 text-slate-600 border-slate-200 hover:border-emerald-300"
+                    ? "bg-nu-green text-white border-nu-green"
+                    : "bg-white text-slate-600 border-slate-300 hover:border-nu-green"
                 }`}
               >
                 {item}
@@ -159,13 +159,12 @@ export function DonorRegisterForm({
         </div>
       </div>
 
-      {/* Nama Lengkap */}
-      <div className="space-y-1.5">
+      <div className="space-y-1">
         <label className="block text-xs font-semibold text-slate-700">
-          Nama Lengkap <span className="text-rose-500">*</span>
+          Nama Lengkap <span className="text-rose-600">*</span>
         </label>
         <div className="relative">
-          <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.9} />
           <input
             type="text"
             autoComplete="name"
@@ -173,19 +172,18 @@ export function DonorRegisterForm({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Contoh: Ahmad Fauzi"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+            className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
           />
         </div>
       </div>
 
-      {/* Email & WhatsApp */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <label className="block text-xs font-semibold text-slate-700">
-            Email <span className="text-rose-500">*</span>
+            Email <span className="text-rose-600">*</span>
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.9} />
             <input
               type="email"
               autoComplete="email"
@@ -193,17 +191,17 @@ export function DonorRegisterForm({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
             />
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <label className="block text-xs font-semibold text-slate-700">
-            No. HP / WhatsApp <span className="text-rose-500">*</span>
+            No. HP / WhatsApp <span className="text-rose-600">*</span>
           </label>
           <div className="relative">
-            <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.9} />
             <input
               type="tel"
               inputMode="tel"
@@ -212,20 +210,19 @@ export function DonorRegisterForm({
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="08xxxxxxxxxx"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
             />
           </div>
         </div>
       </div>
 
-      {/* Kata Sandi & Konfirmasi */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <label className="block text-xs font-semibold text-slate-700">
-            Kata Sandi <span className="text-rose-500">*</span>
+            Kata Sandi <span className="text-rose-600">*</span>
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.9} />
             <input
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
@@ -234,25 +231,25 @@ export function DonorRegisterForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Min. 6 karakter"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-10 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-600 cursor-pointer"
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.9} /> : <Eye className="w-4 h-4" strokeWidth={1.9} />}
             </button>
           </div>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <label className="block text-xs font-semibold text-slate-700">
-            Konfirmasi Sandi <span className="text-rose-500">*</span>
+            Konfirmasi Sandi <span className="text-rose-600">*</span>
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" strokeWidth={1.9} />
             <input
               type={showConfirmPassword ? "text" : "password"}
               autoComplete="new-password"
@@ -260,8 +257,8 @@ export function DonorRegisterForm({
               minLength={6}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Ulangi sandi..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-10 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+              placeholder="Ulangi sandi"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
             />
             <button
               type="button"
@@ -271,41 +268,39 @@ export function DonorRegisterForm({
                   ? "Sembunyikan konfirmasi kata sandi"
                   : "Tampilkan konfirmasi kata sandi"
               }
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-slate-400 hover:text-slate-600 cursor-pointer"
             >
               {showConfirmPassword ? (
-                <EyeOff className="w-4 h-4" />
+                <EyeOff className="w-4 h-4" strokeWidth={1.9} />
               ) : (
-                <Eye className="w-4 h-4" />
+                <Eye className="w-4 h-4" strokeWidth={1.9} />
               )}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Alamat Rumah */}
-      <div className="space-y-1.5">
+      <div className="space-y-1">
         <label className="block text-xs font-semibold text-slate-700">
           Alamat Rumah <span className="font-normal text-slate-400">(opsional)</span>
         </label>
         <div className="relative">
-          <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+          <MapPin className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" strokeWidth={1.9} />
           <textarea
             rows={2}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             placeholder="Jl. / Dusun / Desa / Kecamatan, Kab. Jombang"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition resize-none"
+            className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors resize-none"
           />
         </div>
       </div>
 
-      {/* Komitmen Donasi Per Bulan */}
-      <div className="rounded-2xl bg-emerald-50/60 border border-emerald-100 p-3.5 space-y-2.5">
+      <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 space-y-2.5">
         <div className="flex items-center gap-2">
-          <HeartHandshake className="w-4 h-4 text-[#006837] shrink-0" />
-          <label className="block text-xs font-bold text-slate-800">
-            Komitmen Donasi Per Bulan{" "}
+          <HeartHandshake className="w-4 h-4 text-nu-green shrink-0" strokeWidth={1.9} />
+          <label className="block text-xs font-semibold text-slate-800">
+            Komitmen Donasi Bulanan{" "}
             <span className="font-normal text-slate-500">(opsional)</span>
           </label>
         </div>
@@ -318,10 +313,10 @@ export function DonorRegisterForm({
                 key={preset}
                 type="button"
                 onClick={() => handlePresetClick(preset)}
-                className={`py-2 px-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer ${
+                className={`py-2 px-1.5 rounded-lg text-[11px] font-semibold tabular-nums border transition-colors cursor-pointer ${
                   active
-                    ? "bg-[#006837] text-white border-[#006837] shadow-xs"
-                    : "bg-white text-slate-700 border-slate-200 hover:border-emerald-300 hover:text-[#006837]"
+                    ? "bg-nu-green text-white border-nu-green"
+                    : "bg-white text-slate-700 border-slate-300 hover:border-nu-green hover:text-nu-green"
                 }`}
               >
                 Rp {preset.toLocaleString("id-ID")}
@@ -331,7 +326,7 @@ export function DonorRegisterForm({
         </div>
 
         <div className="relative">
-          <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 pointer-events-none">
+          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 pointer-events-none">
             Rp
           </span>
           <input
@@ -339,18 +334,17 @@ export function DonorRegisterForm({
             inputMode="numeric"
             value={monthlyInput}
             onChange={(e) => setMonthlyInput(formatNominalInput(e.target.value))}
-            placeholder="Atau isi nominal lain, misal 100.000"
-            className="w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15 transition"
+            placeholder="Nominal lain, misal 100.000"
+            className="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3.5 py-2 text-sm font-semibold tabular-nums text-slate-900 placeholder:font-normal placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
           />
         </div>
       </div>
 
-      {/* Submit CTA */}
       <div className="pt-1 space-y-3">
         <button
           type="submit"
           disabled={submitting}
-          className="cta-glow-btn w-full py-3.5 rounded-xl bg-[#006837] hover:bg-[#0A4D2E] disabled:opacity-60 text-white text-sm font-bold shadow-md shadow-emerald-900/15 inline-flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
+          className="w-full py-2.5 rounded-lg bg-nu-green hover:bg-nu-green-dark disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
           {submitting ? (
             <>
@@ -359,29 +353,29 @@ export function DonorRegisterForm({
             </>
           ) : (
             <>
-              <UserPlus className="w-4 h-4" />
+              <UserPlus className="w-4 h-4" strokeWidth={1.9} />
               <span>Daftar &amp; Buat Akun</span>
             </>
           )}
         </button>
 
-        <p className="text-xs text-center text-slate-500 pt-2 border-t border-slate-100">
+        <p className="text-xs text-center text-slate-600 pt-2 border-t border-slate-200">
           Sudah punya akun?{" "}
 <<<<<<< Updated upstream
           {onSwitchToLogin ? (
             <button
               type="button"
               onClick={onSwitchToLogin}
-              className="font-bold text-[#006837] hover:underline cursor-pointer"
+              className="font-semibold text-nu-green hover:underline cursor-pointer"
             >
               Masuk di sini
             </button>
           ) : (
             <Link
               href={loginHref}
-              className="font-bold text-[#006837] hover:underline"
+              className="font-semibold text-nu-green hover:underline"
             >
-              Masuk
+              Masuk di sini
             </Link>
           )}
 =======

@@ -99,7 +99,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         await api.logout();
       }
     } catch {
-      // ignore network error on logout
     } finally {
       clearSession();
     }

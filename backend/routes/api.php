@@ -17,17 +17,7 @@ use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Public\PublicPortalController;
 use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| REST API v1 — NU Care-LAZISNU Kabupaten Jombang
-|--------------------------------------------------------------------------
-| Struktur routing terpusat (Anggota 1 - Project Leader & System Admin).
-| Anggota 2, 3, dan 4 menambahkan endpoint CRUD modul masing-masing pada
-| grup yang sudah ditandai di bawah ini.
-*/
-
 Route::prefix('v1')->group(function () {
-    // 1. Health & Public Portal Endpoints
     Route::get('/health', [PublicPortalController::class, 'health']);
 
     Route::prefix('public')->group(function () {
@@ -48,9 +38,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/contact', [PublicPortalController::class, 'storeContactMessage']);
         Route::post('/donors/register', [PublicPortalController::class, 'registerDonor']);
         Route::post('/donors/login', [PublicPortalController::class, 'loginDonor'])->middleware('throttle:15,1');
+        Route::get('/npwz/verify/{npwz}', [PublicPortalController::class, 'verifyNpwz']);
 
         Route::middleware('auth:sanctum')->prefix('donors')->group(function () {
             Route::get('/me', [PublicPortalController::class, 'donorMe']);
+            Route::post('/npwz/issue', [PublicPortalController::class, 'issueDonorNpwz']);
             Route::put('/profile', [PublicPortalController::class, 'updateDonorProfile']);
             Route::post('/profile', [PublicPortalController::class, 'updateDonorProfile']);
             Route::post('/avatar', [PublicPortalController::class, 'uploadDonorAvatar']);
@@ -60,7 +52,6 @@ Route::prefix('v1')->group(function () {
         });
     });
 
-    // 2. Autentikasi Admin (Laravel Sanctum)
     Route::prefix('auth')->group(function () {
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:15,1');
 
@@ -72,15 +63,12 @@ Route::prefix('v1')->group(function () {
         });
     });
 
-    // 3. Dashboard Admin (Terproteksi Sanctum + Active Admin + RBAC Permission)
     Route::prefix('admin')
         ->middleware(['auth:sanctum', 'admin.active'])
         ->group(function () {
-            // Dashboard Utama (Anggota 1)
             Route::get('/dashboard/summary', [DashboardController::class, 'summary'])
                 ->middleware('permission:dashboard.view');
 
-            // Manajemen Akun Admin (Anggota 1)
             Route::get('/users', [AdminUserController::class, 'index'])
                 ->middleware('permission:users.view');
             Route::post('/users', [AdminUserController::class, 'store'])
@@ -94,7 +82,6 @@ Route::prefix('v1')->group(function () {
             Route::delete('/users/{user}', [AdminUserController::class, 'destroy'])
                 ->middleware('permission:users.delete');
 
-            // Role & Permission (Anggota 1)
             Route::get('/roles', [RoleController::class, 'index'])
                 ->middleware('permission:roles.view');
             Route::post('/roles', [RoleController::class, 'store'])
@@ -110,25 +97,21 @@ Route::prefix('v1')->group(function () {
             Route::get('/permissions', [RoleController::class, 'permissions'])
                 ->middleware('permission:roles.view');
 
-            // Pengaturan Website (Anggota 1)
             Route::get('/settings', [SettingController::class, 'index'])
                 ->middleware('permission:settings.view');
             Route::put('/settings', [SettingController::class, 'update'])
                 ->middleware('permission:settings.update');
 
-            // Log Aktivitas (Anggota 1)
             Route::get('/activity-logs', [ActivityLogController::class, 'index'])
                 ->middleware('permission:activity_logs.view');
             Route::get('/activity-logs/{activityLog}', [ActivityLogController::class, 'show'])
                 ->middleware('permission:activity_logs.view');
 
-            // Layanan ZIS & Kalkulator (Modul 2)
             Route::get('/zis-services', [ZisConfigController::class, 'index'])
                 ->middleware('permission:zis.manage');
             Route::put('/zis-services/{zisService}', [ZisConfigController::class, 'update'])
                 ->middleware('permission:zis.manage');
 
-            // Program Donasi / Kampanye (Modul 3)
             Route::get('/campaigns', [CampaignController::class, 'index'])
                 ->middleware('permission:campaigns.manage');
             Route::post('/campaigns', [CampaignController::class, 'store'])
@@ -142,7 +125,6 @@ Route::prefix('v1')->group(function () {
             Route::post('/campaigns/upload-image', [CampaignController::class, 'uploadImage'])
                 ->middleware('permission:campaigns.manage');
 
-            // Transaksi Donasi & Konfirmasi Pembayaran (Modul 4)
             Route::get('/donations', [DonationController::class, 'index'])
                 ->middleware('permission:donations.manage');
             Route::get('/donations/{donation}', [DonationController::class, 'show'])
@@ -152,7 +134,6 @@ Route::prefix('v1')->group(function () {
             Route::post('/donations/{donation}/reject', [DonationController::class, 'reject'])
                 ->middleware('permission:donations.manage');
 
-            // Data Donatur Terdaftar
             Route::get('/donors', [DonorController::class, 'index'])
                 ->middleware('permission:donations.manage');
             Route::get('/donors/{user}', [DonorController::class, 'show'])
@@ -160,7 +141,6 @@ Route::prefix('v1')->group(function () {
             Route::patch('/donors/{user}/toggle-status', [DonorController::class, 'toggleStatus'])
                 ->middleware('permission:donations.manage');
 
-            // Publikasi: Berita, Kategori & Galeri Foto/Video (Modul 5)
             Route::get('/news', [PublicationController::class, 'indexNews'])
                 ->middleware('permission:news.manage');
             Route::post('/news', [PublicationController::class, 'storeNews'])
@@ -190,7 +170,6 @@ Route::prefix('v1')->group(function () {
             Route::post('/publications/upload-image', [PublicationController::class, 'uploadImage'])
                 ->middleware('permission:news.manage');
 
-            // Tentang Kami, Struktur, Banner & Statistik Dampak (Modul 6)
             Route::get('/content', [ContentController::class, 'index'])
                 ->middleware('permission:content.manage');
             Route::put('/content/profiles/{sectionKey}', [ContentController::class, 'updateProfile'])
@@ -216,7 +195,6 @@ Route::prefix('v1')->group(function () {
             Route::delete('/content/statistics/{impactStatistic}', [ContentController::class, 'destroyStatistic'])
                 ->middleware('permission:statistics.manage');
 
-            // Pesan Kontak Masuk (Modul 7)
             Route::get('/contact-messages', [ContactMessageController::class, 'index'])
                 ->middleware('permission:content.manage');
             Route::post('/contact-messages/{contactMessage}/reply', [ContactMessageController::class, 'reply'])
@@ -226,7 +204,6 @@ Route::prefix('v1')->group(function () {
             Route::delete('/contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])
                 ->middleware('permission:content.manage');
 
-            // Manajemen FAQ
             Route::get('/faqs', [FaqController::class, 'index'])
                 ->middleware('permission:content.manage');
             Route::post('/faqs', [FaqController::class, 'store'])

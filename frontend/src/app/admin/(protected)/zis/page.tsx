@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Calculator, ExternalLink, Save } from "lucide-react";
+import { Calculator, ExternalLink, Save } from "@/components/icons";
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import { AdminRupiahInput } from "@/components/admin/AdminRupiahInput";
@@ -159,10 +159,9 @@ export default function AdminZisModulePage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Layanan ZIS &amp; Pengaturan Kalkulator
           </h2>
           <p className="text-xs text-slate-500">
@@ -173,20 +172,19 @@ export default function AdminZisModulePage() {
         <Link
           href="/form-sedekah?jenis=zakat%20fitrah"
           target="_blank"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#006837] bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl hover:bg-emerald-100 transition"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-nu-green bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl hover:bg-emerald-100 transition"
         >
           <span>Pratinjau /form-sedekah</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </Link>
       </div>
 
-      {/* Form 1: Standar Nominal & Bacaan Niat */}
       <form onSubmit={handleSaveConfig}>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between gap-3">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Calculator className="w-4 h-4 text-[#006837]" />
+                <Calculator className="w-4 h-4 text-nu-green" />
                 Standar Nominal Zakat, Fidyah, Nishab &amp; Bacaan Niat
               </CardTitle>
               <CardDescription>
@@ -256,7 +254,6 @@ export default function AdminZisModulePage() {
         </Card>
       </form>
 
-      {/* Form 2: 4 Layanan Utama ZIS */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {services.map((srv) => (
           <Card key={srv.id}>
@@ -275,7 +272,7 @@ export default function AdminZisModulePage() {
               <Link
                 href={ZIS_FORM_LINKS[srv.slug] || "/form-sedekah"}
                 target="_blank"
-                className="text-[11px] font-semibold text-[#006837] hover:underline inline-flex items-center gap-1"
+                className="text-[11px] font-semibold text-nu-green hover:underline inline-flex items-center gap-1"
               >
                 Buka Form <ExternalLink className="w-3 h-3" />
               </Link>
@@ -328,7 +325,7 @@ export default function AdminZisModulePage() {
                     onChange={(e) =>
                       updateServiceField(srv.id, { is_active: e.target.checked })
                     }
-                    className="rounded accent-[#006837]"
+                    className="rounded accent-nu-green"
                   />
                   <span>Tampilkan layanan ini</span>
                 </label>

@@ -18,7 +18,7 @@ import {
   Share2,
   ShieldCheck,
   UserPlus,
-} from "lucide-react";
+} from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
 import {
@@ -119,15 +119,15 @@ export default function NpwzPage() {
     "Daftarkan Nomor Pokok Wajib Zakat (NPWZ) Anda secara gratis di NU Care-LAZISNU Kabupaten Jombang untuk kemudahan rekap zakat & Bukti Setor Zakat (BSZ):";
 
   return (
-    <div className="flex-1 p-4 pb-24 space-y-4">
+    <div className="flex-1 bg-surface p-4 pb-24 space-y-4">
       <div className="no-print flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <Link
             href="/"
-            className="p-2 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0"
+            className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shrink-0 transition-colors"
             aria-label="Kembali ke beranda"
           >
-            <ArrowLeft className="w-4 h-4" strokeWidth={2.4} />
+            <ArrowLeft className="w-4 h-4" strokeWidth={1.9} />
           </Link>
           <div className="min-w-0">
             <h1 className="font-heading font-bold text-lg text-slate-900 leading-tight truncate">
@@ -141,16 +141,16 @@ export default function NpwzPage() {
         <button
           type="button"
           onClick={() => setShareOpen(true)}
-          className="p-2 rounded-xl bg-emerald-50 text-nu-green hover:bg-emerald-100 cursor-pointer shrink-0 transition"
+          className="p-2 rounded-lg bg-white border border-slate-200 text-nu-green hover:bg-emerald-50 cursor-pointer shrink-0 transition-colors"
           aria-label="Bagikan halaman NPWZ"
         >
-          <Share2 className="w-4 h-4" strokeWidth={2.3} />
+          <Share2 className="w-4 h-4" strokeWidth={1.9} />
         </button>
       </div>
 
       {donorAccount ? (
         <div className="space-y-4">
-          <div className="bg-nu-green text-white rounded-2xl p-5 shadow-xs space-y-4 border border-nu-green-dark">
+          <div className="bg-nu-green text-white rounded-xl p-5 space-y-4 border border-nu-green-dark">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shrink-0">
@@ -183,7 +183,7 @@ export default function NpwzPage() {
                   Nomor Pokok Wajib Zakat (NPWZ)
                 </span>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-mono font-extrabold text-base sm:text-lg tracking-wider text-white">
+                  <p className="font-mono font-bold tabular-nums text-base sm:text-lg tracking-wide text-white">
                     {donorAccount.npwz}
                   </p>
                   <button
@@ -240,13 +240,13 @@ export default function NpwzPage() {
             <div className="pt-3 border-t border-white/20 grid grid-cols-2 gap-2.5 text-xs">
               <div className="rounded-xl bg-white/10 p-2.5">
                 <p className="text-emerald-100 text-[11px]">Zakat &amp; Donasi Sah</p>
-                <p className="font-heading font-extrabold text-sm mt-0.5">
+                <p className="font-heading font-bold tabular-nums text-sm mt-0.5">
                   {formatRupiah(totalVerified)}
                 </p>
               </div>
               <div className="rounded-xl bg-white/10 p-2.5">
                 <p className="text-emerald-100 text-[11px]">BSZ Terverifikasi</p>
-                <p className="font-heading font-extrabold text-sm mt-0.5">
+                <p className="font-heading font-bold tabular-nums text-sm mt-0.5">
                   {verifiedCount} dokumen
                 </p>
               </div>
@@ -271,7 +271,7 @@ export default function NpwzPage() {
             </div>
           </div>
 
-          <div className="no-print bg-white rounded-2xl border border-slate-200/80 p-4 space-y-2.5">
+          <div className="no-print bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
             <h2 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-2">
               <FileText className="w-4 h-4 text-nu-green" strokeWidth={2.3} />
               Manfaat NPWZ &amp; Bukti Setor Zakat (BSZ)
@@ -284,7 +284,7 @@ export default function NpwzPage() {
           </div>
         </div>
       ) : (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-4 shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
           <div className="flex items-start gap-3">
             <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-nu-green flex items-center justify-center shrink-0">
               <BadgeCheck className="w-6 h-6" strokeWidth={2.3} />
@@ -340,7 +340,7 @@ export default function NpwzPage() {
         </div>
       )}
 
-      <div className="no-print bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 space-y-3.5 shadow-xs">
+      <div className="no-print bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3.5">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-emerald-100 text-nu-green flex items-center justify-center shrink-0">
             <ShieldCheck className="w-5 h-5" strokeWidth={2.3} />

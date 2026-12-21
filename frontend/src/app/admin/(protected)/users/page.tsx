@@ -9,7 +9,7 @@ import {
   Trash2,
   UserCheck,
   UserX,
-} from "lucide-react";
+} from "@/components/icons";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -44,13 +44,11 @@ function AdminUsersContent() {
   const [meta, setMeta] = useState<ApiMeta>({});
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
 
-  // Form Modal
   const [formOpen, setFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
   const [name, setName] = useState("");
@@ -62,7 +60,6 @@ function AdminUsersContent() {
   const [formErrors, setFormErrors] = useState<Record<string, string[]>>({});
   const [saving, setSaving] = useState(false);
 
-  // Delete dialog
   const [deletingUser, setDeletingUser] = useState<AdminUser | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -212,10 +209,9 @@ function AdminUsersContent() {
 
   return (
     <div className="space-y-5">
-      {/* Header & Action */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Manajemen Akun Admin
           </h2>
           <p className="text-xs text-slate-500">
@@ -230,7 +226,6 @@ function AdminUsersContent() {
         )}
       </div>
 
-      {/* Filters */}
       <Card>
         <CardContent className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div className="sm:col-span-2 relative">
@@ -243,7 +238,7 @@ function AdminUsersContent() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#006837]"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-nu-green"
             />
           </div>
           <Select
@@ -276,7 +271,6 @@ function AdminUsersContent() {
         </CardContent>
       </Card>
 
-      {/* Users Table */}
       <Card className="overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
@@ -309,14 +303,14 @@ function AdminUsersContent() {
                     <tr key={u.id} className="hover:bg-slate-50/70 transition">
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-full bg-emerald-50 text-[#006837] font-heading font-bold flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-full bg-emerald-50 text-nu-green font-heading font-bold flex items-center justify-center shrink-0">
                             {u.name.charAt(0).toUpperCase()}
                           </div>
                           <div>
                             <p className="font-bold text-slate-900">
                               {u.name}{" "}
                               {isSelf && (
-                                <span className="text-[10px] font-semibold text-[#006837] bg-emerald-50 px-1.5 py-0.5 rounded ml-1">
+                                <span className="text-[10px] font-semibold text-nu-green bg-emerald-50 px-1.5 py-0.5 rounded ml-1">
                                   Anda
                                 </span>
                               )}
@@ -361,7 +355,7 @@ function AdminUsersContent() {
                               <button
                                 type="button"
                                 onClick={() => openEditModal(u)}
-                                className="p-2 rounded-lg text-slate-500 hover:text-[#006837] hover:bg-emerald-50 transition cursor-pointer"
+                                className="p-2 rounded-lg text-slate-500 hover:text-nu-green hover:bg-emerald-50 transition cursor-pointer"
                                 title="Edit Admin"
                               >
                                 <Pencil className="w-4 h-4" />
@@ -398,7 +392,6 @@ function AdminUsersContent() {
           </table>
         </div>
 
-        {/* Pagination */}
         {(meta.last_page || 1) > 1 && (
           <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
             <span>
@@ -426,7 +419,6 @@ function AdminUsersContent() {
         )}
       </Card>
 
-      {/* Create / Edit Modal */}
       <Modal
         open={formOpen}
         onClose={() => setFormOpen(false)}
@@ -483,7 +475,7 @@ function AdminUsersContent() {
                     key={r.id}
                     className={`flex items-start gap-2.5 p-3 rounded-xl border cursor-pointer transition ${
                       checked
-                        ? "border-[#006837] bg-emerald-50/70"
+                        ? "border-nu-green bg-emerald-50/70"
                         : "border-slate-200 hover:border-emerald-300"
                     }`}
                   >
@@ -491,7 +483,7 @@ function AdminUsersContent() {
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleRoleId(r.id)}
-                      className="mt-0.5 accent-[#006837]"
+                      className="mt-0.5 accent-nu-green"
                     />
                     <div className="text-xs">
                       <p className="font-bold text-slate-900">{r.name}</p>
@@ -513,7 +505,7 @@ function AdminUsersContent() {
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="accent-[#006837]"
+              className="accent-nu-green"
             />
             <span>Status akun aktif (diizinkan masuk ke Dashboard Admin)</span>
           </label>

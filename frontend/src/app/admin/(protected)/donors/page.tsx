@@ -5,14 +5,16 @@ import {
   CalendarClock,
   Download,
   Eye,
+  FileSpreadsheet,
   HeartHandshake,
   MapPin,
   MessageCircle,
   Power,
+  Printer,
   Search,
   UserCheck,
   Users,
-} from "lucide-react";
+} from "@/components/icons";
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
@@ -25,6 +27,7 @@ import {
   Modal,
 } from "@/components/ui";
 import { downloadCsvFile, formatPercentForCsv, formatPhoneForCsv } from "@/lib/csv";
+import { downloadExcelWorkbook, type ExcelRow } from "@/lib/excelExport";
 import { formatCompactRupiah, formatDateTime, formatRupiah } from "@/lib/format";
 import type { AdminDonationItem, AdminDonorItem, ApiMeta } from "@/types";
 
@@ -220,17 +223,16 @@ function AdminDonorsContent() {
     const headers = [
       "No",
       "ID Donatur",
+      "Nomor NPWZ",
       "Nama Lengkap",
       "Email",
       "No. HP / WhatsApp",
       "Alamat",
       "Tipe Donatur",
       "Komitmen Bulanan (Rp)",
-      "Komitmen Bulanan (Format Rp)",
       "Total Transaksi",
       "Transaksi Terverifikasi",
       "Total Donasi Terverifikasi (Rp)",
-      "Total Donasi Terverifikasi (Format Rp)",
       "Status Akun",
       "Tanggal Daftar",
     ];
@@ -240,17 +242,16 @@ function AdminDonorsContent() {
       return [
         idx + 1,
         d.id,
+        d.npwz || "-",
         d.name,
         d.email || "-",
         formatPhoneForCsv(d.phone),
         d.address || "-",
         commitment > 0 ? "Donatur Rutin" : "Non-Rutin",
         commitment,
-        formatRupiah(commitment),
         d.donations_count,
         d.verified_donations_count,
         d.total_donated,
-        formatRupiah(d.total_donated),
         d.is_active ? "Aktif" : "Nonaktif",
         d.created_at ? formatDateTime(d.created_at) : "-",
       ];
@@ -272,7 +273,6 @@ function AdminDonorsContent() {
         "Jumlah",
         "Persentase",
         "Nominal (Rp)",
-        "Nominal (Format Rp)",
         "Catatan",
       ],
       [
@@ -280,14 +280,12 @@ function AdminDonorsContent() {
         pageRecap.totalCount,
         "100%",
         pageRecap.totalDonated,
-        formatRupiah(pageRecap.totalDonated),
         `Total ${pageRecap.totalDonationsCount} transaksi (${pageRecap.totalVerifiedDonationsCount} terverifikasi)`,
       ],
       [
         "Akun Aktif",
         pageRecap.activeCount,
         formatPercentForCsv(pageRecap.activeCount, pageRecap.totalCount),
-        "-",
         "-",
         "Dapat login & bertransaksi",
       ],
@@ -296,7 +294,6 @@ function AdminDonorsContent() {
         pageRecap.inactiveCount,
         formatPercentForCsv(pageRecap.inactiveCount, pageRecap.totalCount),
         "-",
-        "-",
         "Akses akun sedang dinonaktifkan",
       ],
       [
@@ -304,7 +301,6 @@ function AdminDonorsContent() {
         pageRecap.routineCount,
         formatPercentForCsv(pageRecap.routineCount, pageRecap.totalCount),
         pageRecap.totalCommitment,
-        formatRupiah(pageRecap.totalCommitment),
         "Potensi komitmen donasi per bulan",
       ],
       [
@@ -312,7 +308,6 @@ function AdminDonorsContent() {
         pageRecap.nonRoutineCount,
         formatPercentForCsv(pageRecap.nonRoutineCount, pageRecap.totalCount),
         0,
-        formatRupiah(0),
         "Belum mengatur komitmen bulanan",
       ],
       [],
@@ -322,13 +317,11 @@ function AdminDonorsContent() {
         "Jumlah",
         "Persentase",
         "Nominal (Rp)",
-        "Nominal (Format Rp)",
       ],
       [
         "Total Seluruh Donatur Terdaftar",
         totalDbDonors,
         "100%",
-        "-",
         "-",
       ],
       [
@@ -336,13 +329,11 @@ function AdminDonorsContent() {
         totalDbActive,
         formatPercentForCsv(totalDbActive, totalDbDonors),
         "-",
-        "-",
       ],
       [
         "Total Akun Nonaktif",
         totalDbInactive,
         formatPercentForCsv(totalDbInactive, totalDbDonors),
-        "-",
         "-",
       ],
       [
@@ -350,14 +341,12 @@ function AdminDonorsContent() {
         totalDbRoutine,
         formatPercentForCsv(totalDbRoutine, totalDbDonors),
         totalDbCommitment,
-        formatRupiah(totalDbCommitment),
       ],
       [
         "Total Donatur Non-Rutin",
         totalDbNonRoutine,
         formatPercentForCsv(totalDbNonRoutine, totalDbDonors),
         0,
-        formatRupiah(0),
       ],
     ];
 
@@ -369,6 +358,346 @@ function AdminDonorsContent() {
       preambleRows
     );
     showToast("File CSV rekap data donatur berhasil diunduh.", "success");
+  };
+
+  const handleExportExcel = () => {
+    if (donors.length === 0) {
+      showToast("Tidak ada data donatur untuk diekspor.", "info");
+      return;
+    }
+
+    const activeRoutineLabel =
+      ROUTINE_FILTERS.find((f) => f.id === routineFilter)?.label || "Semua Donatur";
+    const activeStatusLabel =
+      STATUS_FILTERS.find((s) => s.id === statusFilter)?.label || "Semua Status";
+    const filterInfo = [
+      `Tipe: ${activeRoutineLabel}`,
+      `Status: ${activeStatusLabel}`,
+      search.trim() ? `Pencarian: "${search.trim()}"` : null,
+      `Halaman: ${page}`,
+    ]
+      .filter(Boolean)
+      .join(" | ");
+
+    const totalDbDonors = summary.total_donors ?? pageRecap.totalCount;
+    const totalDbActive = summary.active_donors ?? pageRecap.activeCount;
+    const totalDbInactive = Math.max(0, totalDbDonors - totalDbActive);
+    const totalDbRoutine = summary.routine_donors ?? pageRecap.routineCount;
+    const totalDbNonRoutine = Math.max(0, totalDbDonors - totalDbRoutine);
+    const totalDbCommitment =
+      summary.total_monthly_commitment ?? pageRecap.totalCommitment;
+
+    const pct = (part: number, total: number) => (total > 0 ? part / total : 0);
+
+    const summarySheetRows: ExcelRow[] = [
+      {
+        variant: "title",
+        mergeAcross: 4,
+        cells: ["LAPORAN REKAP DATA DONATUR TERDAFTAR"],
+      },
+      {
+        variant: "meta",
+        mergeAcross: 4,
+        cells: ["NU Care-LAZISNU Kabupaten Jombang — Basis Data Donatur & Komitmen"],
+      },
+      { variant: "meta", cells: ["Tanggal Ekspor", formatDateTime(new Date().toISOString())] },
+      { variant: "meta", cells: ["Filter Aktif", filterInfo] },
+      { variant: "blank", cells: [] },
+      {
+        variant: "section",
+        mergeAcross: 4,
+        cells: ["A. REKAPITULASI DATA DONATUR (HALAMAN TEREKSPOR)"],
+      },
+      {
+        variant: "header",
+        cells: ["Keterangan", "Jumlah", "Persentase", "Nominal (Rp)", "Catatan"],
+      },
+      {
+        variant: "data",
+        cells: [
+          "Akun Aktif",
+          { value: pageRecap.activeCount, format: "number" },
+          { value: pct(pageRecap.activeCount, pageRecap.totalCount), format: "percent" },
+          "-",
+          "Dapat login & bertransaksi",
+        ],
+      },
+      {
+        variant: "zebra",
+        cells: [
+          "Akun Nonaktif",
+          { value: pageRecap.inactiveCount, format: "number" },
+          { value: pct(pageRecap.inactiveCount, pageRecap.totalCount), format: "percent" },
+          "-",
+          "Akses akun sedang dinonaktifkan",
+        ],
+      },
+      {
+        variant: "data",
+        cells: [
+          "Donatur Rutin Bulanan",
+          { value: pageRecap.routineCount, format: "number" },
+          { value: pct(pageRecap.routineCount, pageRecap.totalCount), format: "percent" },
+          { value: pageRecap.totalCommitment, format: "currency" },
+          "Potensi komitmen infak per bulan",
+        ],
+      },
+      {
+        variant: "zebra",
+        cells: [
+          "Donatur Non-Rutin",
+          { value: pageRecap.nonRoutineCount, format: "number" },
+          { value: pct(pageRecap.nonRoutineCount, pageRecap.totalCount), format: "percent" },
+          { value: 0, format: "currency" },
+          "Belum mengatur komitmen bulanan",
+        ],
+      },
+      {
+        variant: "total",
+        cells: [
+          "TOTAL DONATUR TEREKSPOR",
+          { value: pageRecap.totalCount, format: "number" },
+          { value: 1, format: "percent" },
+          { value: pageRecap.totalDonated, format: "currency" },
+          `${pageRecap.totalDonationsCount} trx (${pageRecap.totalVerifiedDonationsCount} terverifikasi)`,
+        ],
+      },
+      { variant: "blank", cells: [] },
+      {
+        variant: "section",
+        mergeAcross: 4,
+        cells: ["B. RINGKASAN KESELURUHAN DATABASE DONATUR"],
+      },
+      {
+        variant: "header",
+        cells: ["Keterangan", "Jumlah", "Persentase", "Komitmen Bulanan (Rp)", "Catatan"],
+      },
+      {
+        variant: "data",
+        cells: [
+          "Total Akun Aktif",
+          { value: totalDbActive, format: "number" },
+          { value: pct(totalDbActive, totalDbDonors), format: "percent" },
+          "-",
+          "Status aktif di seluruh database",
+        ],
+      },
+      {
+        variant: "zebra",
+        cells: [
+          "Total Akun Nonaktif",
+          { value: totalDbInactive, format: "number" },
+          { value: pct(totalDbInactive, totalDbDonors), format: "percent" },
+          "-",
+          "Akun dinonaktifkan oleh admin",
+        ],
+      },
+      {
+        variant: "data",
+        cells: [
+          "Total Donatur Rutin Bulanan",
+          { value: totalDbRoutine, format: "number" },
+          { value: pct(totalDbRoutine, totalDbDonors), format: "percent" },
+          { value: totalDbCommitment, format: "currency" },
+          "Total potensi komitmen rutin per bulan",
+        ],
+      },
+      {
+        variant: "zebra",
+        cells: [
+          "Total Donatur Non-Rutin",
+          { value: totalDbNonRoutine, format: "number" },
+          { value: pct(totalDbNonRoutine, totalDbDonors), format: "percent" },
+          { value: 0, format: "currency" },
+          "Donatur insidental",
+        ],
+      },
+      {
+        variant: "total",
+        cells: [
+          "TOTAL SELURUH DONATUR TERDAFTAR",
+          { value: totalDbDonors, format: "number" },
+          { value: 1, format: "percent" },
+          { value: totalDbCommitment, format: "currency" },
+          "Seluruh database donatur aktif & nonaktif",
+        ],
+      },
+    ];
+
+    const detailRows: ExcelRow[] = [
+      {
+        variant: "title",
+        mergeAcross: 13,
+        cells: ["DAFTAR DONATUR TERDAFTAR — NU CARE-LAZISNU JOMBANG"],
+      },
+      {
+        variant: "meta",
+        mergeAcross: 13,
+        cells: [`Tanggal Ekspor: ${formatDateTime(new Date().toISOString())} | ${filterInfo}`],
+      },
+      { variant: "blank", cells: [] },
+      {
+        variant: "header",
+        cells: [
+          "No",
+          "ID Donatur",
+          "Nomor NPWZ",
+          "Nama Lengkap",
+          "Email",
+          "No. HP / WhatsApp",
+          "Alamat",
+          "Tipe Donatur",
+          "Komitmen Bulanan (Rp)",
+          "Total Transaksi",
+          "Terverifikasi",
+          "Total Donasi Terverifikasi (Rp)",
+          "Status Akun",
+          "Tanggal Daftar",
+        ],
+      },
+      ...donors.map((d, idx): ExcelRow => {
+        const commitment = d.monthly_donation_amount ?? 0;
+        return {
+          variant: idx % 2 === 1 ? "zebra" : "data",
+          cells: [
+            { value: idx + 1, format: "number", align: "center" },
+            { value: d.id, format: "number", align: "center" },
+            d.npwz || "-",
+            d.name,
+            d.email || "-",
+            d.phone || "-",
+            d.address || "-",
+            commitment > 0 ? "Donatur Rutin" : "Non-Rutin",
+            { value: commitment, format: "currency" },
+            { value: d.donations_count, format: "number" },
+            { value: d.verified_donations_count, format: "number" },
+            { value: d.total_donated, format: "currency" },
+            { value: d.is_active ? "Aktif" : "Nonaktif", align: "center" },
+            d.created_at ? formatDateTime(d.created_at) : "-",
+          ],
+        };
+      }),
+      {
+        variant: "total",
+        cells: [
+          "",
+          "",
+          "",
+          `TOTAL (${pageRecap.totalCount} donatur)`,
+          "",
+          "",
+          "",
+          "",
+          { value: pageRecap.totalCommitment, format: "currency" },
+          { value: pageRecap.totalDonationsCount, format: "number" },
+          { value: pageRecap.totalVerifiedDonationsCount, format: "number" },
+          { value: pageRecap.totalDonated, format: "currency" },
+          "",
+          "",
+        ],
+      },
+    ];
+
+    downloadExcelWorkbook(
+      `rekap-data-donatur-lazisnu-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      [
+        { name: "Ringkasan Donatur", rows: summarySheetRows },
+        {
+          name: "Daftar Donatur",
+          rows: detailRows,
+          freezeRow: 4,
+          autoFilterRange: "A4:N4",
+        },
+      ]
+    );
+    showToast("Laporan Excel (.xlsx) data donatur berhasil diunduh.", "success");
+  };
+
+  const handlePrintNpwz = async () => {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      showToast("Izinkan pop-up browser untuk mencetak daftar NPWZ.", "error");
+      return;
+    }
+
+    printWindow.document.write(
+      "<!doctype html><html lang='id'><head><title>Daftar NPWZ</title></head><body><p>Memuat data NPWZ...</p></body></html>"
+    );
+
+    try {
+      const params = {
+        search: search.trim() || undefined,
+        status: statusFilter,
+        routine: routineFilter,
+        page: 1,
+        per_page: 100,
+      };
+      const first = await api.getAdminDonors(params);
+      const allDonors = [...first.data];
+      const lastPage = Math.max(1, Number(first.meta?.last_page ?? 1));
+
+      for (let currentPage = 2; currentPage <= lastPage; currentPage += 1) {
+        const nextPage = await api.getAdminDonors({ ...params, page: currentPage });
+        allDonors.push(...nextPage.data);
+      }
+
+      const escapeHtml = (value: string) =>
+        value
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+
+      const rows = allDonors
+        .map((donor, index) =>
+          "<tr>" +
+          "<td>" + (index + 1) + "</td>" +
+          '<td class="npwz">' + escapeHtml(donor.npwz || "-") + "</td>" +
+          "<td>" + escapeHtml(donor.name) + "</td>" +
+          "<td>" + escapeHtml(donor.phone || "-") + "</td>" +
+          "<td>" + escapeHtml(donor.npwz_registered_at ? formatDateTime(donor.npwz_registered_at) : "-") + "</td>" +
+          "<td>" + (donor.npwz ? (donor.is_active ? "Aktif" : "Nonaktif") : "Belum diterbitkan") + "</td>" +
+          "</tr>"
+        )
+        .join("");
+
+      const filterLabel = [
+        search.trim() ? "Pencarian: " + search.trim() : "Semua donatur",
+        STATUS_FILTERS.find((item) => item.id === statusFilter)?.label || "Semua status",
+        ROUTINE_FILTERS.find((item) => item.id === routineFilter)?.label || "Semua tipe",
+      ].map(escapeHtml).join(" · ");
+
+      const html =
+        "<!doctype html><html lang='id'><head><meta charset='utf-8' />" +
+        "<title>Daftar NPWZ - NU Care-LAZISNU Jombang</title>" +
+        "<style>" +
+        "body{font-family:Arial,sans-serif;color:#172b24;padding:24px}" +
+        "h1{font-size:20px;margin:0 0 6px}" +
+        "p{font-size:11px;color:#53645d;margin:4px 0 16px}" +
+        "table{width:100%;border-collapse:collapse;font-size:11px}" +
+        "th,td{border:1px solid #cbd5d1;padding:8px;text-align:left}" +
+        "th{background:#e9f5ef}.npwz{font-family:Consolas,monospace;font-weight:bold}" +
+        "@media print{body{padding:0}thead{display:table-header-group}tr{break-inside:avoid}}" +
+        "</style></head><body>" +
+        "<h1>Daftar Nomor Pokok Wajib Zakat (NPWZ)</h1>" +
+        "<p>NU Care-LAZISNU Kabupaten Jombang · " + escapeHtml(formatDateTime(new Date().toISOString())) + "</p>" +
+        "<p>" + filterLabel + " · Total " + allDonors.length + " donatur</p>" +
+        "<table><thead><tr><th>No.</th><th>Nomor NPWZ</th><th>Nama Muzakki</th><th>WhatsApp</th><th>Tanggal Terbit</th><th>Status</th></tr></thead>" +
+        "<tbody>" + rows + "</tbody></table></body></html>";
+
+      printWindow.document.open();
+      printWindow.document.write(html);
+      printWindow.document.close();
+      printWindow.focus();
+      window.setTimeout(() => printWindow.print(), 300);
+    } catch (err) {
+      printWindow.close();
+      showToast(
+        err instanceof Error ? err.message : "Gagal menyiapkan daftar NPWZ untuk dicetak.",
+        "error"
+      );
+    }
   };
 
   const buildWaUrl = (phone?: string | null, name?: string) => {
@@ -383,36 +712,44 @@ function AdminDonorsContent() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Data Donatur Terdaftar
           </h2>
           <p className="text-xs text-slate-500">
             Kelola daftar donatur yang mendaftar akun, komitmen infak bulanan, dan riwayat donasinya.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={handleExportCsv}>
-          <Download className="w-4 h-4" />
-          Export CSV
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button variant="primary" size="sm" onClick={handleExportExcel}>
+            <FileSpreadsheet className="w-4 h-4" />
+            Export Excel (.xlsx)
+          </Button>
+          <Button variant="outline" size="sm" onClick={handleExportCsv}>
+            <Download className="w-4 h-4" />
+            CSV
+          </Button>
+          <Button variant="outline" size="sm" onClick={handlePrintNpwz}>
+            <Printer className="w-4 h-4" />
+            Cetak NPWZ
+          </Button>
+        </div>
       </div>
 
-      {/* Summary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Total Donatur Terdaftar</p>
-              <p className="font-heading text-2xl font-extrabold text-slate-900 mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-slate-900 mt-1">
                 {(summary.total_donors ?? 0).toLocaleString("id-ID")}
               </p>
               <p className="text-[10px] text-slate-400">
                 Donasi halaman ini: {formatRupiah(pageRecap.totalDonated)}
               </p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-nu-green flex items-center justify-center shrink-0">
               <Users className="w-5 h-5" />
             </div>
           </CardContent>
@@ -422,7 +759,7 @@ function AdminDonorsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Akun Aktif</p>
-              <p className="font-heading text-2xl font-extrabold text-slate-900 mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-slate-900 mt-1">
                 {(summary.active_donors ?? 0).toLocaleString("id-ID")}
               </p>
               <p className="text-[10px] text-slate-400">
@@ -439,14 +776,14 @@ function AdminDonorsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Donatur Rutin Bulanan</p>
-              <p className="font-heading text-2xl font-extrabold text-slate-900 mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-slate-900 mt-1">
                 {(summary.routine_donors ?? 0).toLocaleString("id-ID")}
               </p>
               <p className="text-[10px] text-slate-400">
                 Non-rutin: {Math.max(0, (summary.total_donors ?? 0) - (summary.routine_donors ?? 0)).toLocaleString("id-ID")} donatur
               </p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-[#D97706] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 text-cta-amber flex items-center justify-center shrink-0">
               <CalendarClock className="w-5 h-5" />
             </div>
           </CardContent>
@@ -456,21 +793,20 @@ function AdminDonorsContent() {
           <CardContent className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-semibold text-slate-500">Potensi Komitmen / Bulan</p>
-              <p className="font-heading text-2xl font-extrabold text-[#006837] mt-1">
+              <p className="font-heading text-2xl font-bold tabular-nums text-nu-green mt-1">
                 {formatCompactRupiah(summary.total_monthly_commitment ?? 0)}
               </p>
               <p className="text-[10px] text-slate-400">
                 {formatRupiah(summary.total_monthly_commitment ?? 0)}
               </p>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-nu-green flex items-center justify-center shrink-0">
               <HeartHandshake className="w-5 h-5" />
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Filters */}
       <Card>
         <CardContent className="p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -485,7 +821,7 @@ function AdminDonorsContent() {
                   }}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
                     routineFilter === f.id
-                      ? "bg-[#006837] text-white border-[#006837]"
+                      ? "bg-nu-green text-white border-nu-green"
                       : "bg-white text-slate-600 border-slate-200 hover:border-emerald-300"
                   }`}
                 >
@@ -524,14 +860,13 @@ function AdminDonorsContent() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="Cari nama donatur, email, nomor HP/WA, atau alamat..."
-              className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#006837]"
+              placeholder="Cari nama donatur, NPWZ, email, nomor HP/WA, atau alamat..."
+              className="w-full pl-9 pr-4 py-2 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-nu-green"
             />
           </div>
         </CardContent>
       </Card>
 
-      {/* Table */}
       <Card>
         <CardContent className="p-0 overflow-x-auto">
           {loading ? (
@@ -560,17 +895,6 @@ function AdminDonorsContent() {
                   return (
                     <tr key={d.id} className="hover:bg-slate-50/70 transition">
                       <td className="py-3 px-4">
-<<<<<<< Updated upstream
-                        <p className="font-bold text-slate-900">{d.name}</p>
-                        <p className="text-[11px] text-slate-500">
-                          {d.email || (
-                            <span className="italic text-slate-400">Tanpa akun email</span>
-                          )}
-                        </p>
-                        <p className="text-[10px] text-slate-400 mt-0.5">
-                          Daftar: {d.created_at ? formatDateTime(d.created_at) : "-"}
-                        </p>
-=======
                         <div className="flex items-start gap-3">
                           <DonorAvatar
                             name={d.name}
@@ -597,7 +921,6 @@ function AdminDonorsContent() {
                             </p>
                           </div>
                         </div>
->>>>>>> Stashed changes
                       </td>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-1.5">
@@ -610,7 +933,7 @@ function AdminDonorsContent() {
                               target="_blank"
                               rel="noopener noreferrer"
                               title="Hubungi via WhatsApp"
-                              className="inline-flex items-center gap-0.5 text-[10px] font-bold text-[#006837] bg-emerald-50 hover:bg-emerald-100 px-1.5 py-0.5 rounded-md"
+                              className="inline-flex items-center gap-0.5 text-[10px] font-bold text-nu-green bg-emerald-50 hover:bg-emerald-100 px-1.5 py-0.5 rounded-md"
                             >
                               <MessageCircle className="w-3 h-3" />
                               WA
@@ -634,7 +957,7 @@ function AdminDonorsContent() {
                         )}
                       </td>
                       <td className="py-3 px-4">
-                        <p className="font-heading font-extrabold text-[#006837]">
+                        <p className="font-heading font-bold tabular-nums text-nu-green">
                           {formatRupiah(d.total_donated)}
                         </p>
                         <p className="text-[11px] text-slate-500">
@@ -676,7 +999,6 @@ function AdminDonorsContent() {
         </CardContent>
       </Card>
 
-      {/* Pagination */}
       {(meta.last_page ?? 1) > 1 && (
         <div className="flex items-center justify-between text-xs text-slate-600">
           <span>
@@ -703,7 +1025,6 @@ function AdminDonorsContent() {
         </div>
       )}
 
-      {/* Detail Modal */}
       <Modal
         open={detailOpen}
         onClose={() => setDetailOpen(false)}
@@ -724,7 +1045,7 @@ function AdminDonorsContent() {
               />
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-heading font-extrabold text-sm text-slate-900 truncate">
+                  <p className="font-heading font-bold text-sm text-slate-900 truncate">
                     {selectedDonor.name}
                   </p>
                   <Badge variant={selectedDonor.is_active ? "emerald" : "rose"}>
@@ -744,12 +1065,18 @@ function AdminDonorsContent() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
               <div>
+                <p className="text-[11px] text-slate-500">Nomor NPWZ</p>
+                <p className="font-mono font-bold text-nu-green mt-0.5">
+                  {selectedDonor.npwz || "Belum diterbitkan"}
+                </p>
+              </div>
+              <div>
                 <p className="text-[11px] text-slate-500">Nomor HP / WhatsApp</p>
                 <p className="font-bold text-slate-900 mt-0.5">{selectedDonor.phone || "-"}</p>
               </div>
               <div>
                 <p className="text-[11px] text-slate-500">Komitmen Bulanan</p>
-                <p className="font-bold text-[#006837] mt-0.5">
+                <p className="font-bold text-nu-green mt-0.5">
                   {selectedDonor.monthly_donation_amount
                     ? formatRupiah(selectedDonor.monthly_donation_amount)
                     : "Tidak ada"}
@@ -761,7 +1088,7 @@ function AdminDonorsContent() {
               </div>
               <div>
                 <p className="text-[11px] text-slate-500">Total Donasi Terverifikasi</p>
-                <p className="font-heading font-extrabold text-sm text-[#006837] mt-0.5">
+                <p className="font-heading font-bold tabular-nums text-sm text-nu-green mt-0.5">
                   {formatRupiah(selectedDonor.total_donated)}
                 </p>
               </div>
@@ -795,7 +1122,7 @@ function AdminDonorsContent() {
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-mono font-bold text-[11px] text-[#006837]">
+                          <span className="font-mono font-bold text-[11px] text-nu-green">
                             {trx.invoice_number}
                           </span>
                           <Badge
@@ -818,7 +1145,7 @@ function AdminDonorsContent() {
                           {trx.created_at ? formatDateTime(trx.created_at) : "-"}
                         </p>
                       </div>
-                      <p className="font-heading font-extrabold text-slate-900 shrink-0">
+                      <p className="font-heading font-bold tabular-nums text-slate-900 shrink-0">
                         {formatRupiah(trx.amount)}
                       </p>
                     </div>

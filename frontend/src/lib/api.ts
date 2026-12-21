@@ -9,6 +9,7 @@ import type {
   ApiResponse,
   AuthSession,
   BannerItem,
+  CampaignItem,
   ContactMessageItem,
   DashboardSummary,
   DonorAccountStats,
@@ -17,6 +18,7 @@ import type {
   GalleryItem,
   ImpactStatisticItem,
   NewsCategoryItem,
+  NpwzVerificationResult,
   OrganizationMemberItem,
   PermissionGroup,
   PermissionItem,
@@ -24,6 +26,7 @@ import type {
   PublicContactResponseItem,
   RoleDetail,
   WebsiteSettingGroup,
+  ZakatConfig,
   ZisServiceItem,
 } from "@/types";
 
@@ -137,11 +140,18 @@ async function request<T>(
 }
 
 export const api = {
-  // ==================== PUBLIC ====================
   getHealth: () =>
     request<{ app: string; status: string; database: string; api_version: string }>("/health"),
 
   getPublicBootstrap: () => request<PublicBootstrapData>("/public/bootstrap"),
+
+  getPublicCampaign: (slug: string) =>
+    request<CampaignItem>(`/public/campaigns/${encodeURIComponent(slug)}`),
+
+  getPublicSettings: () =>
+    request<{ settings: Record<string, string>; zakat_config: ZakatConfig }>(
+      "/public/settings"
+    ),
 
   getPublicFaqs: () => request<FaqItem[]>("/public/faqs"),
 
@@ -172,7 +182,10 @@ export const api = {
       zis_service_name?: string | null;
       donor_salutation?: "Bapak" | "Ibu" | "Saudara" | "Saudari" | null;
       amount: number;
+      base_amount?: number;
+      unique_code?: number;
       donor_name: string;
+      donor_npwz?: string | null;
       donor_email?: string | null;
       method_id?: string;
       method_name: string;
@@ -202,7 +215,10 @@ export const api = {
       zis_service_name?: string | null;
       donor_salutation?: "Bapak" | "Ibu" | "Saudara" | "Saudari" | null;
       amount: number;
+      base_amount?: number;
+      unique_code?: number;
       donor_name: string;
+      donor_npwz?: string | null;
       donor_email?: string | null;
       method_id?: string;
       method_name: string;
@@ -290,12 +306,9 @@ export const api = {
         name: string;
         email?: string | null;
         phone: string;
-<<<<<<< Updated upstream
-=======
         avatar_url?: string | null;
         npwz?: string | null;
         npwz_registered_at?: string | null;
->>>>>>> Stashed changes
         address?: string | null;
         monthly_donation_amount?: number | null;
       };
@@ -328,7 +341,10 @@ export const api = {
         zis_service_name?: string | null;
         donor_salutation?: "Bapak" | "Ibu" | "Saudara" | "Saudari" | null;
         amount: number;
+        base_amount?: number;
+        unique_code?: number;
         donor_name: string;
+        donor_npwz?: string | null;
         donor_email?: string | null;
         method_id?: string;
         method_name: string;
@@ -390,7 +406,21 @@ export const api = {
       donorAuth: true,
     }),
 
-  // ==================== AUTH (ANGGOTA 1) ====================
+  issueDonorNpwz: () =>
+    request<{
+      npwz: string;
+      npwz_registered_at?: string | null;
+      donor: DonorProfile;
+    }>("/public/donors/npwz/issue", {
+      method: "POST",
+      donorAuth: true,
+    }),
+
+  verifyNpwz: (npwz: string) =>
+    request<NpwzVerificationResult>(
+      `/public/npwz/verify/${encodeURIComponent(npwz.trim().toUpperCase())}`
+    ),
+
   login: (email: string, password: string) =>
     request<AuthSession>("/auth/login", {
       method: "POST",
@@ -424,7 +454,6 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  // ==================== ADMIN DASHBOARD (ANGGOTA 1) ====================
   getDashboardSummary: (params?: { year?: number; zis_type?: string }) => {
     const qs = new URLSearchParams();
     if (params?.year) qs.set("year", String(params.year));
@@ -433,7 +462,6 @@ export const api = {
     return request<DashboardSummary>(`/admin/dashboard/summary${suffix}`, { auth: true });
   },
 
-  // ==================== ADMIN DONORS ====================
   getAdminDonors: (params?: {
     search?: string;
     status?: string;
@@ -463,7 +491,6 @@ export const api = {
       auth: true,
     }),
 
-  // ==================== ADMIN USERS (ANGGOTA 1) ====================
   getAdminUsers: (params?: {
     search?: string;
     role?: string;
@@ -524,7 +551,6 @@ export const api = {
       auth: true,
     }),
 
-  // ==================== ROLES & PERMISSIONS (ANGGOTA 1) ====================
   getRoles: () => request<RoleDetail[]>("/admin/roles", { auth: true }),
 
   getPermissions: () =>
@@ -572,7 +598,6 @@ export const api = {
       auth: true,
     }),
 
-  // ==================== WEBSITE SETTINGS (ANGGOTA 1) ====================
   getSettings: () =>
     request<{ grouped: WebsiteSettingGroup[]; flat: Record<string, string> }>(
       "/admin/settings",
@@ -589,7 +614,6 @@ export const api = {
       }
     ),
 
-  // ==================== ACTIVITY LOGS (ANGGOTA 1) ====================
   getActivityLogs: (params?: {
     search?: string;
     module?: string;
@@ -607,7 +631,6 @@ export const api = {
     return request<ActivityLogItem[]>(`/admin/activity-logs${suffix}`, { auth: true });
   },
 
-  // ==================== ZIS SERVICES ====================
   getAdminZisServices: () =>
     request< (ZisServiceItem & { is_active: boolean; sort_order: number })[] >("/admin/zis-services", { auth: true }),
 
@@ -628,7 +651,6 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
-  // ==================== CAMPAIGNS ====================
   getAdminCampaigns: () => request<AdminCampaignItem[]>("/admin/campaigns", { auth: true }),
 
   createAdminCampaign: (body: {
@@ -637,7 +659,8 @@ export const api = {
     location: string;
     badge?: string;
     image_url?: string;
-    story: string;
+    show_overlay_text?: boolean;
+    story?: string;
     target_amount: number;
     days_left: number;
     is_urgent?: boolean;
@@ -658,7 +681,8 @@ export const api = {
       location: string;
       badge?: string;
       image_url?: string;
-      story: string;
+      show_overlay_text?: boolean;
+      story?: string;
       target_amount: number;
       days_left: number;
       is_urgent?: boolean;
@@ -696,7 +720,6 @@ export const api = {
     });
   },
 
-  // ==================== DONATIONS & VERIFICATION ====================
   getAdminDonations: (params?: { status?: string; zis_type?: string; search?: string }) => {
     const qs = new URLSearchParams();
     if (params?.status) qs.set("status", params.status);
@@ -718,7 +741,6 @@ export const api = {
       auth: true,
     }),
 
-  // ==================== PUBLICATIONS (NEWS, CATEGORIES, GALLERIES) ====================
   getAdminNews: () => request<AdminNewsItem[]>("/admin/news", { auth: true }),
 
   createAdminNews: (body: {
@@ -818,7 +840,6 @@ export const api = {
     });
   },
 
-  // ==================== CONTENT (PROFILES, MEMBERS, BANNERS, STATS) ====================
   getAdminContent: () => request<AdminContentBundle>("/admin/content", { auth: true }),
 
   updateAdminProfileSection: (
@@ -863,15 +884,16 @@ export const api = {
     request<null>(`/admin/content/members/${id}`, { method: "DELETE", auth: true }),
 
   createAdminBanner: (body: {
-    tag: string;
-    title: string;
+    tag?: string;
+    title?: string | null;
     subtitle?: string;
-    cta_text: string;
+    cta_text?: string;
     action_type: "campaign" | "kalkulator" | "url";
     campaign_slug?: string;
     cta_link?: string;
-    bg_gradient: string;
+    bg_gradient?: string;
     image_url?: string | null;
+    show_text?: boolean;
     sort_order: number;
     is_active?: boolean;
   }) =>
@@ -884,15 +906,16 @@ export const api = {
   updateAdminBanner: (
     id: number | string,
     body: {
-      tag: string;
-      title: string;
+      tag?: string;
+      title?: string | null;
       subtitle?: string;
-      cta_text: string;
+      cta_text?: string;
       action_type: "campaign" | "kalkulator" | "url";
       campaign_slug?: string;
       cta_link?: string;
-      bg_gradient: string;
+      bg_gradient?: string;
       image_url?: string | null;
+      show_text?: boolean;
       sort_order: number;
       is_active?: boolean;
     }
@@ -949,7 +972,6 @@ export const api = {
   deleteAdminStatistic: (id: number | string) =>
     request<null>(`/admin/content/statistics/${id}`, { method: "DELETE", auth: true }),
 
-  // ==================== CONTACT MESSAGES ====================
   getAdminContactMessages: (status?: string) => {
     const suffix = status && status !== "all" ? `?status=${encodeURIComponent(status)}` : "";
     return request<ContactMessageItem[]>(`/admin/contact-messages${suffix}`, { auth: true });
@@ -978,7 +1000,6 @@ export const api = {
   deleteAdminContactMessage: (id: number) =>
     request<null>(`/admin/contact-messages/${id}`, { method: "DELETE", auth: true }),
 
-  // ==================== ADMIN FAQ ====================
   getAdminFaqs: (params?: { category?: string; search?: string }) => {
     const query = new URLSearchParams();
     if (params?.category && params.category !== "Semua") {

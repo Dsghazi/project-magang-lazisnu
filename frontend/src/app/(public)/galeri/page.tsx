@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Camera, ExternalLink, Film } from "lucide-react";
+import { Camera, ExternalLink, Film } from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 
 function toYoutubeEmbedUrl(url: string): string | null {
@@ -51,37 +51,34 @@ export default function GaleriPage() {
   const videos = galleryItems.filter((g) => g.type === "video");
 
   return (
-    <div className="flex-1 p-4 pb-24 space-y-4">
-      <div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
-          Publikasi NU Care-LAZISNU Jombang
-        </span>
-        <h2 className="font-heading font-bold text-base text-slate-900">
+    <div className="flex-1 bg-white p-4 pb-24 space-y-4">
+      <div className="pb-3 border-b border-slate-200">
+        <h1 className="font-editorial font-bold text-xl text-slate-900">
           Galeri Foto &amp; Video Penyaluran
-        </h2>
-        <p className="text-xs text-slate-500">
+        </h1>
+        <p className="text-xs text-slate-500 mt-0.5">
           Dokumentasi aksi sosial dan penyaluran ZIS NU Care-LAZISNU Kabupaten Jombang.
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+      <div className="grid grid-cols-2 gap-1 bg-slate-100 p-1 rounded-lg text-xs font-semibold">
         <button
           type="button"
           onClick={() => setTab("photo")}
-          className={`py-2 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer ${
-            tab === "photo" ? "bg-white text-[#006837] shadow-sm" : "text-slate-500"
+          className={`py-2 rounded-md flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+            tab === "photo" ? "bg-white text-nu-green border border-slate-200" : "text-slate-600"
           }`}
         >
-          <Camera className="w-3.5 h-3.5" /> Galeri Foto ({photos.length})
+          <Camera className="w-3.5 h-3.5" strokeWidth={1.9} /> Foto ({photos.length})
         </button>
         <button
           type="button"
           onClick={() => setTab("video")}
-          className={`py-2 rounded-lg flex items-center justify-center gap-1.5 cursor-pointer ${
-            tab === "video" ? "bg-white text-[#006837] shadow-sm" : "text-slate-500"
+          className={`py-2 rounded-md flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+            tab === "video" ? "bg-white text-nu-green border border-slate-200" : "text-slate-600"
           }`}
         >
-          <Film className="w-3.5 h-3.5" /> Galeri Video ({videos.length})
+          <Film className="w-3.5 h-3.5" strokeWidth={1.9} /> Video ({videos.length})
         </button>
       </div>
 
@@ -90,15 +87,14 @@ export default function GaleriPage() {
           {photos.map((item) => (
             <div
               key={item.id}
-              className="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm"
+              className="bg-white rounded-lg overflow-hidden border border-slate-200"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={item.image} alt={item.title} className="w-full h-28 object-cover" />
               <div className="p-2.5">
-                <span className="text-[9px] font-bold text-[#006837] bg-emerald-50 px-1.5 py-0.5 rounded">
+                <span className="text-[10px] font-medium text-nu-green bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
                   {item.category}
                 </span>
-                <p className="text-[11px] font-bold text-slate-800 line-clamp-2 mt-1">
+                <p className="text-xs font-semibold text-slate-800 line-clamp-2 mt-1.5 leading-snug">
                   {item.title}
                 </p>
               </div>
@@ -106,13 +102,13 @@ export default function GaleriPage() {
           ))}
         </div>
       ) : videos.length === 0 ? (
-        <div className="bg-white rounded-2xl p-6 text-center border border-dashed border-slate-200">
-          <Film className="w-8 h-8 text-slate-300 mx-auto mb-2" />
-          <p className="font-heading font-bold text-xs text-slate-700">
+        <div className="bg-slate-50 rounded-lg p-6 text-center border border-dashed border-slate-300">
+          <Film className="w-7 h-7 text-slate-400 mx-auto mb-2" strokeWidth={1.75} />
+          <p className="font-heading font-semibold text-xs text-slate-700">
             Belum ada video kegiatan
           </p>
-          <p className="text-[11px] text-slate-400 mt-1">
-            Video YouTube yang ditambahkan melalui Admin Publikasi akan tampil di sini.
+          <p className="text-[11px] text-slate-500 mt-1">
+            Dokumentasi video kegiatan akan ditampilkan di sini.
           </p>
         </div>
       ) : (
@@ -122,7 +118,7 @@ export default function GaleriPage() {
             return (
               <div
                 key={v.id}
-                className="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm"
+                className="bg-white rounded-lg overflow-hidden border border-slate-200"
               >
                 {embedUrl ? (
                   <div className="aspect-video bg-slate-900">
@@ -138,19 +134,19 @@ export default function GaleriPage() {
                 ) : null}
                 <div className="p-3 space-y-1">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-medium text-nu-green bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">
                       {v.category || "Video"}
                     </span>
                     <a
                       href={v.media_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#006837] hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-nu-green hover:underline"
                     >
-                      YouTube <ExternalLink className="w-3 h-3" />
+                      YouTube <ExternalLink className="w-3 h-3" strokeWidth={1.9} />
                     </a>
                   </div>
-                  <p className="font-heading font-bold text-xs text-slate-900">
+                  <p className="font-heading font-semibold text-xs text-slate-900">
                     {v.title}
                   </p>
                   {v.caption && (

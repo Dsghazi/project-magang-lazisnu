@@ -22,7 +22,6 @@ class AuthController extends BaseApiController
         ]);
 
         try {
-            /** @var User|null $user */
             $user = User::query()
                 ->with('roles.permissions')
                 ->where('email', $validated['email'])
@@ -44,7 +43,6 @@ class AuthController extends BaseApiController
         }
 
         $tokenName = $validated['device_name'] ?? 'admin-web';
-        // Sanctum expiration is disabled for this project; tokens are revoked on logout.
         $token = $user->createToken($tokenName)->plainTextToken;
 
         $user->forceFill(['last_login_at' => now()])->save();
@@ -74,7 +72,6 @@ class AuthController extends BaseApiController
 
     public function me(Request $request): JsonResponse
     {
-        /** @var User $user */
         $user = $request->user()->load('roles.permissions');
 
         return $this->success([
@@ -90,7 +87,6 @@ class AuthController extends BaseApiController
 
     public function logout(Request $request): JsonResponse
     {
-        /** @var User $user */
         $user = $request->user();
 
         ActivityLogger::record(
@@ -109,7 +105,6 @@ class AuthController extends BaseApiController
 
     public function updateProfile(Request $request): JsonResponse
     {
-        /** @var User $user */
         $user = $request->user();
 
         $validated = $request->validate([
@@ -138,7 +133,6 @@ class AuthController extends BaseApiController
 
     public function updatePassword(Request $request): JsonResponse
     {
-        /** @var User $user */
         $user = $request->user();
 
         $validated = $request->validate([

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AlertTriangle, HelpCircle } from "lucide-react";
+import { AlertTriangle, HelpCircle } from "@/components/icons";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 
@@ -40,25 +40,18 @@ export function ConfirmDialog({
       zIndexClass="z-[55]"
     >
       <div className="space-y-5">
-        <div className="flex items-start gap-3.5">
+        <div className="flex items-start gap-3">
           <div
-<<<<<<< Updated upstream
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-              variant === "danger"
-                ? "bg-rose-50 text-rose-600"
-                : "bg-emerald-50 text-[#006837]"
-=======
-            className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border ${
+            className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 border ${
               isDanger
-                ? "bg-rose-50 border-rose-100 text-rose-600"
-                : "bg-emerald-50 border-emerald-100 text-nu-green"
->>>>>>> Stashed changes
+                ? "bg-rose-50 border-rose-200 text-rose-600"
+                : "bg-emerald-50 border-emerald-200 text-nu-green"
             }`}
           >
             {isDanger ? (
-              <AlertTriangle className="w-5 h-5" />
+              <AlertTriangle className="w-5 h-5" strokeWidth={1.9} />
             ) : (
-              <HelpCircle className="w-5 h-5" />
+              <HelpCircle className="w-5 h-5" strokeWidth={1.9} />
             )}
           </div>
           <p className="text-sm text-slate-600 leading-relaxed pt-0.5">

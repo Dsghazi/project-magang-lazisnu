@@ -9,7 +9,7 @@ import {
   Save,
   Shield,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 import { api, ApiError } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/context/ToastContext";
@@ -48,14 +48,12 @@ function RolesContent() {
   const [loading, setLoading] = useState(true);
   const [savingMatrix, setSavingMatrix] = useState(false);
 
-  // Role modal
   const [modalOpen, setModalOpen] = useState(false);
   const [editingRole, setEditingRole] = useState<RoleDetail | null>(null);
   const [roleName, setRoleName] = useState("");
   const [roleDescription, setRoleDescription] = useState("");
   const [savingRole, setSavingRole] = useState(false);
 
-  // Delete dialog
   const [deletingRole, setDeletingRole] = useState<RoleDetail | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -214,7 +212,7 @@ function RolesContent() {
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Role &amp; Permission (RBAC)
           </h2>
           <p className="text-xs text-slate-500">
@@ -233,7 +231,6 @@ function RolesContent() {
         <div className="h-64 rounded-2xl bg-white border border-slate-200 animate-pulse" />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Left: Roles List */}
           <div className="lg:col-span-4 space-y-2.5">
             {roles.map((role) => {
               const active = role.id === selectedRoleId;
@@ -243,7 +240,7 @@ function RolesContent() {
                   onClick={() => handleSelectRole(role)}
                   className={`p-4 rounded-2xl border transition cursor-pointer ${
                     active
-                      ? "bg-white border-[#006837] ring-2 ring-emerald-600/15 shadow-sm"
+                      ? "bg-white border-nu-green ring-2 ring-emerald-600/15 shadow-sm"
                       : "bg-white border-slate-200/80 hover:border-emerald-300"
                   }`}
                 >
@@ -252,8 +249,8 @@ function RolesContent() {
                       <div
                         className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                           active
-                            ? "bg-[#006837] text-white"
-                            : "bg-emerald-50 text-[#006837]"
+                            ? "bg-nu-green text-white"
+                            : "bg-emerald-50 text-nu-green"
                         }`}
                       >
                         <Shield className="w-4 h-4" />
@@ -289,7 +286,7 @@ function RolesContent() {
                         <button
                           type="button"
                           onClick={() => openEditModal(role)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-[#006837] hover:bg-emerald-50 cursor-pointer"
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-nu-green hover:bg-emerald-50 cursor-pointer"
                           title="Edit Role"
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -312,12 +309,11 @@ function RolesContent() {
             })}
           </div>
 
-          {/* Right: Permission Matrix */}
           <Card className="lg:col-span-8">
             <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <CardTitle>
-                  Matriks Hak Akses — {selectedRole?.name || "Pilih Role"}
+                  Matriks Hak Akses - {selectedRole?.name || "Pilih Role"}
                 </CardTitle>
                 <CardDescription>
                   {isSuperAdminRole
@@ -341,7 +337,7 @@ function RolesContent() {
             <CardContent className="space-y-4">
               {isSuperAdminRole && (
                 <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center gap-2">
-                  <Lock className="w-4 h-4 shrink-0 text-[#006837]" />
+                  <Lock className="w-4 h-4 shrink-0 text-nu-green" />
                   <span>
                     Role <strong>Super Admin</strong> dikunci agar sistem selalu memiliki
                     administrator utama dengan akses penuh.
@@ -375,7 +371,7 @@ function RolesContent() {
                           <button
                             type="button"
                             onClick={() => toggleModuleAll(group)}
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#006837] hover:underline cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-nu-green hover:underline cursor-pointer"
                           >
                             <CheckSquare className="w-3.5 h-3.5" />
                             {allChecked ? "Hapus Semua" : "Pilih Semua"}
@@ -403,11 +399,11 @@ function RolesContent() {
                                 checked={checked}
                                 disabled={isSuperAdminRole || !hasPermission("roles.update")}
                                 onChange={() => togglePermission(perm.id)}
-                                className="mt-0.5 accent-[#006837]"
+                                className="mt-0.5 accent-nu-green"
                               />
                               <div className="min-w-0">
                                 <p className="font-semibold text-slate-900">{perm.name}</p>
-                                <p className="font-mono text-[10px] text-[#006837]">
+                                <p className="font-mono text-[10px] text-nu-green">
                                   {perm.slug}
                                 </p>
                                 {perm.description && (
@@ -429,7 +425,6 @@ function RolesContent() {
         </div>
       )}
 
-      {/* Create / Edit Role Modal */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}

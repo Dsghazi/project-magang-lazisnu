@@ -19,6 +19,8 @@ class Donation extends Model
         'donor_whatsapp',
         'donor_email',
         'amount',
+        'base_amount',
+        'unique_code',
         'payment_method',
         'payment_method_name',
         'payment_proof_url',
@@ -39,6 +41,8 @@ class Donation extends Model
         return [
             'is_anonymous' => 'boolean',
             'amount' => 'integer',
+            'base_amount' => 'integer',
+            'unique_code' => 'integer',
             'aamiin_count' => 'integer',
             'verified_at' => 'datetime',
             'payment_confirmed_at' => 'datetime',

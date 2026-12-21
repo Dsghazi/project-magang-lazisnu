@@ -22,6 +22,7 @@ class DonorController extends BaseApiController
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%")
                     ->orWhere('phone', 'like', "%{$search}%")
+                    ->orWhere('npwz', 'like', "%{$search}%")
                     ->orWhere('address', 'like', "%{$search}%");
             });
         }
@@ -141,6 +142,8 @@ class DonorController extends BaseApiController
                 'donor_whatsapp' => $d->donor_whatsapp,
                 'donor_email' => $d->donor_email,
                 'amount' => $d->amount,
+                'base_amount' => $d->base_amount ?? $d->amount,
+                'unique_code' => (int) ($d->unique_code ?? 0),
                 'payment_method' => $d->payment_method,
                 'payment_method_name' => $d->payment_method_name,
                 'payment_proof_url' => $d->payment_proof_url,
@@ -207,12 +210,9 @@ class DonorController extends BaseApiController
             'name' => $donor->name,
             'email' => $isAutoEmail ? null : $donor->email,
             'phone' => $donor->phone,
-<<<<<<< Updated upstream
-=======
             'avatar_url' => $donor->avatarUrl(),
             'npwz' => $donor->npwz,
             'npwz_registered_at' => $donor->npwz_registered_at?->toISOString(),
->>>>>>> Stashed changes
             'address' => $donor->address,
             'monthly_donation_amount' => $donor->monthly_donation_amount,
             'is_active' => $donor->is_active,

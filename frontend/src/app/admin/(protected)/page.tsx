@@ -16,11 +16,10 @@ import {
   Mail,
   MessageCircle,
   RefreshCw,
-  ShieldCheck,
   TrendingUp,
   Users,
   Wallet,
-} from "lucide-react";
+} from "@/components/icons";
 import { api } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import {
@@ -151,50 +150,42 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#0A4D2E] via-[#006837] to-emerald-700 text-white p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider bg-white/15 px-3 py-0.5 rounded-full text-amber-200">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Administrator Portal NU Care-LAZISNU Jombang
-          </span>
-          <h2 className="font-heading text-xl sm:text-2xl font-extrabold">
+          <h2 className="font-editorial text-xl sm:text-2xl font-bold text-slate-900">
             Assalamualaikum, {user?.name || "Administrator"}
           </h2>
-          <p className="text-xs sm:text-sm text-emerald-100 max-w-2xl">
-            Pantau penghimpunan Zakat Fitrah, Zakat Maal, Sedekah, Fidyah, verifikasi bukti
-            pembayaran, program donasi, dan publikasi portal resmi Kabupaten Jombang.
+          <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
+            Ringkasan penghimpunan Zakat Fitrah, Zakat Maal, Sedekah, Fidyah, verifikasi
+            pembayaran, dan program donasi NU Care-LAZISNU Kabupaten Jombang.
           </p>
         </div>
         <Button
-          variant="secondary"
+          variant="outline"
           size="sm"
           onClick={() => void loadSummary()}
           loading={loading}
-          className="shrink-0"
+          className="shrink-0 self-start sm:self-center"
         >
-          <RefreshCw className="w-4 h-4" />
+          <RefreshCw className="w-4 h-4" strokeWidth={1.9} />
           Segarkan Data
         </Button>
       </div>
 
-      {/* Main KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <Card>
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-medium text-slate-500">
                 Total Penghimpunan Dana
               </span>
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#006837] flex items-center justify-center">
-                <Wallet className="w-5 h-5" />
-              </div>
+              <Wallet className="w-4 h-4 text-nu-green" strokeWidth={1.9} />
             </div>
             <div>
-              <p className="font-heading text-2xl font-extrabold text-slate-900">
+              <p className="font-heading text-2xl font-bold tabular-nums text-slate-900">
                 {formatCompactRupiah(kpis.total_collected)}
               </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[11px] text-slate-500 tabular-nums mt-0.5">
                 {formatRupiah(kpis.total_collected)} ({kpis.collection_progress}% dari target)
               </p>
             </div>
@@ -205,18 +196,16 @@ export default function AdminDashboardPage() {
         <Card>
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-medium text-slate-500">
                 Status Transaksi ZIS
               </span>
-              <div className="w-9 h-9 rounded-xl bg-amber-50 text-[#D97706] flex items-center justify-center">
-                <CheckCircle2 className="w-5 h-5" />
-              </div>
+              <CheckCircle2 className="w-4 h-4 text-nu-green" strokeWidth={1.9} />
             </div>
             <div>
-              <p className="font-heading text-2xl font-extrabold text-slate-900">
+              <p className="font-heading text-2xl font-bold tabular-nums text-slate-900">
                 {kpis.verified_donations} Terverifikasi
               </p>
-              <div className="flex flex-wrap items-center gap-1.5 mt-1">
+              <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
                 <Badge variant={kpis.pending_donations > 0 ? "amber" : "emerald"}>
                   {kpis.pending_donations} Menunggu Verifikasi
                 </Badge>
@@ -233,19 +222,17 @@ export default function AdminDashboardPage() {
         <Card>
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-medium text-slate-500">
                 Program &amp; Donatur
               </span>
-              <div className="w-9 h-9 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
-                <HeartHandshake className="w-5 h-5" />
-              </div>
+              <HeartHandshake className="w-4 h-4 text-nu-green" strokeWidth={1.9} />
             </div>
             <div>
-              <p className="font-heading text-2xl font-extrabold text-slate-900">
+              <p className="font-heading text-2xl font-bold tabular-nums text-slate-900">
                 {kpis.active_campaigns} Program Aktif
               </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
-                {kpis.total_donors.toLocaleString("id-ID")} donatur • {kpis.total_zis_services} layanan ZIS
+              <p className="text-[11px] text-slate-500 tabular-nums mt-0.5">
+                {kpis.total_donors.toLocaleString("id-ID")} donatur · {kpis.total_zis_services} layanan ZIS
               </p>
             </div>
           </CardContent>
@@ -254,20 +241,18 @@ export default function AdminDashboardPage() {
         <Card>
           <CardContent className="space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-medium text-slate-500">
                 Pesan Masuk &amp; Berita
               </span>
-              <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
-                <Mail className="w-5 h-5" />
-              </div>
+              <Mail className="w-4 h-4 text-nu-green" strokeWidth={1.9} />
             </div>
             <div>
-              <p className="font-heading text-2xl font-extrabold text-slate-900">
+              <p className="font-heading text-2xl font-bold tabular-nums text-slate-900">
                 {kpis.unread_messages} Pesan Baru
               </p>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                {kpis.total_news} berita terbit •{" "}
-                <Link href="/admin/settings" className="text-[#006837] font-semibold hover:underline">
+                {kpis.total_news} berita terbit ·{" "}
+                <Link href="/admin/settings" className="text-nu-green font-semibold hover:underline">
                   Buka Kotak Masuk
                 </Link>
               </p>
@@ -276,7 +261,6 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-      {/* ZIS Breakdown Row */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
@@ -287,7 +271,7 @@ export default function AdminDashboardPage() {
           </div>
           <Link
             href="/admin/donations"
-            className="text-xs font-semibold text-[#006837] hover:underline inline-flex items-center gap-0.5"
+            className="text-xs font-semibold text-nu-green hover:underline inline-flex items-center gap-0.5"
           >
             Kelola Transaksi <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
@@ -298,35 +282,34 @@ export default function AdminDashboardPage() {
               <Link
                 key={item.label}
                 href={item.href}
-                className="p-3.5 rounded-2xl border border-slate-200/80 bg-slate-50/70 hover:bg-emerald-50/60 hover:border-emerald-300 transition space-y-1"
+                className="p-3.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-nu-green transition-colors space-y-1"
               >
-                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">
+                <p className="text-xs font-medium text-slate-600">
                   {item.label}
                 </p>
-                <p className="font-heading font-extrabold text-base text-[#006837]">
+                <p className="font-heading font-bold tabular-nums text-base text-nu-green">
                   {formatCompactRupiah(item.value)}
                 </p>
-                <p className="text-[10px] text-slate-400">{formatRupiah(item.value)}</p>
+                <p className="text-[11px] text-slate-500 tabular-nums">{formatRupiah(item.value)}</p>
               </Link>
             ))}
           </div>
         </CardContent>
       </Card>
 
-      {/* Charts Row: Monthly Trend + Category Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-[#006837]" />
+                <TrendingUp className="w-4 h-4 text-nu-green" />
                 Tren Penghimpunan 6 Bulan Terakhir
               </CardTitle>
               <CardDescription>
                 Akumulasi donasi terverifikasi per bulan dari seluruh layanan ZIS &amp; program.
               </CardDescription>
             </div>
-            <Badge variant="emerald">Live Database</Badge>
+            <Badge variant="emerald">6 Bulan Terakhir</Badge>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-6 gap-2 sm:gap-4 items-end h-52 pt-6">
@@ -337,17 +320,17 @@ export default function AdminDashboardPage() {
                     key={m.key}
                     className="flex flex-col items-center h-full justify-end group"
                   >
-                    <span className="text-[10px] font-bold text-[#006837] mb-1.5 text-center leading-tight">
+                    <span className="text-[10px] font-semibold tabular-nums text-nu-green mb-1.5 text-center leading-tight">
                       {formatCompactRupiah(m.total)}
                     </span>
-                    <div className="w-full max-w-[48px] flex-1 flex items-end">
+                    <div className="w-full max-w-[44px] flex-1 flex items-end">
                       <div
-                        className="w-full rounded-t-xl bg-gradient-to-t from-[#006837] to-emerald-500 group-hover:from-[#0A4D2E] group-hover:to-[#006837] transition-all"
+                        className="w-full rounded-t bg-nu-green group-hover:bg-nu-green-dark transition-colors"
                         style={{ height: `${heightPct}%` }}
                         title={`${m.month}: ${formatRupiah(m.total)} (${m.count} transaksi)`}
                       />
                     </div>
-                    <span className="text-[10px] font-semibold text-slate-500 mt-2 text-center">
+                    <span className="text-[10px] font-medium text-slate-500 mt-2 text-center">
                       {m.month}
                     </span>
                   </div>
@@ -367,7 +350,7 @@ export default function AdminDashboardPage() {
               <div key={cat.category} className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-800">{cat.category}</span>
-                  <span className="font-semibold text-[#006837]">{cat.percentage}%</span>
+                  <span className="font-semibold text-nu-green">{cat.percentage}%</span>
                 </div>
                 <ProgressBar value={cat.percentage} size="sm" />
                 <div className="flex justify-between text-[11px] text-slate-500">
@@ -380,17 +363,16 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-      {/* Grafik Pendapatan Per Bulan (12 Bulan) & Per Tahun */}
       <Card>
         <CardHeader className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-[#006837]" />
+              <BarChart3 className="w-4 h-4 text-nu-green" />
               Grafik Pendapatan Donasi &amp; ZIS ({chartMode === "monthly" ? `Bulanan ${selectedYear}` : "Tahunan"})
             </CardTitle>
             <CardDescription>
               Total terverifikasi pada tampilan ini:{" "}
-              <strong className="text-[#006837]">{formatRupiah(periodTotal)}</strong> ({periodCount} transaksi).
+              <strong className="text-nu-green">{formatRupiah(periodTotal)}</strong> ({periodCount} transaksi).
             </CardDescription>
           </div>
 
@@ -401,7 +383,7 @@ export default function AdminDashboardPage() {
                 onClick={() => setChartMode("monthly")}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   chartMode === "monthly"
-                    ? "bg-[#006837] text-white shadow-xs"
+                    ? "bg-nu-green text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -412,7 +394,7 @@ export default function AdminDashboardPage() {
                 onClick={() => setChartMode("yearly")}
                 className={`px-3 py-1.5 rounded-lg font-bold transition cursor-pointer ${
                   chartMode === "yearly"
-                    ? "bg-[#006837] text-white shadow-xs"
+                    ? "bg-nu-green text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -425,7 +407,7 @@ export default function AdminDashboardPage() {
                 value={selectedYear}
                 onChange={(e) => setSelectedYear(Number(e.target.value))}
                 aria-label="Pilih Tahun"
-                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#006837]"
+                className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-nu-green"
               >
                 {availableYears.map((yr) => (
                   <option key={yr} value={yr}>
@@ -439,7 +421,7 @@ export default function AdminDashboardPage() {
               value={selectedZisFilter}
               onChange={(e) => setSelectedZisFilter(e.target.value)}
               aria-label="Filter Jenis Layanan"
-              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#006837]"
+              className="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:border-nu-green"
             >
               <option value="all">Semua Layanan &amp; Program</option>
               <option value="zakat_fitrah">Zakat Fitrah</option>
@@ -462,15 +444,15 @@ export default function AdminDashboardPage() {
                       key={m.key}
                       className="flex flex-col items-center h-full justify-end group"
                     >
-                      <span className="text-[10px] font-bold text-[#006837] mb-1 text-center leading-tight">
+                      <span className="text-[10px] font-bold text-nu-green mb-1 text-center leading-tight">
                         {m.total > 0 ? formatCompactRupiah(m.total) : "-"}
                       </span>
                       <div className="w-full max-w-[38px] flex-1 flex items-end">
                         <div
-                          className={`w-full rounded-t-xl transition-all ${
+                          className={`w-full rounded-t transition-colors ${
                             m.total > 0
-                              ? "bg-gradient-to-t from-[#006837] to-emerald-500 group-hover:from-[#0A4D2E] group-hover:to-[#006837]"
-                              : "bg-slate-200/80"
+                              ? "bg-nu-green group-hover:bg-nu-green-dark"
+                              : "bg-slate-200"
                           }`}
                           style={{ height: `${heightPct}%` }}
                           title={`${m.month} ${selectedYear}: ${formatRupiah(m.total)} (${m.count} transaksi)`}
@@ -499,15 +481,15 @@ export default function AdminDashboardPage() {
                     key={y.year}
                     className="flex flex-col items-center h-full justify-end group"
                   >
-                    <span className="text-xs font-bold text-[#006837] mb-1.5 text-center leading-tight">
+                    <span className="text-xs font-bold text-nu-green mb-1.5 text-center leading-tight">
                       {y.total > 0 ? formatCompactRupiah(y.total) : "Rp 0"}
                     </span>
                     <div className="w-full max-w-[72px] flex-1 flex items-end">
                       <div
-                        className={`w-full rounded-t-2xl transition-all ${
+                        className={`w-full rounded-t transition-colors ${
                           y.total > 0
-                            ? "bg-gradient-to-t from-[#0A4D2E] via-[#006837] to-amber-500/80 group-hover:opacity-90"
-                            : "bg-slate-200/80"
+                            ? "bg-nu-green group-hover:bg-nu-green-dark"
+                            : "bg-slate-200"
                         }`}
                         style={{ height: `${heightPct}%` }}
                         title={`Tahun ${y.year}: ${formatRupiah(y.total)} (${y.count} transaksi)`}
@@ -579,19 +561,17 @@ export default function AdminDashboardPage() {
         </CardContent>
       </Card>
 
-      {/* Analisa Data & Insight Pengelolaan ZIS */}
       {analytics && (
         <div className="space-y-6">
-          {/* 4 Kartu Insight Utama */}
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <Card>
               <CardContent className="space-y-1.5">
                 <p className="text-xs font-semibold text-slate-500">Rasio Verifikasi Transaksi</p>
-                <p className="font-heading text-2xl font-extrabold text-[#006837]">
+                <p className="font-heading text-2xl font-bold tabular-nums text-nu-green">
                   {analytics.conversion_rate}%
                 </p>
-                <p className="text-[11px] text-slate-400">
-                  {kpis.verified_donations} verified • {kpis.pending_donations} pending •{" "}
+                <p className="text-[11px] text-slate-500 tabular-nums">
+                  {kpis.verified_donations} terverifikasi · {kpis.pending_donations} menunggu ·{" "}
                   {kpis.rejected_donations ?? 0} ditolak
                 </p>
               </CardContent>
@@ -599,11 +579,11 @@ export default function AdminDashboardPage() {
 
             <Card>
               <CardContent className="space-y-1.5">
-                <p className="text-xs font-semibold text-slate-500">Rata-rata Nominal Donasi</p>
-                <p className="font-heading text-2xl font-extrabold text-slate-900">
+                <p className="text-xs font-medium text-slate-500">Rata-rata Nominal Donasi</p>
+                <p className="font-heading text-2xl font-bold tabular-nums text-slate-900">
                   {formatCompactRupiah(analytics.average_donation)}
                 </p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-500 tabular-nums">
                   {formatRupiah(analytics.average_donation)} per transaksi
                 </p>
               </CardContent>
@@ -611,11 +591,11 @@ export default function AdminDashboardPage() {
 
             <Card>
               <CardContent className="space-y-1.5">
-                <p className="text-xs font-semibold text-slate-500">Donasi Tunggal Tertinggi</p>
-                <p className="font-heading text-2xl font-extrabold text-[#D97706]">
+                <p className="text-xs font-medium text-slate-500">Donasi Tunggal Tertinggi</p>
+                <p className="font-heading text-2xl font-bold tabular-nums text-cta-amber">
                   {formatCompactRupiah(analytics.highest_donation)}
                 </p>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-slate-500 tabular-nums">
                   {formatRupiah(analytics.highest_donation)}
                 </p>
               </CardContent>
@@ -624,27 +604,26 @@ export default function AdminDashboardPage() {
             <Card>
               <CardContent className="space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold text-slate-500">Donatur Daftar Akun</p>
-                  <Users className="w-4 h-4 text-[#006837]" />
+                  <p className="text-xs font-medium text-slate-500">Donatur Terdaftar</p>
+                  <Users className="w-4 h-4 text-nu-green" strokeWidth={1.9} />
                 </div>
-                <p className="font-heading text-2xl font-extrabold text-slate-900">
+                <p className="font-heading text-2xl font-bold tabular-nums text-slate-900">
                   {(kpis.registered_donors ?? 0).toLocaleString("id-ID")}
                 </p>
-                <p className="text-[11px] text-slate-400">
-                  <Link href="/admin/donors" className="text-[#006837] font-semibold hover:underline">
-                    Kelola Data Donatur →
+                <p className="text-[11px] text-slate-500">
+                  <Link href="/admin/donors" className="text-nu-green font-semibold hover:underline">
+                    Kelola Data Donatur
                   </Link>
                 </p>
               </CardContent>
             </Card>
           </div>
 
-          {/* Metode Pembayaran + Top Donatur */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-[#006837]" />
+                  <CreditCard className="w-4 h-4 text-nu-green" />
                   Performa Metode Pembayaran
                 </CardTitle>
                 <CardDescription>
@@ -661,7 +640,7 @@ export default function AdminDashboardPage() {
                     <div key={pm.method} className="space-y-1.5">
                       <div className="flex items-center justify-between text-xs gap-2">
                         <span className="font-bold text-slate-800 truncate">{pm.name}</span>
-                        <span className="font-semibold text-[#006837] shrink-0">
+                        <span className="font-semibold text-nu-green shrink-0">
                           {pm.share_percent}% ({pm.count} trx)
                         </span>
                       </div>
@@ -678,7 +657,7 @@ export default function AdminDashboardPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Award className="w-4 h-4 text-[#D97706]" />
+                  <Award className="w-4 h-4 text-cta-amber" />
                   Top 5 Donatur Terverifikasi
                 </CardTitle>
                 <CardDescription>
@@ -697,7 +676,7 @@ export default function AdminDashboardPage() {
                       className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100 text-xs"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-7 h-7 rounded-full bg-[#006837] text-white font-heading font-extrabold text-[11px] flex items-center justify-center shrink-0">
+                        <div className="w-7 h-7 rounded-full bg-nu-green text-white font-heading font-semibold tabular-nums text-[11px] flex items-center justify-center shrink-0">
                           #{idx + 1}
                         </div>
                         <div className="min-w-0">
@@ -711,7 +690,7 @@ export default function AdminDashboardPage() {
                           </p>
                         </div>
                       </div>
-                      <p className="font-heading font-extrabold text-[#006837] shrink-0">
+                      <p className="font-heading font-bold tabular-nums text-nu-green shrink-0">
                         {formatRupiah(td.total_amount)}
                       </p>
                     </div>
@@ -721,13 +700,12 @@ export default function AdminDashboardPage() {
             </Card>
           </div>
 
-          {/* Tindak Lanjut Operasional: Kampanye Mendesak & Donatur Rutin */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-[#D97706]" />
+                    <AlertTriangle className="w-4 h-4 text-cta-amber" />
                     Kampanye Butuh Perhatian
                   </CardTitle>
                   <CardDescription>
@@ -736,7 +714,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <Link
                   href="/admin/campaigns"
-                  className="text-xs font-semibold text-[#006837] hover:underline shrink-0"
+                  className="text-xs font-semibold text-nu-green hover:underline shrink-0"
                 >
                   Kelola
                 </Link>
@@ -761,7 +739,7 @@ export default function AdminDashboardPage() {
                         <span>
                           {formatRupiah(c.collected_amount)} / {formatCompactRupiah(c.target_amount)}
                         </span>
-                        <span className="font-bold text-[#D97706]">{c.percentage}%</span>
+                        <span className="font-bold text-cta-amber">{c.percentage}%</span>
                       </div>
                     </div>
                   ))
@@ -773,7 +751,7 @@ export default function AdminDashboardPage() {
               <CardHeader className="flex flex-row items-center justify-between">
                 <div>
                   <CardTitle className="flex items-center gap-2">
-                    <CalendarClock className="w-4 h-4 text-[#006837]" />
+                    <CalendarClock className="w-4 h-4 text-nu-green" />
                     Pengingat Donatur Rutin Bulan Ini
                   </CardTitle>
                   <CardDescription>
@@ -782,7 +760,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <Link
                   href="/admin/donors"
-                  className="text-xs font-semibold text-[#006837] hover:underline shrink-0"
+                  className="text-xs font-semibold text-nu-green hover:underline shrink-0"
                 >
                   Data Donatur
                 </Link>
@@ -804,7 +782,7 @@ export default function AdminDashboardPage() {
                           <p className="font-bold text-slate-900 truncate">{rd.name}</p>
                           <p className="text-[11px] text-slate-500">
                             Komitmen:{" "}
-                            <strong className="text-[#006837]">
+                            <strong className="text-nu-green">
                               {formatRupiah(rd.monthly_donation_amount)}/bln
                             </strong>
                           </p>
@@ -814,7 +792,7 @@ export default function AdminDashboardPage() {
                             href={waUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-[#006837] font-bold text-[11px] px-2.5 py-1.5 rounded-xl shrink-0 transition"
+                            className="inline-flex items-center gap-1 bg-emerald-50 hover:bg-emerald-100 text-nu-green font-bold text-[11px] px-2.5 py-1.5 rounded-xl shrink-0 transition"
                           >
                             <MessageCircle className="w-3.5 h-3.5" />
                             Sapa WA
@@ -832,7 +810,6 @@ export default function AdminDashboardPage() {
         </div>
       )}
 
-      {/* Recent Donations */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
@@ -843,7 +820,7 @@ export default function AdminDashboardPage() {
           </div>
           <Link
             href="/admin/donations"
-            className="text-xs font-semibold text-[#006837] hover:underline inline-flex items-center gap-0.5"
+            className="text-xs font-semibold text-nu-green hover:underline inline-flex items-center gap-0.5"
           >
             Lihat Semua Transaksi <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
@@ -857,7 +834,7 @@ export default function AdminDashboardPage() {
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono font-bold text-[11px] text-[#006837]">
+                    <span className="font-mono font-bold text-[11px] text-nu-green">
                       {d.invoice_number}
                     </span>
                     <Badge
@@ -887,7 +864,7 @@ export default function AdminDashboardPage() {
                   </p>
                 </div>
                 <div className="text-right shrink-0">
-                  <p className="font-heading font-extrabold text-sm text-slate-900">
+                  <p className="font-heading font-bold tabular-nums text-sm text-slate-900">
                     {formatRupiah(d.amount)}
                   </p>
                   <p className="text-[10px] text-slate-400 mt-0.5 inline-flex items-center gap-1">

@@ -1,10 +1,5 @@
 import type { PublicBootstrapData } from "@/types";
 
-/**
- * Data Master Fallback NU Care-LAZISNU Kabupaten Jombang
- * Direkonstruksi dari prototipe tim (project-magang-lazisnu-master/js/data.js).
- * Otomatis digantikan oleh data live dari Laravel REST API (/api/v1/public/bootstrap) saat backend aktif.
- */
 export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
   settings: {
     site_name: "NU Care-LAZISNU Jombang",
@@ -34,9 +29,11 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
       title: "Berbagi Bahagia Idul Yatama 1448 H",
       subtitle: "Santunan bersama 10.000 anak yatim se-Kabupaten Jombang",
       cta_text: "Santuni Sekarang",
-      action_type: "campaign",
+      action_type: "url",
       campaign_slug: "idul-yatama-1448",
-      bg_gradient: "from-[#0A4D2E] via-[#006837] to-emerald-600",
+      cta_link: "/kampanye/idul-yatama-1448",
+      bg_gradient: "from-nu-green-dark to-nu-green",
+      show_text: true,
     },
     {
       id: "b2",
@@ -44,9 +41,11 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
       title: "Tunaikan Zakat Fitrah & Maal Digital",
       subtitle: "Dilengkapi Bukti Setor Zakat (BSZ) resmi dan penyaluran transparan",
       cta_text: "Hitung Zakat",
-      action_type: "kalkulator",
+      action_type: "url",
       campaign_slug: null,
-      bg_gradient: "from-teal-900 via-teal-700 to-emerald-600",
+      cta_link: "/kalkulator",
+      bg_gradient: "from-teal-900 to-teal-700",
+      show_text: true,
     },
     {
       id: "b3",
@@ -54,9 +53,11 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
       title: "Tanggap Darurat Banjir Kesamben",
       subtitle: "Salurkan paket sembako dan logistik darurat untuk warga terdampak",
       cta_text: "Bantu Sekarang",
-      action_type: "campaign",
+      action_type: "url",
       campaign_slug: "banjir-kesamben",
-      bg_gradient: "from-slate-900 via-emerald-900 to-[#006837]",
+      cta_link: "/kampanye/banjir-kesamben",
+      bg_gradient: "from-slate-900 to-nu-green-dark",
+      show_text: true,
     },
   ],
   statistics: [
@@ -115,7 +116,7 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
     {
       id: "idul-yatama-1448",
       slug: "idul-yatama-1448",
-      title: "Gerakan Berbagi Bahagia Idul Yatama 1448 H — 10.000 Yatim Jombang",
+      title: "Santunan 10.000 Yatim Idul Yatama 1448 H",
       category: "Yatim & Dhuafa",
       location: "21 Kecamatan, Kab. Jombang",
       collected: 64500000,
@@ -377,24 +378,45 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
     },
   ],
   organization_members: [
-    {
-      id: 1,
-      name: "H. Didin Ahmad Sholahuddin",
-      position: "Ketua PC LAZISNU Kabupaten Jombang",
-      division: "Pimpinan Cabang",
-    },
-    {
-      id: 2,
-      name: "M. Khoirul Anam",
-      position: "Sekretaris",
-      division: "Kesekretariatan",
-    },
-    {
-      id: 3,
-      name: "Hj. Siti Fatimah",
-      position: "Bendahara",
-      division: "Keuangan & Audit",
-    },
+    { id: 1, name: "Rais Syuriyah PCNU Kabupaten Jombang", position: "Pelindung", division: "Pelindung" },
+    { id: 2, name: "Ketua Tanfidziyah PCNU Kabupaten Jombang", position: "Pelindung", division: "Pelindung" },
+    { id: 3, name: "KH. M. Zaimuddin Widjaya As'ad, S.U.", position: "Penasehat", division: "Penasehat" },
+    { id: 4, name: "Dr. H. Muhajir Ma'shum, S.Pd., M.Ag.", position: "Penasehat", division: "Penasehat" },
+    { id: 5, name: "KH Ahmad Ghozali Fadli, M.Pdi.", position: "Penasehat", division: "Penasehat" },
+    { id: 6, name: "Ahmad Badawi, S.Pd.I.", position: "Penasehat", division: "Penasehat" },
+    { id: 7, name: "H. Agung Wicaksono, ST.", position: "Penasehat", division: "Penasehat" },
+    { id: 8, name: "H. Masrukhin, M.Pd.I.", position: "Pembina", division: "Pembina" },
+    { id: 9, name: "Muhammad Miftahus Saidin, M.Pd.", position: "Pembina", division: "Pembina" },
+    { id: 10, name: "M. Zakki Abd Shomad, S.TH.", position: "Pembina", division: "Pembina" },
+    { id: 11, name: "Ahmad Suhaib, S.E.", position: "Pembina", division: "Pembina" },
+    { id: 12, name: "Hj. Eka Susanti", position: "Ketua", division: "Pengurus Harian Inti" },
+    { id: 13, name: "Muhammad Fatih Surur", position: "Wakil Ketua", division: "Pengurus Harian Inti" },
+    { id: 14, name: "Hj. Tatiek Faricha", position: "Wakil Ketua", division: "Pengurus Harian Inti" },
+    { id: 15, name: "Nasrulloh Fakhrudin AA, M.Pd.", position: "Sekretaris", division: "Pengurus Harian Inti" },
+    { id: 16, name: "Ninik Khoirunnisa", position: "Wakil Sekretaris", division: "Pengurus Harian Inti" },
+    { id: 17, name: "Muhammad Nabil Ali, M.H.", position: "Wakil Sekretaris", division: "Pengurus Harian Inti" },
+    { id: 18, name: "Rahma Vera Windyaningrum, M.Pd.", position: "Bendahara", division: "Pengurus Harian Inti" },
+    { id: 19, name: "Arif Rohmatus Salam, SE., MM., C.LM.", position: "Wakil Bendahara", division: "Pengurus Harian Inti" },
+    { id: 20, name: "Risha Damayanti", position: "Wakil Bendahara", division: "Pengurus Harian Inti" },
+    { id: 21, name: "Luluk Mu'rifah, S.Pd., S.Sos.", position: "Koordinator", division: "Bidang Kesekretariatan & Database" },
+    { id: 22, name: "Rohmatul Ainiyah, S.Keb.", position: "Anggota", division: "Bidang Kesekretariatan & Database" },
+    { id: 23, name: "Nur Kholifah", position: "Anggota", division: "Bidang Kesekretariatan & Database" },
+    { id: 24, name: "Edy Musyadad", position: "Koordinator", division: "Bidang Fundraising & Kerjasama" },
+    { id: 25, name: "Mazidatul Faizah, M.Si.", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
+    { id: 26, name: "Ema Rahmawati, S.Fil., M.A.", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
+    { id: 27, name: "Riyadi Saputra", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
+    { id: 28, name: "M. Sholeh", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
+    { id: 29, name: "Nur Zakiyah, M.Pd.I.", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
+    { id: 30, name: "Ahmad Farhan", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
+    { id: 31, name: "Moh Ali", position: "Anggota", division: "Bidang Fundraising & Kerjasama" },
+    { id: 32, name: "Muhammad Dzulkhoiri, S.Pd., M.Pd.I.", position: "Koordinator", division: "Bidang Pendistribusian dan Pendayagunaan" },
+    { id: 33, name: "Muhammad Nur Hidayat", position: "Anggota", division: "Bidang Pendistribusian dan Pendayagunaan" },
+    { id: 34, name: "Sa'dulloh", position: "Anggota", division: "Bidang Pendistribusian dan Pendayagunaan" },
+    { id: 35, name: "Sakroni", position: "Anggota", division: "Bidang Pendistribusian dan Pendayagunaan" },
+    { id: 36, name: "Sadad Al Aziz, S.Hum.", position: "Koordinator", division: "Bidang Humas dan Komunikasi Publik" },
+    { id: 37, name: "Masruroh", position: "Anggota", division: "Bidang Humas dan Komunikasi Publik" },
+    { id: 38, name: "Nur Rohman Jaddab", position: "Anggota", division: "Bidang Humas dan Komunikasi Publik" },
+    { id: 39, name: "Aznawi, S.Ag.", position: "Anggota", division: "Bidang Humas dan Komunikasi Publik" },
   ],
   faqs: [
     {

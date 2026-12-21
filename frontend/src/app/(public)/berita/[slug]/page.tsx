@@ -1,51 +1,83 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Calendar } from "lucide-react";
+import { ArrowLeft, Calendar, Share2 } from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
+import {
+  resolvePublicShareUrl,
+  SocialShareModal,
+} from "@/components/public/SocialShareSheet";
 
 export default function BeritaDetailPage() {
   const params = useParams<{ slug: string }>();
   const { data } = usePublicData();
+  const [shareOpen, setShareOpen] = useState(false);
   const article = data.news.find((n) => n.slug === params.slug) || data.news[0];
 
-  return (
-    <div className="flex-1 p-4 space-y-4">
-      <Link
-        href="/kabar"
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#006837] hover:underline"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        Kembali ke Kabar
-      </Link>
+  const shareUrl = resolvePublicShareUrl(
+    `/berita/${encodeURIComponent(article.slug)}`,
+    data.settings.website_domain
+  );
+  const shareText = `${article.title} - Kabar NU Care-LAZISNU Kabupaten Jombang:`;
 
-      <article className="bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-sm">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={article.image}
-          alt={article.title}
-          className="w-full h-48 object-cover bg-slate-200"
-        />
-        <div className="p-4 space-y-3">
-          <div className="flex items-center gap-2 text-[11px] text-slate-400">
-            <span className="font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded">
+  return (
+    <div className="flex-1 bg-white p-4 space-y-4">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+        <Link
+          href="/kabar"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-nu-green hover:underline"
+        >
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.9} />
+          <span>Kembali ke Kabar</span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setShareOpen(true)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer transition-colors"
+        >
+          <Share2 className="w-3.5 h-3.5 text-nu-green" strokeWidth={1.9} />
+          <span>Bagikan</span>
+        </button>
+      </div>
+
+      <article className="space-y-4">
+        <div className="space-y-2.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <span className="font-semibold text-nu-green bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
               {article.category}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Calendar className="w-3.5 h-3.5" />
+              <Calendar className="w-3.5 h-3.5 text-nu-green" strokeWidth={1.9} />
               {article.date}
             </span>
           </div>
-          <h1 className="font-heading font-extrabold text-base text-slate-900 leading-snug">
+          <h1 className="font-editorial font-bold text-xl sm:text-2xl text-slate-900 leading-snug">
             {article.title}
           </h1>
-          <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
-            {article.content || article.summary}
-          </p>
+        </div>
+
+        <div className="rounded-lg overflow-hidden border border-slate-200 bg-slate-100">
+          <img
+            src={article.image}
+            alt={article.title}
+            className="w-full h-52 object-cover"
+          />
+        </div>
+
+        <div className="text-sm text-slate-700 leading-7 whitespace-pre-line">
+          {article.content || article.summary}
         </div>
       </article>
+
+      <SocialShareModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title={article.title}
+        text={shareText}
+        url={shareUrl}
+      />
     </div>
   );
 }

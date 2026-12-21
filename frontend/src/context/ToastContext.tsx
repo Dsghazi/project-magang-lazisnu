@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useState } from "react";
-import { CheckCircle2, AlertCircle, Info, X } from "lucide-react";
+import { CheckCircle2, AlertCircle, Info, X } from "@/components/icons";
 
 type ToastVariant = "default" | "success" | "error" | "info";
 
@@ -25,7 +25,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     setToasts((prev) => [...prev.slice(-2), { id, message, variant }]);
     setTimeout(() => {
       setToasts((prev) => prev.filter((item) => item.id !== id));
-    }, 3200);
+    }, 3400);
   }, []);
 
   const dismiss = useCallback((id: number) => {
@@ -42,26 +42,27 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-center gap-2.5 text-xs font-medium px-4 py-2.5 rounded-full shadow-lg border animate-slide-up ${
+            className={`pointer-events-auto flex items-center gap-2.5 text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-md border animate-slide-up ${
               toast.variant === "success"
-                ? "bg-[#006837] text-white border-emerald-700"
+                ? "bg-nu-green text-white border-nu-green-dark"
                 : toast.variant === "error"
-                ? "bg-rose-600 text-white border-rose-700"
+                ? "bg-rose-700 text-white border-rose-800"
                 : toast.variant === "info"
-                ? "bg-sky-700 text-white border-sky-800"
+                ? "bg-slate-800 text-white border-slate-700"
                 : "bg-slate-900 text-white border-slate-800"
             }`}
           >
-            {toast.variant === "success" && <CheckCircle2 className="w-4 h-4 shrink-0" />}
-            {toast.variant === "error" && <AlertCircle className="w-4 h-4 shrink-0" />}
-            {toast.variant === "info" && <Info className="w-4 h-4 shrink-0" />}
+            {toast.variant === "success" && <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={2} />}
+            {toast.variant === "error" && <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={2} />}
+            {toast.variant === "info" && <Info className="w-4 h-4 shrink-0" strokeWidth={2} />}
             <span>{toast.message}</span>
             <button
+              type="button"
               onClick={() => dismiss(toast.id)}
-              className="opacity-70 hover:opacity-100 ml-1"
+              className="opacity-75 hover:opacity-100 ml-1 cursor-pointer"
               aria-label="Tutup notifikasi"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-3.5 h-3.5" strokeWidth={2} />
             </button>
           </div>
         ))}

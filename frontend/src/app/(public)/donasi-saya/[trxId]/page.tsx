@@ -8,21 +8,27 @@ import {
   Ban,
   Check,
   CheckCircle2,
+  Clock,
   Copy,
   FileCheck2,
   Loader2,
   MessageCircle,
   ReceiptText,
+  Share2,
   Trash2,
   Upload,
   XCircle,
-} from "lucide-react";
+} from "@/components/icons";
 import { CancelDonationModal } from "@/components/public/CancelDonationModal";
+import {
+  resolvePublicShareUrl,
+  SocialShareModal,
+} from "@/components/public/SocialShareSheet";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
 import { api } from "@/lib/api";
 import { getDonationUiStatus } from "@/lib/donationStatus";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, normalizeStorageUrl } from "@/lib/format";
 import type { LocalDonationRecord } from "@/types";
 
 function DonationDetailContent() {
@@ -52,12 +58,17 @@ function DonationDetailContent() {
   const [proofNote, setProofNote] = useState<string>("");
   const [submittingProof, setSubmittingProof] = useState<boolean>(false);
   const [cancelModalOpen, setCancelModalOpen] = useState<boolean>(false);
+  const [shareOpen, setShareOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (!trxId) return;
     let cancelled = false;
     const accessKey = new URLSearchParams(window.location.search).get("access_key");
-    setDonationAccessKey(accessKey);
+    Promise.resolve().then(() => {
+      if (!cancelled) {
+        setDonationAccessKey(accessKey);
+      }
+    });
     api
       .getPublicDonation(trxId, accessKey || undefined)
       .then((res) => {
@@ -71,7 +82,10 @@ function DonationDetailContent() {
             zisServiceName: res.data.zis_service_name ?? null,
             donorSalutation: res.data.donor_salutation ?? null,
             amount: res.data.amount,
+            baseAmount: res.data.base_amount ?? res.data.amount,
+            uniqueCode: res.data.unique_code ?? 0,
             donorName: res.data.donor_name,
+            donorNpwz: res.data.donor_npwz ?? null,
             donorEmail: res.data.donor_email ?? null,
             methodId: res.data.method_id,
             methodName: res.data.method_name,
@@ -89,7 +103,6 @@ function DonationDetailContent() {
         }
       })
       .catch(() => {
-        // Keep local fallback when API is offline or transaction is local-only
       })
       .finally(() => {
         if (!cancelled) setResolvedTrxId(trxId);
@@ -151,7 +164,6 @@ function DonationDetailContent() {
         accessKey: donationAccessKey,
       });
 
-      // Reload the saved server record; never display a local-only proof as if uploaded.
       const latest = await api.getPublicDonation(record.trxId, donationAccessKey || undefined);
       setRemoteRecord({
         trxId: latest.data.trx_id,
@@ -162,7 +174,10 @@ function DonationDetailContent() {
         zisServiceName: latest.data.zis_service_name ?? null,
         donorSalutation: latest.data.donor_salutation ?? null,
         amount: latest.data.amount,
+        baseAmount: latest.data.base_amount ?? latest.data.amount,
+        uniqueCode: latest.data.unique_code ?? 0,
         donorName: latest.data.donor_name,
+        donorNpwz: latest.data.donor_npwz ?? null,
         donorEmail: latest.data.donor_email ?? null,
         methodId: latest.data.method_id,
         methodName: latest.data.method_name,
@@ -194,7 +209,7 @@ function DonationDetailContent() {
   if (!record && loadingRemote) {
     return (
       <div className="flex-1 p-6 flex items-center justify-center text-xs text-slate-500 gap-2">
-        <Loader2 className="w-4 h-4 animate-spin text-[#006837]" />
+        <Loader2 className="w-4 h-4 animate-spin text-nu-green" />
         Memuat detail transaksi ZIS...
       </div>
     );
@@ -212,7 +227,7 @@ function DonationDetailContent() {
           </p>
           <Link
             href="/donasi-saya"
-            className="inline-block bg-[#006837] text-white text-xs font-bold px-4 py-2.5 rounded-xl"
+            className="inline-block bg-nu-green text-white text-xs font-bold px-4 py-2.5 rounded-xl"
           >
             Kembali ke Donasi Saya
           </Link>
@@ -239,43 +254,67 @@ function DonationDetailContent() {
       ? record.donorName
       : `${record.donorSalutation} ${record.donorName}`;
 
+  const uniqueCode = Number(record.uniqueCode || 0);
+  const isQrisPayment =
+    record.methodId === "qris" ||
+    record.methodName.toLowerCase().includes("qris") ||
+    Boolean(matchedMethod?.qr_image);
+  const baseAmount =
+    record.baseAmount && record.baseAmount > 0
+      ? record.baseAmount
+      : Math.max(0, record.amount - uniqueCode);
+  const displayNpwz = record.donorNpwz || donorAccount?.npwz || null;
+  const formattedTotalStr = formatRupiah(record.amount);
+  const hasHighlightedDigits = uniqueCode > 0 && formattedTotalStr.length > 3;
+  const totalPrefix = hasHighlightedDigits ? formattedTotalStr.slice(0, -3) : formattedTotalStr;
+  const totalSuffix = hasHighlightedDigits ? formattedTotalStr.slice(-3) : "";
+
+  const shareUrl = resolvePublicShareUrl(
+    record.campaignSlug ? `/kampanye/${encodeURIComponent(record.campaignSlug)}` : "/",
+    data.settings.website_domain
+  );
+  const shareText = `Alhamdulillah saya baru saja berpartisipasi dalam "${record.zisServiceName || record.campaignTitle}" melalui NU Care-LAZISNU Kabupaten Jombang. Mari ikut menebar kebaikan bersama:`;
+
   return (
-    <div className="flex-1 p-4 pb-28 space-y-4">
-      {/* Header */}
+    <div className="flex-1 bg-surface p-4 pb-28 space-y-4">
       <div className="flex items-center gap-2.5">
         <Link
           href="/donasi-saya"
-          className="p-1.5 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50"
+          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition-colors"
           aria-label="Kembali ke Donasi Saya"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.9} />
         </Link>
         <div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
-            {isCancelled
-              ? "Detail Transaksi Dibatalkan"
-              : "Instruksi & Konfirmasi Pembayaran"}
-          </span>
-          <h2 className="font-heading font-extrabold text-base text-slate-900 leading-tight">
+          <p className="text-xs font-medium text-slate-500">
+            {isCancelled ? "Detail Transaksi" : "Instruksi Pembayaran"}
+          </p>
+          <h2 className="font-heading font-bold text-lg text-slate-900 leading-tight">
             {record.trxId}
           </h2>
         </div>
       </div>
 
-      {/* Status Card */}
+      {isPending && (
+        <div className="flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-xs text-amber-950">
+          <Clock className="w-4 h-4 text-cta-amber shrink-0" strokeWidth={2.2} />
+          <span>
+            Selesaikan pembayaran dalam <strong>24 jam</strong> agar donasi segera diverifikasi.
+          </span>
+        </div>
+      )}
+
       <div
-        className={`text-white rounded-2xl p-4 shadow-sm space-y-2 ${
-          isCancelled
-            ? "bg-gradient-to-br from-slate-700 to-slate-800"
-            : "bg-gradient-to-br from-[#0A4D2E] to-[#006837]"
+        className={`text-white rounded-xl p-4 sm:p-5 border space-y-2 ${
+          isCancelled ? "bg-slate-700 border-slate-800" : "bg-nu-green border-nu-green-dark"
         }`}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold text-emerald-100">
+          <span className="text-xs font-semibold text-emerald-100">
             {record.zisServiceName || record.campaignTitle}
           </span>
           <span
-            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
               isCancelled
                 ? "bg-rose-500/25 text-rose-100 border border-rose-300/40"
                 : isProofConfirmed
@@ -291,18 +330,34 @@ function DonationDetailContent() {
           </span>
         </div>
         <p
-          className={`font-heading text-2xl font-extrabold ${
+          className={`font-heading text-2xl sm:text-3xl font-bold tabular-nums tracking-tight ${
             isCancelled ? "line-through opacity-75" : ""
           }`}
         >
-          {formatRupiah(record.amount)}
+          {hasHighlightedDigits ? (
+            <>
+              {totalPrefix}
+              <span className="bg-amber-400 text-slate-950 px-1.5 py-0.5 rounded-lg ml-0.5">
+                {totalSuffix}
+              </span>
+            </>
+          ) : (
+            formattedTotalStr
+          )}
         </p>
-        <p className="text-[11px] text-emerald-100">
+        {uniqueCode > 0 && !isCancelled && (
+          <p className="text-xs font-medium text-emerald-100">
+            Termasuk infak operasional <strong className="text-emerald-200 tabular-nums">+ Rp {uniqueCode}</strong> untuk mempermudah verifikasi transaksi Anda.
+          </p>
+        )}
+        <p className="text-xs text-emerald-100 leading-relaxed">
           {isCancelled
             ? record.cancelReason
               ? `Transaksi dibatalkan (${record.cancelReason}). Tidak ada pembayaran yang perlu diselesaikan.`
               : "Transaksi ini telah dibatalkan. Tidak ada tagihan pembayaran yang perlu diselesaikan."
-            : "Silakan selesaikan pembayaran sesuai instruksi di bawah, lalu kirim konfirmasi bukti transfer."}
+            : isQrisPayment
+              ? "Scan QRIS, lalu masukkan nominal pembayaran persis seperti total di atas (termasuk infak operasional), kemudian kirim bukti pembayaran."
+              : "Silakan transfer tepat sesuai nominal di atas (termasuk infak operasional), lalu kirim bukti pembayaran."}
         </p>
       </div>
 
@@ -326,7 +381,7 @@ function DonationDetailContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             <Link
               href="/"
-              className="w-full py-2.5 px-3 rounded-xl bg-[#006837] hover:bg-[#0A4D2E] text-white font-bold text-xs text-center transition"
+              className="w-full py-2.5 px-3 rounded-xl bg-nu-green hover:bg-nu-green-dark text-white font-bold text-xs text-center transition"
             >
               Buat Donasi Baru
             </Link>
@@ -347,8 +402,7 @@ function DonationDetailContent() {
         </div>
       ) : (
         <>
-          {/* 1. Instruksi Pembayaran */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+          <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
             <h3 className="font-heading font-bold text-sm text-slate-900">
               Detail Instruksi Pembayaran
             </h3>
@@ -357,7 +411,7 @@ function DonationDetailContent() {
               <div>
                 <p className="text-[11px] text-slate-500">Metode / Rekening Tujuan</p>
                 <p className="font-bold text-slate-900 mt-0.5">{record.methodName}</p>
-                <p className="text-[11px] text-[#006837] font-semibold">
+                <p className="text-[11px] text-nu-green font-semibold">
                   a.n. NU Care-LAZISNU Kabupaten Jombang
                 </p>
               </div>
@@ -370,21 +424,25 @@ function DonationDetailContent() {
                     Scan Foto QRIS Resmi di Bawah Ini
                   </p>
                   <div className="bg-white rounded-2xl p-2.5 inline-block border border-slate-200 shadow-xs">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={matchedMethod?.qr_image || "/images/qris-lazisnu-jombang.svg"}
                       alt="Foto QRIS NU Care-LAZISNU Kabupaten Jombang"
                       className="w-56 max-w-full h-auto mx-auto rounded-lg"
                     />
                   </div>
+                  {uniqueCode > 0 && (
+                    <p className="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950 leading-relaxed">
+                      Setelah memindai QRIS, masukkan nominal <strong>{formatRupiah(record.amount)}</strong> secara tepat pada aplikasi pembayaran. Jangan membulatkan atau mengubah 3 digit terakhir ({totalSuffix}).
+                    </p>
+                  )}
                   <div>
                     <a
                       href={matchedMethod?.qr_image || "/images/qris-lazisnu-jombang.svg"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[11px] font-bold text-[#006837] hover:underline"
+                      className="text-[11px] font-bold text-nu-green hover:underline"
                     >
-                      Buka / Simpan Foto QRIS →
+                      Buka / Simpan Foto QRIS
                     </a>
                   </div>
                 </div>
@@ -392,7 +450,7 @@ function DonationDetailContent() {
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
                   <div>
                     <p className="text-[11px] text-slate-500">Nomor Rekening Tujuan</p>
-                    <p className="font-mono font-extrabold text-sm text-slate-900 mt-0.5">
+                    <p className="font-mono font-bold tabular-nums text-sm text-slate-900 mt-0.5">
                       {paymentCode}
                     </p>
                   </div>
@@ -403,7 +461,7 @@ function DonationDetailContent() {
                   >
                     {copiedKey === "code" ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-[#006837]" /> Tersalin
+                        <Check className="w-3.5 h-3.5 text-nu-green" /> Tersalin
                       </>
                     ) : (
                       <>
@@ -414,28 +472,60 @@ function DonationDetailContent() {
                 </div>
               )}
 
-              <div className="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
-                <div>
-                  <p className="text-[11px] text-slate-500">Nominal Pembayaran</p>
-                  <p className="font-heading font-extrabold text-sm text-[#006837] mt-0.5">
-                    {formatRupiah(record.amount)}
-                  </p>
+              <div className="pt-2.5 border-t border-slate-200 space-y-2">
+                {uniqueCode > 0 && (
+                  <div className="space-y-1 text-xs text-slate-600">
+                    <div className="flex justify-between">
+                      <span>Nominal Donasi</span>
+                      <span className="font-semibold text-slate-800">{formatRupiah(baseAmount)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span>Infak Operasional</span>
+                      <span className="font-bold tabular-nums text-emerald-700">+ Rp {uniqueCode}</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <div>
+                    <p className="text-[11px] text-slate-500">Total Pembayaran (Tepat)</p>
+                    <p className="font-heading font-bold tabular-nums text-base text-nu-green mt-0.5">
+                      {hasHighlightedDigits ? (
+                        <>
+                          {totalPrefix}
+                          <span className="bg-amber-200 text-slate-950 px-1 rounded">
+                            {totalSuffix}
+                          </span>
+                        </>
+                      ) : (
+                        formattedTotalStr
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => copyText(String(record.amount), "amount")}
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-xs font-bold text-slate-800 cursor-pointer"
+                  >
+                    {copiedKey === "amount" ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-nu-green" /> Tersalin
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" /> Salin Nominal
+                      </>
+                    )}
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => copyText(String(record.amount), "amount")}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-[11px] font-bold text-slate-700 cursor-pointer"
-                >
-                  {copiedKey === "amount" ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-[#006837]" /> Tersalin
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" /> Salin Nominal
-                    </>
-                  )}
-                </button>
+
+                {uniqueCode > 0 && (
+                  <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-950 leading-relaxed">
+                    <strong>Penting:</strong> Mohon transfer tepat hingga 3 digit terakhir (
+                    <strong>{totalSuffix}</strong>) agar verifikasi lebih cepat. Tambahan infak operasional
+                    tersebut turut disalurkan untuk mendukung operasional dan program kebaikan lembaga.
+                  </div>
+                )}
               </div>
             </div>
 
@@ -443,7 +533,7 @@ function DonationDetailContent() {
               href={`https://wa.me/${waNumber}?text=${waText}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-[#006837] text-[#006837] hover:bg-emerald-50 font-bold text-xs transition"
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-nu-green text-nu-green hover:bg-emerald-50 font-bold text-xs transition"
             >
               <MessageCircle className="w-4 h-4" />
               Hubungi Layanan Konfirmasi WhatsApp
@@ -461,15 +551,14 @@ function DonationDetailContent() {
             )}
           </div>
 
-          {/* 2. Konfirmasi Pembayaran (Unggah Bukti Transfer) */}
-          <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+          <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                <FileCheck2 className="w-4 h-4 text-[#006837]" />
+                <FileCheck2 className="w-4 h-4 text-nu-green" />
                 Konfirmasi Pembayaran
               </h3>
               {isProofConfirmed && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-nu-green bg-emerald-50 px-2 py-0.5 rounded-full">
                   <CheckCircle2 className="w-3 h-3" /> Terkirim
                 </span>
               )}
@@ -477,7 +566,7 @@ function DonationDetailContent() {
 
             {isProofConfirmed && (
               <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1.5">
-                <p className="font-bold text-[#006837]">
+                <p className="font-bold text-nu-green">
                   Terima kasih, konfirmasi pembayaran Anda sudah kami terima.
                 </p>
                 {record.paymentProofNote && (
@@ -486,16 +575,28 @@ function DonationDetailContent() {
                   </p>
                 )}
                 {record.paymentProofUrl &&
-                  !record.paymentProofUrl.startsWith("local-file:") && (
-                    <a
-                      href={record.paymentProofUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-block font-semibold text-[#006837] underline"
-                    >
-                      Lihat Bukti Transfer Terunggah →
-                    </a>
-                  )}
+                  !record.paymentProofUrl.startsWith("local-file:") && (() => {
+                    const resolvedProofUrl = normalizeStorageUrl(record.paymentProofUrl);
+                    return (
+                      <div className="space-y-1.5">
+                        {/\.(jpg|jpeg|png|webp)$/i.test(resolvedProofUrl) && (
+                          <img
+                            src={resolvedProofUrl}
+                            alt="Bukti transfer terunggah"
+                            className="max-h-52 rounded-xl border border-emerald-200 object-contain bg-white"
+                          />
+                        )}
+                        <a
+                          href={resolvedProofUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-block font-semibold text-nu-green underline"
+                        >
+                          Lihat Bukti Transfer Terunggah
+                        </a>
+                      </div>
+                    );
+                  })()}
                 {record.paymentProofUrl &&
                   record.paymentProofUrl.startsWith("local-file:") && (
                     <p className="text-[11px] text-slate-600">
@@ -510,8 +611,8 @@ function DonationDetailContent() {
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Unggah Bukti Transfer (JPG, PNG, WEBP, atau PDF)
                 </label>
-                <label className="flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-slate-300 hover:border-[#006837] rounded-xl p-4 text-center cursor-pointer bg-slate-50/70 transition">
-                  <Upload className="w-5 h-5 text-[#006837]" />
+                <label className="flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-slate-300 hover:border-nu-green rounded-xl p-4 text-center cursor-pointer bg-slate-50/70 transition">
+                  <Upload className="w-5 h-5 text-nu-green" />
                   <span className="text-xs font-semibold text-slate-700">
                     {proofFile ? proofFile.name : "Pilih file struk / tangkapan layar transfer"}
                   </span>
@@ -525,7 +626,6 @@ function DonationDetailContent() {
                 </label>
                 {proofPreview && (
                   <div className="mt-2 rounded-xl overflow-hidden border border-slate-200 max-h-48">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={proofPreview}
                       alt="Pratinjau bukti transfer"
@@ -544,14 +644,14 @@ function DonationDetailContent() {
                   value={proofNote}
                   onChange={(e) => setProofNote(e.target.value)}
                   placeholder="Contoh: Transfer via BSI Mobile a.n. Ahmad Fauzi"
-                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-[#006837]"
+                  className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-nu-green"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submittingProof}
-                className="w-full bg-[#D97706] hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full bg-cta-amber hover:bg-cta-amber-hover disabled:opacity-60 text-white font-semibold text-sm py-3 rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 {submittingProof && <Loader2 className="w-4 h-4 animate-spin" />}
                 {isProofConfirmed ? "Perbarui Bukti Pembayaran" : "Kirim Konfirmasi Pembayaran"}
@@ -561,11 +661,10 @@ function DonationDetailContent() {
         </>
       )}
 
-      {/* 3. Bukti Transaksi Digital (BSZ) */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-1.5">
-            <ReceiptText className="w-4 h-4 text-[#006837]" />
+            <ReceiptText className="w-4 h-4 text-nu-green" />
             Bukti Transaksi Digital (BSZ)
           </h3>
           {isCancelled && (
@@ -594,6 +693,12 @@ function DonationDetailContent() {
             <span className="text-slate-500">Muzakki / Donatur:</span>
             <strong className="text-slate-800 text-right">{displayDonor}</strong>
           </div>
+          {displayNpwz && (
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500">Nomor NPWZ:</span>
+              <strong className="font-mono text-nu-green text-right">{displayNpwz}</strong>
+            </div>
+          )}
           <div className="flex justify-between gap-2">
             <span className="text-slate-500">WhatsApp:</span>
             <span className="text-slate-800">{record.whatsapp}</span>
@@ -616,20 +721,46 @@ function DonationDetailContent() {
               <p className="text-slate-700 italic mt-0.5">&ldquo;{record.prayer}&rdquo;</p>
             </div>
           )}
+          {uniqueCode > 0 && (
+            <div className="flex justify-between gap-2 text-[11px] text-slate-500 tabular-nums">
+              <span>Rincian (Pokok + Infak Operasional):</span>
+              <span>
+                {formatRupiah(baseAmount)}{" "}
+                <span className="font-semibold text-emerald-700">+ Rp {uniqueCode}</span>
+              </span>
+            </div>
+          )}
           <div className="pt-2 border-t border-slate-200 flex justify-between items-center">
             <span className="font-bold text-slate-700">
-              {isCancelled ? "Nominal Transaksi:" : "Nominal Sah:"}
+              {isCancelled ? "Nominal Transaksi:" : "Total Nominal Sah:"}
             </span>
             <strong
               className={`text-base ${
-                isCancelled ? "text-slate-400 line-through" : "text-[#006837]"
+                isCancelled ? "text-slate-400 line-through" : "text-nu-green"
               }`}
             >
               {formatRupiah(record.amount)}
             </strong>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setShareOpen(true)}
+          className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-nu-green font-bold text-xs cursor-pointer transition"
+        >
+          <Share2 className="w-4 h-4" strokeWidth={2.3} />
+          <span>Bagikan Program Ini ke Media Sosial</span>
+        </button>
       </div>
+
+      <SocialShareModal
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title={record.zisServiceName || record.campaignTitle}
+        text={shareText}
+        url={shareUrl}
+      />
 
       <CancelDonationModal
         record={cancelModalOpen && donorAccount ? record : null}
@@ -653,7 +784,5 @@ function DonationDetailContent() {
 }
 
 export default function DonationDetailPage() {
-  // One-time transaction detail remains available to guest donors.
-  // Account-owned transactions are protected by the API owner check.
   return <DonationDetailContent />;
 }

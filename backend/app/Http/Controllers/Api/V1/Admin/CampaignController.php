@@ -36,7 +36,8 @@ class CampaignController extends BaseApiController
             'location' => ['required', 'string', 'max:160'],
             'badge' => ['nullable', 'string', 'max:80'],
             'image_url' => ['nullable', 'string', 'max:500'],
-            'story' => ['required', 'string'],
+            'show_overlay_text' => ['sometimes', 'boolean'],
+            'story' => ['nullable', 'string'],
             'target_amount' => ['required', 'integer', 'min:100000'],
             'days_left' => ['required', 'integer', 'min:0'],
             'is_urgent' => ['sometimes', 'boolean'],
@@ -54,6 +55,8 @@ class CampaignController extends BaseApiController
 
         $campaign = Campaign::query()->create([
             ...$validated,
+            'story' => isset($validated['story']) && trim((string) $validated['story']) !== '' ? trim((string) $validated['story']) : null,
+            'show_overlay_text' => $validated['show_overlay_text'] ?? true,
             'slug' => $slug,
             'created_by' => $request->user()?->id,
         ]);
@@ -78,7 +81,8 @@ class CampaignController extends BaseApiController
             'location' => ['required', 'string', 'max:160'],
             'badge' => ['nullable', 'string', 'max:80'],
             'image_url' => ['nullable', 'string', 'max:500'],
-            'story' => ['required', 'string'],
+            'show_overlay_text' => ['sometimes', 'boolean'],
+            'story' => ['nullable', 'string'],
             'target_amount' => ['required', 'integer', 'min:100000'],
             'days_left' => ['required', 'integer', 'min:0'],
             'is_urgent' => ['sometimes', 'boolean'],
@@ -90,6 +94,11 @@ class CampaignController extends BaseApiController
             $validated['slug'] = Str::slug($validated['slug']);
         } else {
             unset($validated['slug']);
+        }
+
+        if (array_key_exists('story', $validated)) {
+            $trimmedStory = trim((string) ($validated['story'] ?? ''));
+            $validated['story'] = $trimmedStory !== '' ? $trimmedStory : null;
         }
 
         $campaign->update($validated);
@@ -167,7 +176,8 @@ class CampaignController extends BaseApiController
             'location' => $c->location,
             'badge' => $c->badge,
             'image_url' => $c->image_url,
-            'story' => $c->story,
+            'show_overlay_text' => (bool) ($c->show_overlay_text ?? true),
+            'story' => $c->story ?? '',
             'target_amount' => $c->target_amount,
             'collected_amount' => $c->collected_amount,
             'donors_count' => $c->donors_count,

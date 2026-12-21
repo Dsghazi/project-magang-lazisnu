@@ -10,7 +10,7 @@ import {
   Plus,
   Trash2,
   Upload,
-} from "lucide-react";
+} from "@/components/icons";
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import {
@@ -34,7 +34,6 @@ export default function AdminPublicationsPage() {
   const [galleries, setGalleries] = useState<GalleryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // News modal state
   const [newsModalOpen, setNewsModalOpen] = useState(false);
   const [editingNews, setEditingNews] = useState<AdminNewsItem | null>(null);
   const [newsForm, setNewsForm] = useState({
@@ -49,12 +48,10 @@ export default function AdminPublicationsPage() {
   const [savingNews, setSavingNews] = useState(false);
   const [uploadingNewsImg, setUploadingNewsImg] = useState(false);
 
-  // Category state
   const [catName, setCatName] = useState("");
   const [catDesc, setCatDesc] = useState("");
   const [savingCat, setSavingCat] = useState(false);
 
-  // Gallery modal state
   const [galleryModalOpen, setGalleryModalOpen] = useState(false);
   const [editingGallery, setEditingGallery] = useState<GalleryItem | null>(null);
   const [galleryForm, setGalleryForm] = useState({
@@ -68,7 +65,6 @@ export default function AdminPublicationsPage() {
   const [savingGallery, setSavingGallery] = useState(false);
   const [uploadingGalleryImg, setUploadingGalleryImg] = useState(false);
 
-  // Delete confirmation
   const [deleteTarget, setDeleteTarget] = useState<
     | { kind: "news"; item: AdminNewsItem }
     | { kind: "category"; item: NewsCategoryItem }
@@ -105,7 +101,6 @@ export default function AdminPublicationsPage() {
     return () => clearTimeout(t);
   }, [loadAll]);
 
-  // News handlers
   const openCreateNews = () => {
     setEditingNews(null);
     setNewsForm({
@@ -190,7 +185,6 @@ export default function AdminPublicationsPage() {
     }
   };
 
-  // Category handlers
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!catName.trim()) return;
@@ -214,7 +208,6 @@ export default function AdminPublicationsPage() {
     }
   };
 
-  // Gallery handlers
   const openCreateGallery = (type: "photo" | "video") => {
     setEditingGallery(null);
     setGalleryForm({
@@ -320,7 +313,7 @@ export default function AdminPublicationsPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-xl font-extrabold text-slate-900">
+          <h2 className="font-heading text-xl font-bold text-slate-900">
             Publikasi: Berita, Galeri Foto &amp; Video
           </h2>
           <p className="text-xs text-slate-500">
@@ -347,7 +340,6 @@ export default function AdminPublicationsPage() {
         )}
       </div>
 
-      {/* Sub-tabs */}
       <div className="flex flex-wrap gap-2">
         {(
           [
@@ -363,7 +355,7 @@ export default function AdminPublicationsPage() {
             onClick={() => setTab(id)}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
               tab === id
-                ? "bg-[#006837] text-white border-[#006837]"
+                ? "bg-nu-green text-white border-nu-green"
                 : "bg-white text-slate-600 border-slate-200 hover:border-emerald-300"
             }`}
           >
@@ -377,14 +369,12 @@ export default function AdminPublicationsPage() {
         <div className="h-56 rounded-2xl bg-white border border-slate-200 animate-pulse" />
       ) : (
         <>
-          {/* Tab 1: Berita */}
           {tab === "news" && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {newsList.map((n) => (
                 <Card key={n.id} className="overflow-hidden flex flex-col">
                   <div className="h-36 bg-slate-100 overflow-hidden">
                     {n.image_url ? (
-                      // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={n.image_url}
                         alt={n.title}
@@ -432,7 +422,6 @@ export default function AdminPublicationsPage() {
             </div>
           )}
 
-          {/* Tab 2: Kategori Berita */}
           {tab === "categories" && (
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               <Card>
@@ -490,14 +479,12 @@ export default function AdminPublicationsPage() {
             </div>
           )}
 
-          {/* Tab 3 & 4: Galeri Foto & Video */}
           {(tab === "photo" || tab === "video") && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {(tab === "photo" ? photos : videos).map((g) => (
                 <Card key={g.id} className="overflow-hidden flex flex-col">
                   {g.type === "photo" ? (
                     <div className="h-40 bg-slate-100 overflow-hidden">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={g.media_url}
                         alt={g.title}
@@ -551,7 +538,6 @@ export default function AdminPublicationsPage() {
         </>
       )}
 
-      {/* News Modal */}
       <Modal
         open={newsModalOpen}
         onClose={() => setNewsModalOpen(false)}
@@ -576,7 +562,7 @@ export default function AdminPublicationsPage() {
                 onChange={(e) =>
                   setNewsForm({ ...newsForm, news_category_id: e.target.value })
                 }
-                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:border-[#006837]"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:border-nu-green"
               >
                 <option value="">Umum</option>
                 {categories.map((c) => (
@@ -598,7 +584,7 @@ export default function AdminPublicationsPage() {
                     status: e.target.value as "published" | "draft",
                   })
                 }
-                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:border-[#006837]"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:outline-none focus:border-nu-green"
               >
                 <option value="published">Terbit (Published)</option>
                 <option value="draft">Draft</option>
@@ -623,7 +609,7 @@ export default function AdminPublicationsPage() {
               }
               placeholder="https://... atau unggah file di bawah"
             />
-            <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#006837] bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl cursor-pointer hover:bg-emerald-100">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-nu-green bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl cursor-pointer hover:bg-emerald-100">
               <Upload className="w-3.5 h-3.5" />
               <span>{uploadingNewsImg ? "Mengunggah..." : "Unggah Foto Berita"}</span>
               <input
@@ -661,7 +647,6 @@ export default function AdminPublicationsPage() {
         </form>
       </Modal>
 
-      {/* Gallery Modal */}
       <Modal
         open={galleryModalOpen}
         onClose={() => setGalleryModalOpen(false)}
@@ -692,7 +677,7 @@ export default function AdminPublicationsPage() {
                 }
                 required
               />
-              <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#006837] bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl cursor-pointer hover:bg-emerald-100">
+              <label className="inline-flex items-center gap-2 text-xs font-semibold text-nu-green bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl cursor-pointer hover:bg-emerald-100">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uploadingGalleryImg ? "Mengunggah..." : "Unggah File Foto"}</span>
                 <input
@@ -737,7 +722,7 @@ export default function AdminPublicationsPage() {
               onChange={(e) =>
                 setGalleryForm({ ...galleryForm, is_active: e.target.checked })
               }
-              className="rounded accent-[#006837]"
+              className="rounded accent-nu-green"
             />
             <span>Tampilkan di halaman Galeri publik</span>
           </label>

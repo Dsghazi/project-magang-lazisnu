@@ -87,18 +87,37 @@ class ContentController extends BaseApiController
     public function storeBanner(Request $request): JsonResponse
     {
         $validated = $request->validate([
-            'tag' => ['required', 'string', 'max:100'],
-            'title' => ['required', 'string', 'max:255'],
+            'tag' => ['nullable', 'string', 'max:100'],
+            'title' => [$request->boolean('show_text', true) ? 'required' : 'nullable', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:1000'],
-            'cta_text' => ['required', 'string', 'max:80'],
+            'cta_text' => ['nullable', 'string', 'max:80'],
             'action_type' => ['required', 'string', 'in:campaign,kalkulator,url'],
-            'campaign_slug' => ['nullable', 'string', 'max:160'],
-            'cta_link' => ['nullable', 'string', 'max:255'],
-            'bg_gradient' => ['required', 'string', 'max:180'],
-            'image_url' => ['nullable', 'string', 'max:500'],
+            'campaign_slug' => [$request->input('action_type') === 'campaign' ? 'required' : 'nullable', 'string', 'max:160', 'exists:campaigns,slug'],
+            'cta_link' => [$request->input('action_type') === 'url' ? 'required' : 'nullable', 'string', 'max:500', function ($attribute, $value, $fail) {
+                if ($value === null || trim((string) $value) === '') {
+                    return;
+                }
+
+                $link = trim((string) $value);
+                $isInternalPath = str_starts_with($link, '/') && ! str_starts_with($link, '//');
+                $isSecureExternalUrl = filter_var($link, FILTER_VALIDATE_URL)
+                    && strtolower((string) parse_url($link, PHP_URL_SCHEME)) === 'https';
+
+                if (! $isInternalPath && ! $isSecureExternalUrl) {
+                    $fail('Link banner harus berupa path internal (contoh: /npwz) atau URL HTTPS yang valid.');
+                }
+            }],
+            'bg_gradient' => ['nullable', 'string', 'max:180'],
+            'image_url' => [$request->boolean('show_text', true) ? 'nullable' : 'required', 'string', 'max:500'],
+            'show_text' => ['sometimes', 'boolean'],
             'sort_order' => ['integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        $validated['bg_gradient'] = ! empty($validated['bg_gradient'])
+            ? $validated['bg_gradient']
+            : 'from-nu-green-dark to-nu-green';
+        $validated['show_text'] = $validated['show_text'] ?? true;
 
         $banner = Banner::query()->create($validated);
 
@@ -107,19 +126,38 @@ class ContentController extends BaseApiController
 
     public function updateBanner(Request $request, Banner $banner): JsonResponse
     {
+        $showText = $request->boolean('show_text', (bool) $banner->show_text);
         $validated = $request->validate([
-            'tag' => ['required', 'string', 'max:100'],
-            'title' => ['required', 'string', 'max:255'],
+            'tag' => ['nullable', 'string', 'max:100'],
+            'title' => [$showText ? 'required' : 'nullable', 'string', 'max:255'],
             'subtitle' => ['nullable', 'string', 'max:1000'],
-            'cta_text' => ['required', 'string', 'max:80'],
+            'cta_text' => ['nullable', 'string', 'max:80'],
             'action_type' => ['required', 'string', 'in:campaign,kalkulator,url'],
-            'campaign_slug' => ['nullable', 'string', 'max:160'],
-            'cta_link' => ['nullable', 'string', 'max:255'],
-            'bg_gradient' => ['required', 'string', 'max:180'],
-            'image_url' => ['nullable', 'string', 'max:500'],
+            'campaign_slug' => [$request->input('action_type') === 'campaign' ? 'required' : 'nullable', 'string', 'max:160', 'exists:campaigns,slug'],
+            'cta_link' => [$request->input('action_type') === 'url' ? 'required' : 'nullable', 'string', 'max:500', function ($attribute, $value, $fail) {
+                if ($value === null || trim((string) $value) === '') {
+                    return;
+                }
+
+                $link = trim((string) $value);
+                $isInternalPath = str_starts_with($link, '/') && ! str_starts_with($link, '//');
+                $isSecureExternalUrl = filter_var($link, FILTER_VALIDATE_URL)
+                    && strtolower((string) parse_url($link, PHP_URL_SCHEME)) === 'https';
+
+                if (! $isInternalPath && ! $isSecureExternalUrl) {
+                    $fail('Link banner harus berupa path internal (contoh: /npwz) atau URL HTTPS yang valid.');
+                }
+            }],
+            'bg_gradient' => ['nullable', 'string', 'max:180'],
+            'image_url' => [$showText ? 'nullable' : 'required', 'string', 'max:500'],
+            'show_text' => ['sometimes', 'boolean'],
             'sort_order' => ['integer', 'min:0'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        if (empty($validated['bg_gradient'])) {
+            $validated['bg_gradient'] = 'from-nu-green-dark to-nu-green';
+        }
 
         $banner->update($validated);
 

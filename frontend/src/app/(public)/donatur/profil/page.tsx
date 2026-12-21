@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  BadgeCheck,
   CheckCircle2,
   KeyRound,
   LogIn,
@@ -12,7 +13,7 @@ import {
   Save,
   User,
   UserPlus,
-} from "lucide-react";
+} from "@/components/icons";
 import { Button, Input, Textarea } from "@/components/ui";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
@@ -38,11 +39,11 @@ export default function DonaturProfilPage() {
     return (
       <div className="flex-1 p-4 space-y-4">
         <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-sm text-center space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-[#006837] flex items-center justify-center mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-nu-green flex items-center justify-center mx-auto">
             <User className="w-6 h-6" />
           </div>
           <div className="space-y-1">
-            <h2 className="font-heading font-extrabold text-base text-slate-900">
+            <h2 className="font-heading font-bold text-base text-slate-900">
               Profil Akun Donatur
             </h2>
             <p className="text-xs text-slate-500">
@@ -239,7 +240,6 @@ function DonaturProfilInner({
 
   return (
     <div className="flex-1 p-4 space-y-4">
-      {/* Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
           <Link
@@ -250,12 +250,10 @@ function DonaturProfilInner({
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#006837]">
-              Akun Donatur • LAZISNU Jombang
-            </span>
-            <h2 className="font-heading font-extrabold text-base text-slate-900 truncate">
+            <h1 className="font-heading font-bold text-base text-slate-900 truncate">
               Profil Saya
-            </h2>
+            </h1>
+            <p className="text-xs text-slate-500">Akun Donatur LAZISNU Jombang</p>
           </div>
         </div>
         <button
@@ -268,35 +266,43 @@ function DonaturProfilInner({
         </button>
       </div>
 
-      {/* Ringkasan Donatur */}
-      <div className="bg-gradient-to-br from-[#006837] to-[#0A4D2E] text-white rounded-2xl p-4 shadow-md space-y-3">
+      <div className="bg-nu-green text-white rounded-xl p-4 border border-nu-green-dark space-y-3">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center font-heading font-extrabold text-lg shrink-0">
+          <div className="w-12 h-12 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center font-heading font-bold text-lg shrink-0">
             {donorAccount.name.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <p className="font-heading font-extrabold text-sm truncate">
+            <p className="font-heading font-bold text-base truncate">
               {donorAccount.name}
             </p>
-            <p className="text-[11px] text-emerald-100 truncate">
+            <p className="text-xs text-emerald-100 truncate">
               {donorAccount.email || donorAccount.phone}
             </p>
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-300 mt-0.5">
-              <CheckCircle2 className="w-3 h-3" /> Donatur Terdaftar
-            </span>
+            {donorAccount.npwz ? (
+              <Link
+                href="/npwz"
+                className="inline-flex items-center gap-1 text-xs font-mono font-bold text-amber-200 hover:text-white mt-0.5"
+              >
+                <BadgeCheck className="w-3.5 h-3.5" /> {donorAccount.npwz}
+              </Link>
+            ) : (
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 mt-0.5">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Donatur Terdaftar
+              </span>
+            )}
           </div>
         </div>
 
         <div className="grid grid-cols-2 gap-2 pt-3 border-t border-white/15 text-xs">
           <div className="bg-white/10 rounded-xl p-2.5">
             <p className="text-[10px] text-emerald-100">Total Donasi Terverifikasi</p>
-            <p className="font-heading font-extrabold text-sm mt-0.5">
+            <p className="font-heading font-bold tabular-nums text-sm mt-0.5">
               {formatRupiah(totalVerifiedAmount)}
             </p>
           </div>
           <div className="bg-white/10 rounded-xl p-2.5">
             <p className="text-[10px] text-emerald-100">Jumlah Transaksi</p>
-            <p className="font-heading font-extrabold text-sm mt-0.5">
+            <p className="font-heading font-bold tabular-nums text-sm mt-0.5">
               {totalTransactions} kali
             </p>
           </div>
@@ -307,14 +313,13 @@ function DonaturProfilInner({
           className="inline-flex items-center gap-1.5 text-[11px] font-bold text-amber-200 hover:text-white transition"
         >
           <Receipt className="w-3.5 h-3.5" />
-          Lihat Riwayat Donasi &amp; Bukti Setor Zakat →
+          Lihat Riwayat Donasi &amp; Bukti Setor Zakat
         </Link>
       </div>
 
-      {/* Form Edit Profil */}
       <form
         onSubmit={handleSaveProfile}
-        className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5"
+        className="bg-white rounded-xl p-4 border border-slate-200 space-y-3.5"
       >
         <div>
           <h3 className="font-heading font-bold text-sm text-slate-900">
@@ -376,13 +381,12 @@ function DonaturProfilInner({
         </Button>
       </form>
 
-      {/* Form Ubah Kata Sandi */}
       <form
         onSubmit={handleChangePassword}
-        className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5"
+        className="bg-white rounded-xl p-4 border border-slate-200 space-y-3.5"
       >
         <div className="flex items-center gap-2">
-          <KeyRound className="w-4 h-4 text-[#006837]" />
+          <KeyRound className="w-4 h-4 text-nu-green" />
           <div>
             <h3 className="font-heading font-bold text-sm text-slate-900">
               Ubah Kata Sandi

@@ -5,7 +5,6 @@ function getLocalNetworkOrigins(): string[] {
   const origins = new Set<string>([
     "localhost",
     "127.0.0.1",
-    // Wildcard seluruh subnet LAN/Wi-Fi/Hotspot privat (RFC 1918)
     "192.168.*.*",
     "10.*.*.*",
     "172.*.*.*",
@@ -33,8 +32,6 @@ function getLocalNetworkOrigins(): string[] {
 }
 
 const nextConfig: NextConfig = {
-  // Wajib di Next.js 16 agar akses via IP Network (contoh: 192.168.100.27:3000)
-  // tidak diblokir WebSocket HMR & debugChannel-nya saat React melakukan hydration.
   allowedDevOrigins: getLocalNetworkOrigins(),
 
   images: {

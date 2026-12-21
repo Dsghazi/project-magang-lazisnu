@@ -10,7 +10,7 @@ import {
   Loader2,
   Lock,
   ShieldCheck,
-} from "lucide-react";
+} from "@/components/icons";
 import { DonorAuthGuard } from "@/components/public/DonorAuthGuard";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
@@ -83,14 +83,14 @@ function KeamananAkunContent() {
   };
 
   return (
-    <div className="flex-1 bg-slate-50/70 p-4 pb-28 space-y-4">
+    <div className="flex-1 bg-surface p-4 pb-28 space-y-4">
       <div className="flex items-center gap-2.5">
         <Link
           href="/akun"
-          className="p-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition shrink-0"
+          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors shrink-0"
           aria-label="Kembali ke Pengaturan Profil"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.9} />
         </Link>
         <div className="min-w-0">
           <h1 className="font-heading font-bold text-lg text-slate-900 leading-tight">
@@ -101,27 +101,21 @@ function KeamananAkunContent() {
           </p>
         </div>
       </div>
-
-      {/* Info Keamanan Akun */}
-      <div className="rounded-2xl bg-emerald-50/80 border border-emerald-200/80 p-4 flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-nu-green text-white flex items-center justify-center shrink-0">
-          <ShieldCheck className="w-5 h-5" />
-        </div>
-        <div className="min-w-0 space-y-1">
-          <p className="font-heading font-bold text-xs sm:text-sm text-slate-900">
+      <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-4 flex items-start gap-3">
+        <ShieldCheck className="w-5 h-5 text-nu-green shrink-0 mt-0.5" strokeWidth={1.9} />
+        <div className="min-w-0 space-y-0.5">
+          <p className="font-heading font-semibold text-xs sm:text-sm text-slate-900">
             Akun Terlindungi ({donorAccount.email || donorAccount.phone})
           </p>
-          <p className="text-[11px] text-slate-600 leading-relaxed">
+          <p className="text-xs text-slate-600 leading-relaxed">
             Gunakan kata sandi yang unik minimal 6 karakter dan jangan bagikan kata
             sandi akun donatur Anda kepada siapa pun.
           </p>
         </div>
       </div>
-
-      {/* Form Ubah Kata Sandi */}
       <form
         onSubmit={(e) => void handlePasswordSave(e)}
-        className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 space-y-4"
+        className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4"
       >
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
           <KeyRound className="w-4 h-4 text-nu-green shrink-0" />
@@ -148,7 +142,7 @@ function KeamananAkunContent() {
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Masukkan kata sandi saat ini..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-11 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-11 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
             />
             <button
               type="button"
@@ -183,7 +177,7 @@ function KeamananAkunContent() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimal 6 karakter"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-11 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-11 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
             />
             <button
               type="button"
@@ -218,7 +212,7 @@ function KeamananAkunContent() {
               value={confirmNewPassword}
               onChange={(e) => setConfirmNewPassword(e.target.value)}
               placeholder="Ulangi kata sandi baru..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-11 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-11 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
             />
             <button
               type="button"
@@ -242,7 +236,7 @@ function KeamananAkunContent() {
         <button
           type="submit"
           disabled={savingPassword}
-          className="w-full py-3.5 rounded-xl bg-nu-green hover:bg-nu-green-dark disabled:opacity-60 text-white text-sm font-bold shadow-md shadow-emerald-900/15 inline-flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
+          className="w-full py-2.5 rounded-lg bg-nu-green hover:bg-nu-green-dark disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
           {savingPassword ? (
             <Loader2 className="w-4 h-4 animate-spin" />

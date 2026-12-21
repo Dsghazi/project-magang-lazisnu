@@ -37,7 +37,6 @@ class DashboardController extends BaseApiController
         $unreadMessages = ContactMessage::query()->where('status', 'unread')->count();
         $totalZisServices = ZisService::query()->where('is_active', true)->count();
 
-        // Monthly trend (last 6 months, DB-agnostic for MySQL & SQLite)
         $startMonth = Carbon::now()->startOfMonth()->subMonths(5);
         $recentDonationRows = Donation::query()
             ->where('status', 'verified')
@@ -64,7 +63,6 @@ class DashboardController extends BaseApiController
             }
         }
 
-        // Full verified donations dataset for yearly/monthly revenue charts & analytics
         $allVerified = Donation::query()
             ->where('status', 'verified')
             ->get([
@@ -106,7 +104,6 @@ class DashboardController extends BaseApiController
             $selectedYear = $currentYear;
         }
 
-        // 12-month revenue series for selected year
         $monthlyByYear = [];
         for ($m = 1; $m <= 12; $m++) {
             $dt = Carbon::create($selectedYear, $m, 1);
@@ -128,7 +125,6 @@ class DashboardController extends BaseApiController
             }
         }
 
-        // Yearly revenue series (last 5 years minimum or all years present)
         $minYear = min($yearsFromData->min() ?? $currentYear, $currentYear - 4);
         $yearlyMap = [];
         for ($y = $minYear; $y <= $currentYear; $y++) {
@@ -154,7 +150,6 @@ class DashboardController extends BaseApiController
         }
         ksort($yearlyMap);
 
-        // Analytics: Conversion, Average, MoM & YoY growth
         $conversionRate = $totalDonations > 0
             ? round(($verifiedDonations / $totalDonations) * 100, 1)
             : 0.0;
@@ -189,7 +184,6 @@ class DashboardController extends BaseApiController
             ? round((($thisYearTotal - $lastYearTotal) / $lastYearTotal) * 100, 1)
             : null;
 
-        // Payment method breakdown
         $paymentBreakdown = $allVerified
             ->groupBy('payment_method')
             ->map(function ($items, $methodKey) use ($verifiedTotalSum) {
@@ -207,7 +201,6 @@ class DashboardController extends BaseApiController
             ->sortByDesc('total')
             ->values();
 
-        // Top 5 verified non-anonymous donors
         $topDonors = $allVerified
             ->filter(fn ($d) => ! $d->is_anonymous && $d->donor_name && $d->donor_name !== 'Hamba Allah')
             ->groupBy(function ($d) {
@@ -236,7 +229,6 @@ class DashboardController extends BaseApiController
             ->take(5)
             ->values();
 
-        // Active campaigns needing attention (<= 14 days left & < 50% funded)
         $campaignsNeedingAttention = Campaign::query()
             ->where('status', 'active')
             ->where('days_left', '<=', 14)
@@ -262,7 +254,6 @@ class DashboardController extends BaseApiController
             ->take(5)
             ->values();
 
-        // Routine donors who haven't donated this month
         $donatedThisMonthUserIds = Donation::query()
             ->whereNotNull('user_id')
             ->whereIn('status', ['verified', 'pending'])
@@ -288,7 +279,6 @@ class DashboardController extends BaseApiController
             ])
             ->values();
 
-        // Category breakdown
         $categoryBreakdown = Campaign::query()
             ->get(['category', 'collected_amount', 'target_amount', 'donors_count'])
             ->groupBy('category')
@@ -355,7 +345,7 @@ class DashboardController extends BaseApiController
 
         $moduleOverview = [
             [
-                'owner' => 'Anggota 1',
+                'owner' => 'Sistem Inti',
                 'title' => 'Sistem & Administrasi',
                 'status' => 'Aktif & Terintegrasi',
                 'metrics' => [
@@ -365,27 +355,27 @@ class DashboardController extends BaseApiController
                 ],
             ],
             [
-                'owner' => 'Anggota 2',
+                'owner' => 'Modul ZIS',
                 'title' => 'Homepage & Layanan ZIS',
-                'status' => 'Skema & Starter Siap',
+                'status' => 'Aktif & Terintegrasi',
                 'metrics' => [
                     ['label' => 'Layanan ZIS', 'value' => $totalZisServices],
                     ['label' => 'Banner Hero', 'value' => Banner::query()->where('is_active', true)->count()],
                 ],
             ],
             [
-                'owner' => 'Anggota 3',
+                'owner' => 'Modul Donasi',
                 'title' => 'Donasi & Donatur',
-                'status' => 'Skema & Starter Siap',
+                'status' => 'Aktif & Terintegrasi',
                 'metrics' => [
                     ['label' => 'Kampanye Aktif', 'value' => $activeCampaigns],
                     ['label' => 'Transaksi', 'value' => $totalDonations],
                 ],
             ],
             [
-                'owner' => 'Anggota 4',
+                'owner' => 'Modul Publikasi',
                 'title' => 'Konten & Publikasi',
-                'status' => 'Skema & Starter Siap',
+                'status' => 'Aktif & Terintegrasi',
                 'metrics' => [
                     ['label' => 'Berita', 'value' => $totalNews],
                     ['label' => 'Galeri', 'value' => Gallery::query()->count()],

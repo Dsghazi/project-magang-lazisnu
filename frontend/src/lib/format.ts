@@ -2,12 +2,38 @@ export function cn(...classes: (string | undefined | null | false)[]): string {
   return classes.filter(Boolean).join(" ");
 }
 
+export function normalizeStorageUrl(url?: string | null): string {
+  const raw = (url || "").trim();
+  if (!raw) return "";
+  if (raw.startsWith("/storage/")) return raw;
+
+  const match = raw.match(
+    /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/storage\/.+)$/i
+  );
+  if (match?.[1]) {
+    return match[1];
+  }
+
+  return raw;
+}
+
+export function normalizeThemeClasses(classes: string | null | undefined): string {
+  if (!classes) return "from-nu-green-dark via-nu-green to-emerald-600";
+  return classes
+    .replace(/\[#006837\]/gi, "nu-green")
+    .replace(/\[#0A4D2E\]/gi, "nu-green-dark")
+    .replace(/\[#064E3B\]/gi, "nu-green-deep")
+    .replace(/\[#10B981\]/gi, "nu-green-light")
+    .replace(/\[#D97706\]/gi, "cta-amber")
+    .replace(/\[#B45309\]/gi, "cta-amber-hover")
+    .replace(/\[#F8FAFC\]/gi, "surface");
+}
+
 export function formatRupiah(amount: number | string | null | undefined): string {
   const num = Number(amount || 0);
   return "Rp " + num.toLocaleString("id-ID");
 }
 
-/** Format raw input into dot-separated Indonesian nominal string (e.g. "1.000.000"). */
 export function formatNominalInput(raw: string | number): string {
   const digits = String(raw).replace(/\D/g, "");
   if (!digits) return "";
@@ -15,7 +41,6 @@ export function formatNominalInput(raw: string | number): string {
   return normalized.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
-/** Parse dot-formatted nominal string into a pure non-negative integer. */
 export function parseNominalInput(formatted: string): number {
   const digits = formatted.replace(/\D/g, "");
   if (!digits) return 0;

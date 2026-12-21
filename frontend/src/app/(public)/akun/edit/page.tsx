@@ -14,7 +14,7 @@ import {
   Save,
   Trash2,
   User,
-} from "lucide-react";
+} from "@/components/icons";
 import { DonorAuthGuard } from "@/components/public/DonorAuthGuard";
 import { DonorAvatar } from "@/components/public/DonorAvatar";
 import { usePublicData } from "@/context/PublicDataContext";
@@ -222,14 +222,14 @@ function EditProfilForm({ donorAccount }: { donorAccount: DonorProfile }) {
   };
 
   return (
-    <div className="flex-1 bg-slate-50/70 p-4 pb-32 space-y-4">
+    <div className="flex-1 bg-surface p-4 pb-32 space-y-4">
       <div className="flex items-center gap-2.5">
         <Link
           href="/akun"
-          className="p-2 rounded-full bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition shrink-0"
+          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 transition-colors shrink-0"
           aria-label="Kembali ke Pengaturan Profil"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.9} />
         </Link>
         <div className="min-w-0">
           <h1 className="font-heading font-bold text-lg text-slate-900 leading-tight">
@@ -240,9 +240,7 @@ function EditProfilForm({ donorAccount }: { donorAccount: DonorProfile }) {
           </p>
         </div>
       </div>
-
-      {/* Kartu Foto Profil */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 flex items-center gap-4">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex items-center gap-4">
         <div className="relative shrink-0">
           <DonorAvatar
             name={name || donorAccount.name}
@@ -307,11 +305,9 @@ function EditProfilForm({ donorAccount }: { donorAccount: DonorProfile }) {
           </div>
         </div>
       </div>
-
-      {/* Form Data Diri & Komitmen Bulanan */}
       <form
         onSubmit={(e) => void handleProfileSave(e)}
-        className="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 space-y-4"
+        className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-4"
       >
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
@@ -362,7 +358,7 @@ function EditProfilForm({ donorAccount }: { donorAccount: DonorProfile }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Nama Lengkap Anda"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
             />
           </div>
         </div>
@@ -379,7 +375,7 @@ function EditProfilForm({ donorAccount }: { donorAccount: DonorProfile }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
             />
           </div>
         </div>
@@ -397,7 +393,7 @@ function EditProfilForm({ donorAccount }: { donorAccount: DonorProfile }) {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="08xxxxxxxxxx"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
             />
           </div>
         </div>
@@ -413,12 +409,10 @@ function EditProfilForm({ donorAccount }: { donorAccount: DonorProfile }) {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Jl. / Dusun / Desa / Kecamatan, Kab. Jombang"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15 transition resize-none"
+              className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors resize-none"
             />
           </div>
         </div>
-
-        {/* Pengaturan Komitmen Bulanan */}
         <div className="rounded-2xl bg-emerald-50/60 border border-emerald-100 p-3.5 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
@@ -499,7 +493,7 @@ function EditProfilForm({ donorAccount }: { donorAccount: DonorProfile }) {
         <button
           type="submit"
           disabled={savingProfile}
-          className="w-full py-3.5 rounded-xl bg-nu-green hover:bg-nu-green-dark disabled:opacity-60 text-white text-sm font-bold shadow-md shadow-emerald-900/15 inline-flex items-center justify-center gap-2 cursor-pointer transition active:scale-[0.99]"
+          className="w-full py-2.5 rounded-lg bg-nu-green hover:bg-nu-green-dark disabled:opacity-60 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
         >
           {savingProfile ? (
             <Loader2 className="w-4 h-4 animate-spin" />

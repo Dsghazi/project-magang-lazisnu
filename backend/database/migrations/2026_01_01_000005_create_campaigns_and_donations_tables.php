@@ -23,7 +23,7 @@ return new class extends Migration
             $table->unsignedInteger('days_left')->default(30);
             $table->boolean('is_urgent')->default(false)->index();
             $table->boolean('is_featured')->default(false);
-            $table->string('status', 30)->default('active')->index(); // active, completed, draft
+            $table->string('status', 30)->default('active')->index();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
         });
@@ -52,7 +52,7 @@ return new class extends Migration
             $table->string('payment_proof_url')->nullable();
             $table->text('prayer')->nullable();
             $table->unsignedInteger('aamiin_count')->default(0);
-            $table->string('status', 30)->default('verified')->index(); // pending, verified, rejected
+            $table->string('status', 30)->default('verified')->index();
             $table->foreignId('verified_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('verified_at')->nullable();
             $table->timestamps();

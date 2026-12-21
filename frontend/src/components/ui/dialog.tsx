@@ -2,18 +2,6 @@
 
 import React, { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-
-/**
- * Fondasi perilaku dialog bersama untuk seluruh pop-up (publik & admin):
- * - Dirender lewat portal ke <body> agar `position: fixed` tidak terjebak di dalam
- *   elemen beranimasi (transform) sehingga posisi & overlay selalu penuh layar.
- * - Kunci scroll halaman latar (ref-counted, aman untuk dialog bertumpuk).
- * - Tombol Esc & Tab hanya ditangani oleh dialog paling atas (stack).
- * - Focus trap di dalam dialog + kembalikan fokus ke elemen pemicu saat ditutup.
- * - Klik latar hanya menutup bila tekan & lepas sama-sama di latar
- *   (mencegah dialog tertutup tak sengaja saat menyeleksi teks di input).
- */
-
 const dialogStack: symbol[] = [];
 let scrollLockCount = 0;
 let savedOverflow = "";

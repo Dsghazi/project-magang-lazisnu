@@ -1,6 +1,6 @@
 # Diagram Sistem & Skema Database — LAZISNU Jombang
 
-Dokumen ini berisi **Use Case Diagram**, **Arsitektur Sistem (Monorepo)**, dan **Entity Relationship Diagram (ERD)** lengkap yang disinkronkan dengan seluruh **16 file migrasi database** pada Website Publik dan Dashboard Admin **NU Care-LAZISNU Kabupaten Jombang**. Diagram menggunakan format **Mermaid** sehingga otomatis tampil sebagai grafik di GitHub maupun VS Code.
+Dokumen ini berisi **Use Case Diagram**, **Arsitektur Sistem (Monorepo)**, dan **Entity Relationship Diagram (ERD)** lengkap yang disinkronkan dengan seluruh **20 file migrasi database** pada Website Publik dan Dashboard Admin **NU Care-LAZISNU Kabupaten Jombang**. Diagram menggunakan format **Mermaid** sehingga otomatis tampil sebagai grafik di GitHub maupun VS Code.
 
 ---
 
@@ -11,26 +11,26 @@ flowchart LR
     Guest["Pengunjung / Donatur (User)"]
     Admin["Administrator (Admin)"]
 
-    subgraph Publik["Website Publik (Next.js Mobile-Web)"]
-        UC1["Lihat Homepage, Banner, Statistik & Layanan ZIS"]
+    subgraph Publik["Website Publik & PWA (Next.js Mobile-Web)"]
+        UC1["Lihat Homepage, Banner Langsung URL, Jadwal Sholat Jombang & Layanan ZIS"]
         UC2["Hitung Zakat & Fidyah (Kalkulator ZIS)"]
-        UC3["Lihat Detail Kampanye, Kabar Penyaluran & Form Sedekah"]
-        UC4["Donasi Instan, Terima BSZ & Konfirmasi Pembayaran (Bukti Transfer)"]
-        UC5["Batalkan Transaksi Pending (Owner) & Klik Aamiin Doa #OrangBaik"]
-        UC6["Login, Registrasi & Kelola Profil Akun Donatur"]
-        UC7["Lihat Riwayat Donasi Saya & Detail Transaksi (X-Donation-Access)"]
-        UC8["Baca Berita, Galeri, Profil, FAQ & Kirim Pesan / Lihat Tanggapan"]
+        UC3["Lihat Halaman Penuh Kampanye, Kabar Penyaluran, Share Sosmed & Form Sedekah"]
+        UC4["Donasi Instan + Kode Unik 3 Digit, Terima BSZ & Konfirmasi Bukti Transfer"]
+        UC5["Batalkan Transaksi Pending (Owner) & Klik Aamiin Doa Donatur"]
+        UC6["Masuk, Daftar, Upload Foto Profil & Kelola Keamanan Akun Donatur"]
+        UC7["Cetak Kartu NPWZ Digital, Verifikasi Nomor NPWZ & Riwayat Donasi"]
+        UC8["Install PWA (Offline Ready), Baca Berita, Galeri, Profil, FAQ & Kontak"]
     end
 
     subgraph Dashboard["Dashboard Admin (Laravel Sanctum + RBAC)"]
         AC1["Login Dashboard Admin & Kelola Profil/Password"]
-        AC2["Lihat Ringkasan & Statistik Dashboard Utama"]
-        AC3["Kelola Akun Admin, Role & Permission, serta Log Aktivitas"]
+        AC2["Lihat Ringkasan & Analitik Dashboard Utama"]
+        AC3["Kelola Akun Admin, Role & Permission, Log Aktivitas & Design System"]
         AC4["Kelola Layanan ZIS, Kalkulator & Pengaturan Website"]
-        AC5["Kelola Kampanye Donasi, Kabar Update & Upload Gambar"]
-        AC6["Kelola Transaksi Donasi (Verifikasi / Tolak) & Data Donatur"]
+        AC5["Kelola Kampanye Donasi (Cerita Opsional), Kabar Update & Upload Gambar"]
+        AC6["Verifikasi / Tolak Transaksi (Rincian Kode Unik), Data Donatur & Cetak Daftar NPWZ"]
         AC7["Kelola Publikasi (Berita, Kategori, Galeri Foto/Video)"]
-        AC8["Kelola Konten (Profil, Struktur, Banner, Statistik), FAQ & Balas Pesan"]
+        AC8["Kelola Konten (Profil, Struktur, Banner Mode Gambar/Teks, Statistik), FAQ & Balas Pesan"]
     end
 
     Guest --> UC1
@@ -67,9 +67,9 @@ flowchart LR
 
 ---
 
-## 3. Entity Relationship Diagram (ERD) — Sinkron 16 Migrasi
+## 3. Entity Relationship Diagram (ERD) — Sinkron 20 Migrasi
 
-### 3.1 Autentikasi (Sanctum), Pengguna, RBAC, Pengaturan & Audit
+### 3.1 Autentikasi (Sanctum), Pengguna, NPWZ, RBAC, Pengaturan & Audit
 
 ```mermaid
 erDiagram
@@ -85,9 +85,11 @@ erDiagram
         string name
         string email UK
         string phone
+        string npwz UK "nullable, format NPWZ-3517-YYYY-XXXXXX"
+        timestamp npwz_registered_at "nullable"
         string address "nullable, max 500"
         bigint monthly_donation_amount "nullable, komitmen rutin donatur"
-        string avatar "nullable"
+        string avatar "nullable, disk public donor-avatars"
         string user_type "admin | donor"
         boolean is_active
         timestamp last_login_at "nullable"
@@ -169,7 +171,7 @@ erDiagram
     }
 ```
 
-### 3.2 Layanan ZIS, Kampanye & Transaksi Donasi
+### 3.2 Layanan ZIS, Kampanye, Transaksi Donasi & Reservasi Kode Unik
 
 ```mermaid
 erDiagram
@@ -177,6 +179,7 @@ erDiagram
     users ||--o{ donations : "berdonasi (user_id) / memverifikasi (verified_by)"
     campaigns ||--o{ campaign_updates : "memiliki"
     campaigns ||--o{ donations : "menerima"
+    donations ||--o| donation_transfer_code_reservations : "mereservasi nominal unik"
 
     zis_services {
         bigint id PK
@@ -197,15 +200,16 @@ erDiagram
 
     banners {
         bigint id PK
-        string tag
-        string title
+        string tag "nullable"
+        string title "nullable ketika show_text = false"
         text subtitle "nullable"
-        string cta_text
+        string cta_text "nullable"
         string action_type "campaign | kalkulator | url"
         string campaign_slug "nullable"
-        string cta_link "nullable"
+        string cta_link "nullable, path internal atau URL https"
         string bg_gradient
-        string image_url "nullable"
+        string image_url "nullable (wajib jika show_text = false)"
+        boolean show_text "default true"
         boolean is_active
         int sort_order
         timestamp created_at
@@ -232,7 +236,8 @@ erDiagram
         string location
         string badge "nullable"
         string image_url "nullable"
-        longtext story
+        boolean show_overlay_text "default true"
+        longtext story "nullable"
         bigint target_amount
         bigint collected_amount
         int donors_count
@@ -267,7 +272,9 @@ erDiagram
         boolean is_anonymous
         string donor_whatsapp "nullable"
         string donor_email "nullable"
-        bigint amount
+        bigint amount "base_amount + unique_code"
+        bigint base_amount "nullable, nominal donasi dasar"
+        smallint unique_code "default 0 (101..999 untuk QRIS & bank)"
         string payment_method
         string payment_method_name
         string payment_proof_url "nullable"
@@ -281,6 +288,15 @@ erDiagram
         string cancel_reason "nullable"
         timestamp cancelled_at "nullable"
         string access_key_hash "nullable, sha256 64 char, index"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    donation_transfer_code_reservations {
+        bigint id PK
+        bigint total_amount UK "nominal total unik aktif (48 jam)"
+        bigint donation_id FK "nullable, nullOnDelete"
+        timestamp expires_at "index"
         timestamp created_at
         timestamp updated_at
     }
@@ -380,4 +396,4 @@ erDiagram
     }
 ```
 
-> **Catatan Tabel Sistem Laravel:** Selain 18 tabel domain di atas, Laravel juga membuat tabel infrastruktur standar (`password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`).
+> **Catatan Tabel Sistem Laravel:** Selain 19 tabel domain di atas, Laravel juga membuat tabel infrastruktur standar (`password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`).

@@ -100,6 +100,12 @@ class DonationController extends BaseApiController
                     'donors_count' => $newCount,
                 ]);
             }
+
+            if (! $wasVerified && (int) $donation->unique_code > 0) {
+                DB::table('donation_transfer_code_reservations')
+                    ->where('total_amount', $donation->amount)
+                    ->update(['expires_at' => now(), 'updated_at' => now()]);
+            }
         });
 
         ActivityLogger::record(
@@ -129,6 +135,8 @@ class DonationController extends BaseApiController
             'donor_whatsapp' => $d->donor_whatsapp,
             'donor_email' => $d->donor_email,
             'amount' => $d->amount,
+            'base_amount' => $d->base_amount ?? $d->amount,
+            'unique_code' => (int) ($d->unique_code ?? 0),
             'payment_method' => $d->payment_method,
             'payment_method_name' => $d->payment_method_name,
             'payment_proof_url' => $d->payment_proof_url,

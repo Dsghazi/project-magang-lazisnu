@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->string('name', 120);
             $table->string('slug', 120)->unique();
-            $table->string('type', 40)->index(); // zakat_fitrah, zakat_maal, sedekah, fidyah
+            $table->string('type', 40)->index();
             $table->string('short_description');
             $table->text('description')->nullable();
             $table->string('icon', 50)->default('wallet');
@@ -30,7 +30,7 @@ return new class extends Migration
             $table->string('title');
             $table->text('subtitle')->nullable();
             $table->string('cta_text', 80)->default('Donasi Sekarang');
-            $table->string('action_type', 40)->default('campaign'); // campaign, kalkulator, url
+            $table->string('action_type', 40)->default('campaign');
             $table->string('campaign_slug')->nullable();
             $table->string('cta_link')->nullable();
             $table->string('bg_gradient')->default('from-[#0A4D2E] via-[#006837] to-emerald-600');

@@ -9,7 +9,7 @@ import {
   Minus,
   Plus,
   RotateCcw,
-} from "lucide-react";
+} from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { NominalRupiahInput } from "@/components/public/NominalRupiahInput";
 import {
@@ -41,9 +41,9 @@ function StepperCounter({
           type="button"
           onClick={() => onChange(Math.max(min, value - 1))}
           aria-label={`Kurangi ${label}`}
-          className="w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-emerald-50 hover:border-[#006837] text-slate-700 hover:text-[#006837] flex items-center justify-center transition cursor-pointer"
+          className="w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 hover:border-nu-green text-slate-700 hover:text-nu-green flex items-center justify-center transition-colors cursor-pointer"
         >
-          <Minus className="w-4 h-4" />
+          <Minus className="w-4 h-4" strokeWidth={1.9} />
         </button>
         <div className="flex-1 relative">
           <input
@@ -54,9 +54,9 @@ function StepperCounter({
               const num = Number.parseInt(e.target.value || "0", 10);
               onChange(Number.isNaN(num) ? min : Math.max(min, num));
             }}
-            className="w-full h-11 border border-slate-300 rounded-xl px-3.5 pr-14 text-center text-sm font-extrabold text-slate-900 focus:outline-none focus:border-[#006837]"
+            className="w-full h-10 border border-slate-300 bg-white rounded-lg px-3.5 pr-14 text-center text-sm font-bold tabular-nums text-slate-900 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15"
           />
-          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 pointer-events-none">
+          <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500 pointer-events-none">
             {unit}
           </span>
         </div>
@@ -64,9 +64,9 @@ function StepperCounter({
           type="button"
           onClick={() => onChange(value + 1)}
           aria-label={`Tambah ${label}`}
-          className="w-11 h-11 rounded-xl border border-slate-300 bg-slate-50 hover:bg-emerald-50 hover:border-[#006837] text-slate-700 hover:text-[#006837] flex items-center justify-center transition cursor-pointer"
+          className="w-10 h-10 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 hover:border-nu-green text-slate-700 hover:text-nu-green flex items-center justify-center transition-colors cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="w-4 h-4" strokeWidth={1.9} />
         </button>
       </div>
     </div>
@@ -88,10 +88,9 @@ export function ZakatFitrahPanel() {
 
   return (
     <div className="space-y-4">
-      {/* Penjelasan & Niat */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
         <div className="flex items-start gap-2.5">
-          <Info className="w-4 h-4 text-[#006837] shrink-0 mt-0.5" />
+          <Info className="w-4 h-4 text-nu-green shrink-0 mt-0.5" />
           <div className="text-xs text-slate-600 leading-relaxed space-y-1">
             <p>
               <strong className="text-slate-900">Zakat Fitrah PCNU Kab. Jombang</strong> wajib
@@ -103,12 +102,12 @@ export function ZakatFitrahPanel() {
         </div>
 
         <div className="rounded-xl bg-emerald-50/80 border border-emerald-200 p-3.5 space-y-1.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-[#006837]">
+          <p className="text-xs font-bold text-nu-green">
             Bacaan Niat Zakat Fitrah (Diri Sendiri &amp; Keluarga)
           </p>
           <p
             dir="rtl"
-            className="text-right font-semibold text-base leading-loose text-slate-900"
+            className="font-arabic text-right text-lg text-slate-900"
           >
             نَوَيْتُ أَنْ أُخْرِجَ زَكَاةَ الْفِطْرِ عَنْ نَفْسِي وَعَنْ جَمِيعِ مَا يَلْزَمُنِي نَفَقَاتُهُمْ شَرْعًا فَرْضًا لِلّٰهِ تَعَالَى
           </p>
@@ -124,8 +123,7 @@ export function ZakatFitrahPanel() {
         </div>
       </div>
 
-      {/* Kalkulator & Aksi */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3.5">
         <StepperCounter
           label="Jumlah Jiwa (Anggota Keluarga)"
           unit="Jiwa"
@@ -145,7 +143,7 @@ export function ZakatFitrahPanel() {
                 <button
                   type="button"
                   onClick={() => setCustomPerPerson(null)}
-                  className="inline-flex items-center gap-1 font-semibold text-[#006837] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 font-semibold text-nu-green hover:underline cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" /> Reset Standar
                 </button>
@@ -157,11 +155,11 @@ export function ZakatFitrahPanel() {
         <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
           <div className="flex items-center justify-between text-xs text-emerald-900">
             <span>Total Zakat Fitrah ({safeJiwa} Jiwa)</span>
-            <span className="text-[10px] font-bold bg-[#006837] text-white px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold bg-nu-green text-white px-2 py-0.5 rounded-full">
               {safeJiwa} × {formatRupiah(perPerson)}
             </span>
           </div>
-          <p className="font-heading text-2xl font-extrabold text-[#006837]">
+          <p className="font-heading text-2xl font-bold tabular-nums text-nu-green">
             {formatRupiah(totalFitrah)}
           </p>
         </div>
@@ -176,7 +174,7 @@ export function ZakatFitrahPanel() {
               note: `${safeJiwa} jiwa × ${formatRupiah(perPerson)}`,
             })
           }
-          className="w-full bg-[#D97706] hover:bg-amber-700 disabled:opacity-50 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full bg-cta-amber hover:bg-cta-amber-hover disabled:opacity-50 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
         >
           <HeartHandshake className="w-4 h-4" />
           Tunaikan Zakat Fitrah
@@ -192,7 +190,6 @@ export function ZakatMaalPanel() {
 
   const [mode, setMode] = useState<"harta" | "penghasilan">("harta");
 
-  // Mode Harta (Tabungan, Emas, Aset Niaga, Hutang)
   const [savingsInput, setSavingsInput] = useState<string>(() =>
     formatNominalInput(100000000)
   );
@@ -206,7 +203,6 @@ export function ZakatMaalPanel() {
     formatNominalInput(0)
   );
 
-  // Mode Penghasilan / Profesi
   const [incomeInput, setIncomeInput] = useState<string>(() =>
     formatNominalInput(12000000)
   );
@@ -237,15 +233,14 @@ export function ZakatMaalPanel() {
 
   return (
     <div className="space-y-4">
-      {/* Pilihan Jenis & Penjelasan Nishab/Haul */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
         <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-bold">
           <button
             type="button"
             onClick={() => setMode("harta")}
             className={`py-2 px-2 rounded-lg transition cursor-pointer ${
               mode === "harta"
-                ? "bg-white text-[#006837] shadow-sm"
+                ? "bg-white text-nu-green shadow-sm"
                 : "text-slate-500 hover:text-slate-700"
             }`}
           >
@@ -256,7 +251,7 @@ export function ZakatMaalPanel() {
             onClick={() => setMode("penghasilan")}
             className={`py-2 px-2 rounded-lg transition cursor-pointer ${
               mode === "penghasilan"
-                ? "bg-white text-[#006837] shadow-sm"
+                ? "bg-white text-nu-green shadow-sm"
                 : "text-slate-500 hover:text-slate-700"
             }`}
           >
@@ -288,8 +283,7 @@ export function ZakatMaalPanel() {
         </div>
       </div>
 
-      {/* Input Harta / Penghasilan */}
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
         {mode === "harta" ? (
           <>
             <NominalRupiahInput
@@ -333,7 +327,6 @@ export function ZakatMaalPanel() {
           </>
         )}
 
-        {/* Hasil Perhitungan */}
         <div
           className={`p-3.5 rounded-xl border space-y-2 ${
             isWajib
@@ -341,7 +334,21 @@ export function ZakatMaalPanel() {
               : "bg-amber-50 border-amber-200"
           }`}
         >
-          <div className="flex items-center justify-between gap-2 text-xs">
+          {mode === "penghasilan" && parseNominalInput(bonusInput) > 0 && (
+            <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
+              <span className="font-medium text-slate-700">Tambahan Bonus / Pendapatan Lain:</span>
+              <strong className="text-emerald-700">
+                + {formatRupiah(parseNominalInput(bonusInput))}
+              </strong>
+            </div>
+          )}
+          {debtAmount > 0 && (
+            <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
+              <span className="font-medium text-slate-700">Pengurang Hutang Jatuh Tempo:</span>
+              <strong className="text-rose-600">- {formatRupiah(debtAmount)}</strong>
+            </div>
+          )}
+          <div className="flex items-center justify-between gap-2 text-xs tabular-nums">
             <span className="font-medium text-slate-700">Harta / Penghasilan Bersih:</span>
             <strong className="text-slate-900">{formatRupiah(netAmount)}</strong>
           </div>
@@ -358,7 +365,7 @@ export function ZakatMaalPanel() {
             </span>
             <span
               className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                isWajib ? "bg-[#006837] text-white" : "bg-amber-500 text-white"
+                isWajib ? "bg-nu-green text-white" : "bg-amber-500 text-white"
               }`}
             >
               {isWajib ? "Mencapai Nishab • Wajib Zakat" : "Belum Mencapai Nishab"}
@@ -366,8 +373,8 @@ export function ZakatMaalPanel() {
           </div>
 
           <p
-            className={`font-heading text-2xl font-extrabold ${
-              isWajib ? "text-[#006837]" : "text-amber-700"
+            className={`font-heading text-2xl font-bold tabular-nums ${
+              isWajib ? "text-nu-green" : "text-amber-700"
             }`}
           >
             {formatRupiah(checkoutAmount)}
@@ -395,7 +402,7 @@ export function ZakatMaalPanel() {
                     : `Zakat Penghasilan 2,5% dari penghasilan bersih ${formatRupiah(netAmount)}`,
               })
             }
-            className="w-full bg-[#D97706] hover:bg-amber-700 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full bg-cta-amber hover:bg-cta-amber-hover text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
           >
             <HeartHandshake className="w-4 h-4" />
             Tunaikan Zakat Maal
@@ -411,16 +418,16 @@ export function ZakatMaalPanel() {
                   note: "Pengalihan Zakat Maal (Belum Nishab) menjadi Infak/Sedekah",
                 })
               }
-              className="w-full bg-[#006837] hover:bg-[#0A4D2E] text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full bg-nu-green hover:bg-nu-green-dark text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
             >
               <HeartHandshake className="w-4 h-4" />
               Alihkan ke Infak / Sedekah
             </button>
             <Link
               href="/zis/sedekah"
-              className="block text-center text-xs font-semibold text-[#006837] hover:underline"
+              className="block text-center text-xs font-semibold text-nu-green hover:underline"
             >
-              Atau buka halaman khusus Sedekah →
+              Atau buka halaman khusus Sedekah
             </Link>
           </div>
         )}
@@ -466,7 +473,7 @@ export function SedekahPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
         <div>
           <h3 className="font-heading font-bold text-sm text-slate-900">
             Pilih Peruntukan Sedekah
@@ -486,19 +493,19 @@ export function SedekahPanel() {
                 onClick={() => setProgramId(prog.id)}
                 className={`w-full text-left p-3 rounded-xl border transition cursor-pointer ${
                   active
-                    ? "border-[#006837] bg-emerald-50/80"
+                    ? "border-nu-green bg-emerald-50/80"
                     : "border-slate-200 hover:border-emerald-200 bg-white"
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className={`text-xs font-bold ${
-                      active ? "text-[#006837]" : "text-slate-900"
+                      active ? "text-nu-green" : "text-slate-900"
                     }`}
                   >
                     {prog.label}
                   </span>
-                  {active && <CheckCircle2 className="w-4 h-4 text-[#006837] shrink-0" />}
+                  {active && <CheckCircle2 className="w-4 h-4 text-nu-green shrink-0" />}
                 </div>
                 <p className="text-[11px] text-slate-500 mt-0.5">{prog.desc}</p>
               </button>
@@ -507,7 +514,7 @@ export function SedekahPanel() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3.5">
         <div>
           <p className="text-xs font-semibold text-slate-700 mb-2">
             Pilih Nominal Cepat
@@ -520,7 +527,7 @@ export function SedekahPanel() {
                 onClick={() => setAmountInput(formatNominalInput(amt))}
                 className={`py-2.5 px-2.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
                   amount === amt
-                    ? "border-[#006837] bg-emerald-50 text-[#006837]"
+                    ? "border-nu-green bg-emerald-50 text-nu-green"
                     : "border-slate-200 text-slate-700 hover:border-emerald-300"
                 }`}
               >
@@ -547,7 +554,7 @@ export function SedekahPanel() {
               note: selectedProgram.label,
             })
           }
-          className="w-full bg-[#D97706] hover:bg-amber-700 disabled:opacity-50 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full bg-cta-amber hover:bg-cta-amber-hover disabled:opacity-50 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
         >
           <HeartHandshake className="w-4 h-4" />
           Tunaikan Sedekah ({formatRupiah(amount)})
@@ -572,9 +579,9 @@ export function FidyahPanel() {
 
   return (
     <div className="space-y-4">
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-2">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-2">
         <div className="flex items-start gap-2.5">
-          <Info className="w-4 h-4 text-[#006837] shrink-0 mt-0.5" />
+          <Info className="w-4 h-4 text-nu-green shrink-0 mt-0.5" />
           <div className="text-xs text-slate-600 leading-relaxed space-y-1.5">
             <p>
               <strong className="text-slate-900">Ketentuan Fidyah:</strong> Wajib bagi umat
@@ -590,7 +597,7 @@ export function FidyahPanel() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm space-y-3.5">
+      <div className="bg-white rounded-xl p-4 border border-slate-200 space-y-3.5">
         <StepperCounter
           label="Jumlah Hari Puasa yang Ditinggalkan"
           unit="Hari"
@@ -610,7 +617,7 @@ export function FidyahPanel() {
                 <button
                   type="button"
                   onClick={() => setCustomPerDay(null)}
-                  className="inline-flex items-center gap-1 font-semibold text-[#006837] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 font-semibold text-nu-green hover:underline cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" /> Reset Standar
                 </button>
@@ -622,11 +629,11 @@ export function FidyahPanel() {
         <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
           <div className="flex items-center justify-between text-xs text-emerald-900">
             <span>Total Fidyah ({safeDays} Hari)</span>
-            <span className="text-[10px] font-bold bg-[#006837] text-white px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-bold bg-nu-green text-white px-2 py-0.5 rounded-full">
               {safeDays} × {formatRupiah(perDay)}
             </span>
           </div>
-          <p className="font-heading text-2xl font-extrabold text-[#006837]">
+          <p className="font-heading text-2xl font-bold tabular-nums text-nu-green">
             {formatRupiah(totalFidyah)}
           </p>
         </div>
@@ -641,7 +648,7 @@ export function FidyahPanel() {
               note: `${safeDays} hari × ${formatRupiah(perDay)}`,
             })
           }
-          className="w-full bg-[#D97706] hover:bg-amber-700 disabled:opacity-50 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full bg-cta-amber hover:bg-cta-amber-hover disabled:opacity-50 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
         >
           <HeartHandshake className="w-4 h-4" />
           Tunaikan Fidyah

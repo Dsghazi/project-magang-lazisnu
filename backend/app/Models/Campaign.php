@@ -15,6 +15,7 @@ class Campaign extends Model
         'location',
         'badge',
         'image_url',
+        'show_overlay_text',
         'story',
         'target_amount',
         'collected_amount',
@@ -33,6 +34,7 @@ class Campaign extends Model
             'collected_amount' => 'integer',
             'donors_count' => 'integer',
             'days_left' => 'integer',
+            'show_overlay_text' => 'boolean',
             'is_urgent' => 'boolean',
             'is_featured' => 'boolean',
         ];

@@ -5,8 +5,12 @@ namespace Tests\Feature;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\WebsiteSetting;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AdminSystemApiTest extends TestCase
@@ -29,6 +33,9 @@ class AdminSystemApiTest extends TestCase
 
         $response->assertOk()->assertJsonPath('success', true);
 
+        $this->flushHeaders();
+        Auth::forgetGuards();
+
         return $response->json('data.token');
     }
 
@@ -45,7 +52,9 @@ class AdminSystemApiTest extends TestCase
             ->assertJsonPath('data.zakat_config.fitrah_per_person', 45000)
             ->assertJsonCount(5, 'data.campaigns')
             ->assertJsonCount(3, 'data.banners')
-            ->assertJsonCount(4, 'data.zis_services');
+            ->assertJsonCount(4, 'data.zis_services')
+            ->assertJsonCount(39, 'data.organization_members')
+            ->assertJsonPath('data.organization_members.11.name', 'Hj. Eka Susanti');
     }
 
     public function test_public_donation_creates_bsz_and_updates_campaign_totals(): void
@@ -63,13 +72,107 @@ class AdminSystemApiTest extends TestCase
         $response->assertCreated()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.donor_name', 'Budi Santoso')
-            ->assertJsonPath('data.amount', 150000);
+            ->assertJsonPath('data.base_amount', 150000);
+
+        $uniqueCode = (int) $response->json('data.unique_code');
+        $this->assertGreaterThanOrEqual(101, $uniqueCode);
+        $this->assertLessThanOrEqual(999, $uniqueCode);
+        $this->assertSame(150000 + $uniqueCode, (int) $response->json('data.amount'));
 
         $donationId = $response->json('data.id');
 
         $this->postJson("/api/v1/public/prayers/{$donationId}/aamiin")
             ->assertOk()
             ->assertJsonPath('data.aamiin_count', 2);
+    }
+
+    public function test_unique_code_is_applied_to_qris_and_configured_bank_but_not_manual_offline(): void
+    {
+        WebsiteSetting::query()->updateOrCreate(
+            ['key' => 'payment_methods_json'],
+            [
+                'value' => json_encode([
+                    [
+                        'id' => 'qris-custom',
+                        'name' => 'QRIS Resmi LAZISNU',
+                        'code' => 'QRIS-LAZISNU',
+                        'badge' => 'QRIS',
+                        'qr_image' => '/images/qris-lazisnu-jombang.svg',
+                    ],
+                    [
+                        'id' => 'rekening-bni',
+                        'name' => 'Bank BNI',
+                        'code' => '1234567890',
+                        'badge' => 'Transfer',
+                    ],
+                    [
+                        'id' => 'manual',
+                        'name' => 'Pembayaran Manual',
+                        'code' => 'Konfirmasi Admin',
+                        'badge' => 'Manual',
+                    ],
+                    [
+                        'id' => 'offline',
+                        'name' => 'Pembayaran Offline',
+                        'code' => 'Konfirmasi Admin',
+                        'badge' => 'Offline',
+                    ],
+                ], JSON_THROW_ON_ERROR),
+                'group' => 'website',
+                'type' => 'json',
+                'label' => 'Metode Pembayaran',
+                'description' => 'Metode pembayaran publik untuk pengujian',
+                'is_public' => true,
+            ]
+        );
+
+        $payload = [
+            'campaign_slug' => 'idul-yatama-1448',
+            'amount' => 250000,
+            'donor_name' => 'Donatur Pengujian',
+            'is_anonymous' => false,
+            'donor_whatsapp' => '081234560009',
+        ];
+
+        $qris = $this->postJson('/api/v1/public/donations', [
+            ...$payload,
+            'payment_method' => 'qris-custom',
+        ])->assertCreated();
+
+        $qrisCode = (int) $qris->json('data.unique_code');
+        $this->assertGreaterThanOrEqual(101, $qrisCode);
+        $this->assertLessThanOrEqual(999, $qrisCode);
+        $this->assertSame(250000 + $qrisCode, (int) $qris->json('data.amount'));
+
+        $bank = $this->postJson('/api/v1/public/donations', [
+            ...$payload,
+            'payment_method' => 'rekening-bni',
+            'donor_whatsapp' => '081234560010',
+        ])->assertCreated();
+
+        $bankCode = (int) $bank->json('data.unique_code');
+        $this->assertGreaterThanOrEqual(101, $bankCode);
+        $this->assertLessThanOrEqual(999, $bankCode);
+        $this->assertSame(250000 + $bankCode, (int) $bank->json('data.amount'));
+        $this->assertNotSame((int) $qris->json('data.amount'), (int) $bank->json('data.amount'));
+
+        $manual = $this->postJson('/api/v1/public/donations', [
+            ...$payload,
+            'payment_method' => 'manual',
+            'donor_whatsapp' => '081234560011',
+        ])->assertCreated();
+
+        $offline = $this->postJson('/api/v1/public/donations', [
+            ...$payload,
+            'payment_method' => 'offline',
+            'donor_whatsapp' => '081234560012',
+        ])->assertCreated();
+
+        $this->assertSame(0, (int) $manual->json('data.unique_code'));
+        $this->assertSame(250000, (int) $manual->json('data.amount'));
+        $this->assertSame(0, (int) $offline->json('data.unique_code'));
+        $this->assertSame(250000, (int) $offline->json('data.amount'));
+        $this->assertDatabaseCount('donation_transfer_code_reservations', 2);
     }
 
     public function test_admin_login_me_and_logout_flow(): void
@@ -97,7 +200,6 @@ class AdminSystemApiTest extends TestCase
     {
         $token = $this->loginAs('konten@lazisnujombang.org');
 
-        // Admin Konten can view dashboard
         $this->withToken($token)
             ->getJson('/api/v1/admin/dashboard/summary')
             ->assertOk()
@@ -112,7 +214,6 @@ class AdminSystemApiTest extends TestCase
                 ],
             ]);
 
-        // Admin Konten CANNOT manage users, roles, or settings
         $this->withToken($token)->getJson('/api/v1/admin/users')->assertForbidden();
         $this->withToken($token)->getJson('/api/v1/admin/roles')->assertForbidden();
         $this->withToken($token)->getJson('/api/v1/admin/settings')->assertForbidden();
@@ -124,7 +225,6 @@ class AdminSystemApiTest extends TestCase
         $token = $this->loginAs('superadmin@lazisnujombang.org');
         $zisRole = Role::query()->where('slug', 'admin-zis')->firstOrFail();
 
-        // Create admin user
         $create = $this->withToken($token)->postJson('/api/v1/admin/users', [
             'name' => 'Admin Baru Jombang',
             'email' => 'baru@lazisnujombang.org',
@@ -137,7 +237,6 @@ class AdminSystemApiTest extends TestCase
         $create->assertCreated()->assertJsonPath('data.email', 'baru@lazisnujombang.org');
         $createdId = $create->json('data.id');
 
-        // Update admin user
         $this->withToken($token)->putJson("/api/v1/admin/users/{$createdId}", [
             'name' => 'Admin Baru Diperbarui',
             'email' => 'baru@lazisnujombang.org',
@@ -146,24 +245,20 @@ class AdminSystemApiTest extends TestCase
             'role_ids' => [$zisRole->id],
         ])->assertOk()->assertJsonPath('data.name', 'Admin Baru Diperbarui');
 
-        // Toggle status
         $this->withToken($token)
             ->patchJson("/api/v1/admin/users/{$createdId}/toggle-status")
             ->assertOk()
             ->assertJsonPath('data.is_active', false);
 
-        // Inactive admin cannot login
         $this->postJson('/api/v1/auth/login', [
             'email' => 'baru@lazisnujombang.org',
             'password' => 'SecretPass123!',
         ])->assertForbidden();
 
-        // Delete created user
         $this->withToken($token)
             ->deleteJson("/api/v1/admin/users/{$createdId}")
             ->assertOk();
 
-        // Cannot delete self
         $selfId = User::query()->where('email', 'superadmin@lazisnujombang.org')->value('id');
         $this->withToken($token)
             ->deleteJson("/api/v1/admin/users/{$selfId}")
@@ -176,7 +271,6 @@ class AdminSystemApiTest extends TestCase
         $dashPerm = Permission::query()->where('slug', 'dashboard.view')->firstOrFail();
         $reportsPerm = Permission::query()->where('slug', 'reports.view')->firstOrFail();
 
-        // Create custom role
         $roleRes = $this->withToken($token)->postJson('/api/v1/admin/roles', [
             'name' => 'Auditor Eksternal',
             'description' => 'Hanya dapat melihat dashboard dan laporan',
@@ -185,25 +279,48 @@ class AdminSystemApiTest extends TestCase
         $roleRes->assertCreated()->assertJsonPath('data.slug', 'auditor-eksternal');
         $roleId = $roleRes->json('data.id');
 
-        // Sync permissions
         $this->withToken($token)->putJson("/api/v1/admin/roles/{$roleId}/permissions", [
             'permission_ids' => [$dashPerm->id, $reportsPerm->id],
         ])->assertOk()->assertJsonCount(2, 'data.permissions');
 
-        // Delete custom role succeeds, deleting system role fails
         $this->withToken($token)->deleteJson("/api/v1/admin/roles/{$roleId}")->assertOk();
         $superRoleId = Role::query()->where('slug', 'super-admin')->value('id');
         $this->withToken($token)->deleteJson("/api/v1/admin/roles/{$superRoleId}")->assertUnprocessable();
 
-        // Update website settings
         $this->withToken($token)->putJson('/api/v1/admin/settings', [
             'settings' => [
                 ['key' => 'zakat_fitrah_per_person', 'value' => '47000'],
                 ['key' => 'site_subtitle', 'value' => 'PCNU Kabupaten Jombang'],
+                ['key' => 'primary_color', 'value' => '#047857'],
+                ['key' => 'theme_cta_amber', 'value' => '#ea580c'],
+                ['key' => 'theme_font_heading', 'value' => 'Poppins'],
+                ['key' => 'theme_radius_scale', 'value' => 'rounded'],
             ],
-        ])->assertOk()->assertJsonPath('data.flat.zakat_fitrah_per_person', '47000');
+        ])
+            ->assertOk()
+            ->assertJsonPath('data.flat.zakat_fitrah_per_person', '47000')
+            ->assertJsonPath('data.flat.primary_color', '#047857')
+            ->assertJsonPath('data.flat.theme_font_heading', 'Poppins');
 
-        // Activity logs capture the updates
+        $this->withToken($token)->putJson('/api/v1/admin/settings', [
+            'settings' => [
+                ['key' => 'primary_color', 'value' => 'bukan-hex'],
+            ],
+        ])->assertUnprocessable();
+
+        $this->withToken($token)->putJson('/api/v1/admin/settings', [
+            'settings' => [
+                ['key' => 'theme_radius_scale', 'value' => 'extra-large'],
+            ],
+        ])->assertUnprocessable();
+
+        $this->getJson('/api/v1/public/settings')
+            ->assertOk()
+            ->assertJsonPath('data.settings.primary_color', '#047857')
+            ->assertJsonPath('data.settings.theme_cta_amber', '#ea580c')
+            ->assertJsonPath('data.settings.theme_font_heading', 'Poppins')
+            ->assertJsonPath('data.settings.theme_radius_scale', 'rounded');
+
         $this->withToken($token)
             ->getJson('/api/v1/admin/activity-logs?module=settings')
             ->assertOk()
@@ -230,24 +347,37 @@ class AdminSystemApiTest extends TestCase
             ->assertJsonPath('data.zis_type', 'zakat_fitrah')
             ->assertJsonPath('data.zis_service_name', 'Zakat Fitrah')
             ->assertJsonPath('data.donor_salutation', 'Bapak')
-            ->assertJsonPath('data.amount', 180000)
+            ->assertJsonPath('data.base_amount', 180000)
             ->assertJsonPath('data.method_id', 'bsi');
 
+        $uniqueCode = (int) $response->json('data.unique_code');
+        $expectedTotal = 180000 + $uniqueCode;
+        $this->assertGreaterThanOrEqual(101, $uniqueCode);
+        $this->assertSame($expectedTotal, (int) $response->json('data.amount'));
+
         $trxId = $response->json('data.trx_id');
+        $accessKey = $response->json('data.access_key');
+        $this->assertNotEmpty($accessKey);
 
         $this->getJson("/api/v1/public/donations/{$trxId}")
+            ->assertForbidden();
+
+        $this->withHeader('X-Donation-Access', $accessKey)
+            ->getJson("/api/v1/public/donations/{$trxId}")
             ->assertOk()
             ->assertJsonPath('data.trx_id', $trxId)
-            ->assertJsonPath('data.amount', 180000);
+            ->assertJsonPath('data.base_amount', 180000)
+            ->assertJsonPath('data.unique_code', $uniqueCode)
+            ->assertJsonPath('data.amount', $expectedTotal);
 
-        $this->postJson("/api/v1/public/donations/{$trxId}/confirm-payment", [
-            'proof_note' => 'Transfer via BSI Mobile an Ahmad Muzakki',
-        ])
+        $this->withHeader('X-Donation-Access', $accessKey)
+            ->postJson("/api/v1/public/donations/{$trxId}/confirm-payment", [
+                'proof_note' => 'Transfer via BSI Mobile an Ahmad Muzakki',
+            ])
             ->assertOk()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.payment_proof_note', 'Transfer via BSI Mobile an Ahmad Muzakki');
 
-        // Single super admin can manage ZIS, campaigns, verify donations, publications, content & messages
         $token = $this->loginAs('superadmin@lazisnujombang.org');
 
         $this->withToken($token)->getJson('/api/v1/admin/zis-services')->assertOk();
@@ -266,13 +396,11 @@ class AdminSystemApiTest extends TestCase
 
     public function test_donor_profile_and_admin_donor_management_with_dashboard_analytics(): void
     {
-        // Admin cannot log in via donor endpoint
         $this->postJson('/api/v1/public/donors/login', [
-            'email' => 'superadmin@lazisnujombang.org',
+            'identifier' => 'superadmin@lazisnujombang.org',
             'password' => 'Lazisnu2026!',
         ])->assertForbidden();
 
-        // Donor registers account
         $regRes = $this->postJson('/api/v1/public/donors/register', [
             'name' => 'Siti Aminah',
             'phone' => '081234567001',
@@ -285,9 +413,10 @@ class AdminSystemApiTest extends TestCase
         $regRes->assertCreated()->assertJsonPath('data.donor.name', 'Siti Aminah');
         $donorToken = $regRes->json('data.token');
         $donorId = $regRes->json('data.donor.id');
+        $donorNpwz = $regRes->json('data.donor.npwz');
+        $this->assertMatchesRegularExpression('/^NPWZ-3517-\d{4}-\d{6}$/', (string) $donorNpwz);
 
-        // Authenticated donor submits donation -> user_id linked
-        $this->withToken($donorToken)->postJson('/api/v1/public/donations', [
+        $donationRes = $this->withToken($donorToken)->postJson('/api/v1/public/donations', [
             'campaign_slug' => 'idul-yatama-1448',
             'amount' => 100000,
             'payment_method' => 'qris',
@@ -295,9 +424,19 @@ class AdminSystemApiTest extends TestCase
             'is_anonymous' => false,
             'donor_whatsapp' => '081234567001',
             'donor_email' => 'siti.aminah@example.com',
-        ])->assertCreated();
+        ]);
+        $donationRes->assertCreated()
+            ->assertJsonPath('data.donor_npwz', $donorNpwz)
+            ->assertJsonPath('data.base_amount', 100000);
 
-        // Donor views & updates profile
+        $this->getJson("/api/v1/public/npwz/verify/{$donorNpwz}")
+            ->assertOk()
+            ->assertJsonPath('data.valid', true)
+            ->assertJsonPath('data.npwz', $donorNpwz);
+
+        $this->getJson('/api/v1/public/npwz/verify/NPWZ-3517-2026-999999')
+            ->assertNotFound();
+
         $this->withToken($donorToken)
             ->getJson('/api/v1/public/donors/me')
             ->assertOk()
@@ -315,7 +454,6 @@ class AdminSystemApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.donor.name', 'Siti Aminah Updated');
 
-        // Admin views donors & toggles status, plus checks dashboard analytics
         $adminToken = $this->loginAs('superadmin@lazisnujombang.org');
 
         $this->withToken($adminToken)
@@ -350,5 +488,128 @@ class AdminSystemApiTest extends TestCase
                     ],
                 ],
             ]);
+    }
+
+    public function test_public_storage_route_serves_uploaded_payment_proof_without_403(): void
+    {
+        $disk = Storage::disk('public');
+        $relativePath = 'payment-proofs/phpunit-proof-check.txt';
+        $disk->put($relativePath, 'bukti-ok');
+
+        try {
+            $this->get('/storage/'.$relativePath)
+                ->assertOk();
+
+            $this->get('/storage/payment-proofs/file-tidak-ada-999.txt')
+                ->assertNotFound();
+        } finally {
+            $disk->delete($relativePath);
+        }
+    }
+
+    public function test_optional_campaign_story_banner_url_and_unique_transfer_codes(): void
+    {
+        $token = $this->loginAs('superadmin@lazisnujombang.org');
+
+        $campaignRes = $this->withToken($token)->postJson('/api/v1/admin/campaigns', [
+            'title' => 'Program Poster Gambar Saja',
+            'category' => 'Yatim & Dhuafa',
+            'location' => 'Kabupaten Jombang',
+            'badge' => 'Program Baru',
+            'image_url' => 'https://example.com/poster.jpg',
+            'show_overlay_text' => false,
+            'story' => '',
+            'target_amount' => 10000000,
+            'days_left' => 20,
+            'status' => 'active',
+        ]);
+        $campaignRes->assertCreated()
+            ->assertJsonPath('data.story', '')
+            ->assertJsonPath('data.show_overlay_text', false);
+
+        $slug = $campaignRes->json('data.slug');
+        $this->getJson("/api/v1/public/campaigns/{$slug}")
+            ->assertOk()
+            ->assertJsonPath('data.story', '')
+            ->assertJsonPath('data.show_overlay_text', false);
+
+        $bannerRes = $this->withToken($token)->postJson('/api/v1/admin/content/banners', [
+            'tag' => '',
+            'title' => 'Banner Gambar Klik Langsung',
+            'subtitle' => '',
+            'cta_text' => '',
+            'action_type' => 'url',
+            'cta_link' => 'https://lazisnujombang.org/kampanye',
+            'image_url' => 'https://example.com/banner.jpg',
+            'show_text' => false,
+            'sort_order' => 4,
+            'is_active' => true,
+        ]);
+        $bannerRes->assertCreated()
+            ->assertJsonPath('data.cta_link', 'https://lazisnujombang.org/kampanye')
+            ->assertJsonPath('data.show_text', false);
+
+        $this->flushHeaders();
+        Auth::forgetGuards();
+
+        $d1 = $this->postJson('/api/v1/public/donations', [
+            'campaign_slug' => 'idul-yatama-1448',
+            'amount' => 50000,
+            'payment_method' => 'bsi',
+            'donor_name' => 'Donatur Satu',
+            'is_anonymous' => false,
+            'donor_whatsapp' => '081234560001',
+        ])->assertCreated();
+
+        $d2 = $this->postJson('/api/v1/public/donations', [
+            'campaign_slug' => 'idul-yatama-1448',
+            'amount' => 50000,
+            'payment_method' => 'bsi',
+            'donor_name' => 'Donatur Dua',
+            'is_anonymous' => false,
+            'donor_whatsapp' => '081234560002',
+        ])->assertCreated();
+
+        $this->assertNotSame(
+            (int) $d1->json('data.unique_code'),
+            (int) $d2->json('data.unique_code')
+        );
+    }
+
+    public function test_donor_can_upload_and_delete_profile_avatar(): void
+    {
+        Storage::fake('public');
+
+        $regRes = $this->postJson('/api/v1/public/donors/register', [
+            'name' => 'Rafi Donatur',
+            'phone' => '081234567788',
+            'create_account' => true,
+            'email' => 'RAFI.DONATUR@EXAMPLE.COM',
+            'password' => 'Rahasia123',
+        ])->assertCreated();
+
+        $this->assertSame('rafi.donatur@example.com', $regRes->json('data.donor.email'));
+        $donorToken = $regRes->json('data.token');
+
+        $pngBytes = base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+            true
+        );
+        $avatarFile = UploadedFile::fake()->createWithContent('profil.png', (string) $pngBytes);
+
+        $uploadRes = $this->withToken($donorToken)
+            ->post('/api/v1/public/donors/avatar', [
+                'avatar' => $avatarFile,
+            ], ['Accept' => 'application/json'])
+            ->assertOk();
+
+        $avatarUrl = (string) $uploadRes->json('data.donor.avatar_url');
+        $this->assertNotEmpty($avatarUrl);
+        $this->assertStringContainsString('/storage/donor-avatars/', $avatarUrl);
+
+        $this->withToken($donorToken)
+            ->deleteJson('/api/v1/public/donors/avatar')
+            ->assertOk()
+            ->assertJsonPath('data.donor.avatar_url', null);
     }
 }

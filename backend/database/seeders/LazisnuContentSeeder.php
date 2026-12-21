@@ -13,7 +13,6 @@ use App\Models\Gallery;
 use App\Models\ImpactStatistic;
 use App\Models\News;
 use App\Models\NewsCategory;
-use App\Models\OrganizationMember;
 use App\Models\OrganizationProfile;
 use App\Models\User;
 use App\Models\WebsiteSetting;
@@ -27,23 +26,31 @@ class LazisnuContentSeeder extends Seeder
     {
         $superAdmin = User::query()->where('email', 'superadmin@lazisnujombang.org')->first();
 
-        // 1. Website Settings (Anggota 1)
         $settings = [
-            // General
             ['key' => 'site_name', 'value' => 'NU Care-LAZISNU Jombang', 'group' => 'general', 'type' => 'text', 'label' => 'Nama Website / Lembaga', 'description' => 'Ditampilkan pada header, footer, dan bukti setor zakat', 'is_public' => true],
             ['key' => 'site_subtitle', 'value' => 'Kabupaten Jombang', 'group' => 'general', 'type' => 'text', 'label' => 'Subjudul Lembaga', 'description' => 'Subjudul singkat di bawah nama lembaga', 'is_public' => true],
             ['key' => 'site_tagline', 'value' => 'Platform Zakat, Infak, Sedekah & Donasi Digital Resmi PCNU Kabupaten Jombang', 'group' => 'general', 'type' => 'textarea', 'label' => 'Tagline Utama', 'description' => 'Deskripsi singkat platform di halaman publik & SEO', 'is_public' => true],
             ['key' => 'legal_badge', 'value' => 'Terverifikasi Baznas & Kemenag RI', 'group' => 'general', 'type' => 'text', 'label' => 'Label Legalitas', 'description' => 'Badge kepercayaan pada kartu statistik & detail kampanye', 'is_public' => true],
-            ['key' => 'primary_color', 'value' => '#006837', 'group' => 'general', 'type' => 'color', 'label' => 'Warna Utama (NU Green)', 'description' => 'Token warna primer brand LAZISNU', 'is_public' => true],
 
-            // Contact
+            ['key' => 'primary_color', 'value' => '#006837', 'group' => 'appearance', 'type' => 'color', 'label' => 'Warna Utama Website (--nu-green)', 'description' => 'Warna brand utama header, tombol primary, ikon & progress bar', 'is_public' => true],
+            ['key' => 'theme_green_dark', 'value' => '#0a4d2e', 'group' => 'appearance', 'type' => 'color', 'label' => 'Warna Gelap Sidebar & Hover (--nu-green-dark)', 'description' => 'Latar sidebar admin, efek hover primary & banner', 'is_public' => true],
+            ['key' => 'theme_green_deep', 'value' => '#083d24', 'group' => 'appearance', 'type' => 'color', 'label' => 'Warna Kontras Gelap (--nu-green-deep)', 'description' => 'Warna teks kontras tinggi & aksen gelap', 'is_public' => true],
+            ['key' => 'theme_green_light', 'value' => '#15803d', 'group' => 'appearance', 'type' => 'color', 'label' => 'Warna Aksen Hijau (--nu-green-light)', 'description' => 'Warna aksen progress bar & sorotan halus', 'is_public' => true],
+            ['key' => 'theme_green_soft', 'value' => '#edf7f1', 'group' => 'appearance', 'type' => 'color', 'label' => 'Warna Latar Lembut Kartu (--nu-green-soft)', 'description' => 'Nuansa latar belakang lembut kartu layanan ZIS', 'is_public' => true],
+            ['key' => 'theme_cta_amber', 'value' => '#c96a0a', 'group' => 'appearance', 'type' => 'color', 'label' => 'Warna Tombol Donasi CTA (--cta-amber)', 'description' => 'Warna tombol ajakan donasi & zakat prioritas', 'is_public' => true],
+            ['key' => 'theme_cta_amber_hover', 'value' => '#a65506', 'group' => 'appearance', 'type' => 'color', 'label' => 'Warna Hover Tombol CTA (--cta-amber-hover)', 'description' => 'Warna saat tombol CTA disentuh & teks sorotan nominal', 'is_public' => true],
+            ['key' => 'theme_bg_surface', 'value' => '#f6f7f5', 'group' => 'appearance', 'type' => 'color', 'label' => 'Warna Latar Halaman (--bg-surface)', 'description' => 'Warna dasar latar belakang portal & dashboard', 'is_public' => true],
+            ['key' => 'theme_bg_backdrop', 'value' => '#eaece8', 'group' => 'appearance', 'type' => 'color', 'label' => 'Warna Latar Luar Desktop (--bg-backdrop)', 'description' => 'Warna latar luar shell mobile-web saat dibuka di layar lebar', 'is_public' => true],
+            ['key' => 'theme_font_heading', 'value' => 'Noto Sans', 'group' => 'appearance', 'type' => 'text', 'label' => 'Jenis Huruf Judul', 'description' => 'Font untuk judul halaman, nama lembaga & kepala kartu', 'is_public' => true],
+            ['key' => 'theme_font_body', 'value' => 'Noto Sans', 'group' => 'appearance', 'type' => 'text', 'label' => 'Jenis Huruf Isi', 'description' => 'Font untuk paragraf, form input & label keterangan', 'is_public' => true],
+            ['key' => 'theme_radius_scale', 'value' => 'default', 'group' => 'appearance', 'type' => 'text', 'label' => 'Gaya Sudut Kartu & Tombol', 'description' => 'Pilihan lengkungan sudut antarmuka: compact, default, atau rounded', 'is_public' => true],
+
             ['key' => 'office_address', 'value' => 'Gedung PC. NU CARE (eks Kantor PCNU Jombang), Jl. Gatot Subroto, Jelakombo, Kec. Jombang, Kab. Jombang, Jawa Timur 61481', 'group' => 'contact', 'type' => 'textarea', 'label' => 'Alamat Kantor Resmi', 'description' => 'Alamat fisik kantor sekretariat LAZISNU Jombang', 'is_public' => true],
             ['key' => 'whatsapp_number', 'value' => '628986045000', 'group' => 'contact', 'type' => 'text', 'label' => 'Nomor WhatsApp (Format 62)', 'description' => 'Digunakan untuk tombol konsultasi & konfirmasi WA', 'is_public' => true],
             ['key' => 'whatsapp_display', 'value' => '+62 898-6045-000', 'group' => 'contact', 'type' => 'text', 'label' => 'Format Tampilan Nomor WA', 'description' => 'Nomor layanan yang ditampilkan di halaman publik', 'is_public' => true],
             ['key' => 'contact_email', 'value' => 'layanan@lazisnujombang.org', 'group' => 'contact', 'type' => 'email', 'label' => 'Email Resmi', 'description' => 'Alamat email resmi lembaga', 'is_public' => true],
             ['key' => 'service_hours', 'value' => 'Senin – Sabtu, 08.00 – 16.00 WIB', 'group' => 'contact', 'type' => 'text', 'label' => 'Jam Layanan Kantor', 'description' => 'Jam operasional layanan jemput zakat & sekretariat', 'is_public' => true],
 
-            // Zakat Configuration (disinkronkan dengan Kalkulator Zakat & /form-sedekah)
             ['key' => 'zakat_gold_price_per_gram', 'value' => '1500000', 'group' => 'zakat', 'type' => 'number', 'label' => 'Harga Emas per Gram (Rp)', 'description' => 'Acuan perhitungan nisab 85 gram emas/tahun', 'is_public' => true],
             ['key' => 'zakat_fitrah_per_person', 'value' => '45000', 'group' => 'zakat', 'type' => 'number', 'label' => 'Besaran Zakat Fitrah / Jiwa (Rp)', 'description' => 'Ketetapan Zakat Fitrah Kab. Jombang setara 2,7 kg beras premium', 'is_public' => true],
             ['key' => 'zakat_fidyah_per_day', 'value' => '35000', 'group' => 'zakat', 'type' => 'number', 'label' => 'Besaran Fidyah / Hari (Rp)', 'description' => 'Standar 1 porsi makan layak + lauk di Kabupaten Jombang', 'is_public' => true],
@@ -68,14 +75,12 @@ class LazisnuContentSeeder extends Seeder
                 'is_public' => true,
             ],
 
-            // Social
             ['key' => 'social_instagram', 'value' => 'https://instagram.com/lazisnujombang', 'group' => 'social', 'type' => 'url', 'label' => 'Instagram Resmi', 'description' => 'Tautan akun Instagram NU Care-LAZISNU Jombang', 'is_public' => true],
             ['key' => 'social_facebook', 'value' => 'https://facebook.com/lazisnujombang', 'group' => 'social', 'type' => 'url', 'label' => 'Facebook Resmi', 'description' => 'Tautan halaman Facebook resmi', 'is_public' => true],
             ['key' => 'social_youtube', 'value' => 'https://youtube.com/@lazisnujombang', 'group' => 'social', 'type' => 'url', 'label' => 'YouTube Channel', 'description' => 'Tautan kanal YouTube dokumentasi penyaluran', 'is_public' => true],
             ['key' => 'website_domain', 'value' => 'https://lazisnujombang.org', 'group' => 'social', 'type' => 'url', 'label' => 'Domain Website', 'description' => 'URL publik utama untuk tautan berbagi WhatsApp', 'is_public' => true],
 
-            // SEO
-            ['key' => 'seo_meta_title', 'value' => 'NU Care-LAZISNU Jombang — Platform Donasi & ZIS Digital', 'group' => 'seo', 'type' => 'text', 'label' => 'Meta Title Default', 'description' => 'Judul halaman untuk mesin pencari', 'is_public' => true],
+            ['key' => 'seo_meta_title', 'value' => 'NU Care-LAZISNU Jombang - Zakat, Infak & Sedekah', 'group' => 'seo', 'type' => 'text', 'label' => 'Meta Title Default', 'description' => 'Judul halaman untuk mesin pencari', 'is_public' => true],
             ['key' => 'seo_meta_description', 'value' => 'Salurkan Zakat Fitrah, Zakat Maal, Infak, Sedekah, dan Fidyah Anda secara amanah dan transparan bersama NU Care-LAZISNU PCNU Kabupaten Jombang.', 'group' => 'seo', 'type' => 'textarea', 'label' => 'Meta Description Default', 'description' => 'Deskripsi SEO halaman utama', 'is_public' => true],
         ];
 
@@ -83,16 +88,17 @@ class LazisnuContentSeeder extends Seeder
             WebsiteSetting::query()->updateOrCreate(['key' => $item['key']], $item);
         }
 
-        // 2. Banners (Anggota 2)
         $banners = [
             [
                 'tag' => 'Program Unggulan PCNU Jombang',
                 'title' => 'Berbagi Bahagia Idul Yatama 1448 H',
                 'subtitle' => 'Santunan bersama 10.000 anak yatim se-Kabupaten Jombang',
                 'cta_text' => 'Santuni Sekarang',
-                'action_type' => 'campaign',
+                'action_type' => 'url',
                 'campaign_slug' => 'idul-yatama-1448',
-                'bg_gradient' => 'from-[#0A4D2E] via-[#006837] to-emerald-600',
+                'cta_link' => '/kampanye/idul-yatama-1448',
+                'bg_gradient' => 'from-nu-green-dark to-nu-green',
+                'show_text' => true,
                 'sort_order' => 1,
             ],
             [
@@ -100,9 +106,11 @@ class LazisnuContentSeeder extends Seeder
                 'title' => 'Tunaikan Zakat Fitrah & Maal Digital',
                 'subtitle' => 'Dilengkapi Bukti Setor Zakat (BSZ) resmi dan penyaluran transparan',
                 'cta_text' => 'Hitung Zakat',
-                'action_type' => 'kalkulator',
+                'action_type' => 'url',
                 'campaign_slug' => null,
-                'bg_gradient' => 'from-teal-900 via-teal-700 to-emerald-600',
+                'cta_link' => '/kalkulator',
+                'bg_gradient' => 'from-teal-900 to-teal-700',
+                'show_text' => true,
                 'sort_order' => 2,
             ],
             [
@@ -110,9 +118,11 @@ class LazisnuContentSeeder extends Seeder
                 'title' => 'Tanggap Darurat Banjir Kesamben',
                 'subtitle' => 'Salurkan paket sembako dan logistik darurat untuk warga terdampak',
                 'cta_text' => 'Bantu Sekarang',
-                'action_type' => 'campaign',
+                'action_type' => 'url',
                 'campaign_slug' => 'banjir-kesamben',
-                'bg_gradient' => 'from-slate-900 via-emerald-900 to-[#006837]',
+                'cta_link' => '/kampanye/banjir-kesamben',
+                'bg_gradient' => 'from-slate-900 to-nu-green-dark',
+                'show_text' => true,
                 'sort_order' => 3,
             ],
         ];
@@ -121,7 +131,6 @@ class LazisnuContentSeeder extends Seeder
             Banner::query()->updateOrCreate(['title' => $b['title']], $b);
         }
 
-        // 3. ZIS Services (Anggota 2) — urutan resmi lazisnujombang.org
         $zisServices = [
             [
                 'name' => 'Zakat Fitrah',
@@ -177,7 +186,6 @@ class LazisnuContentSeeder extends Seeder
             ZisService::query()->updateOrCreate(['slug' => $service['slug']], $service);
         }
 
-        // 4. Impact Statistics (Anggota 2)
         $stats = [
             ['label' => 'Jiwa Terbantu', 'value' => '25.101', 'unit' => 'Mustahik', 'icon' => 'users', 'sort_order' => 1],
             ['label' => 'Wilayah / Desa', 'value' => '321', 'unit' => 'Desa & Ranting', 'icon' => 'map-pin', 'sort_order' => 2],
@@ -188,11 +196,10 @@ class LazisnuContentSeeder extends Seeder
             ImpactStatistic::query()->updateOrCreate(['label' => $stat['label']], $stat);
         }
 
-        // 5. Campaigns & Updates (Anggota 3)
         $campaignsData = [
             [
                 'slug' => 'idul-yatama-1448',
-                'title' => 'Gerakan Berbagi Bahagia Idul Yatama 1448 H — 10.000 Yatim Jombang',
+                'title' => 'Santunan 10.000 Yatim Idul Yatama 1448 H',
                 'category' => 'Yatim & Dhuafa',
                 'location' => '21 Kecamatan, Kab. Jombang',
                 'collected_amount' => 64500000,
@@ -300,7 +307,6 @@ class LazisnuContentSeeder extends Seeder
             }
         }
 
-        // 6. Sample Donations & Prayers (covering recent months for trend charts)
         $sampleDonations = [
             [
                 'invoice_number' => 'BSZ-JBG-901241',
@@ -440,7 +446,6 @@ class LazisnuContentSeeder extends Seeder
             Donation::query()->updateOrCreate(['invoice_number' => $d['invoice_number']], $d);
         }
 
-        // 7. News Categories & News (Anggota 4)
         $catKelembagaan = NewsCategory::query()->updateOrCreate(['slug' => 'kelembagaan'], ['name' => 'Kelembagaan']);
         $catKapasitas = NewsCategory::query()->updateOrCreate(['slug' => 'peningkatan-kapasitas'], ['name' => 'Peningkatan Kapasitas']);
         $catKemanusiaan = NewsCategory::query()->updateOrCreate(['slug' => 'kemanusiaan'], ['name' => 'Kemanusiaan']);
@@ -479,7 +484,6 @@ class LazisnuContentSeeder extends Seeder
             News::query()->updateOrCreate(['slug' => $n['slug']], [...$n, 'author_id' => $superAdmin?->id, 'status' => 'published']);
         }
 
-        // 8. Galleries, Organization Profiles, Members, FAQs, Contact Message (Anggota 4)
         Gallery::query()->updateOrCreate(
             ['title' => 'Santunan Anak Yatim PCNU Jombang'],
             [
@@ -539,23 +543,11 @@ class LazisnuContentSeeder extends Seeder
             ]
         );
 
-        OrganizationMember::query()->updateOrCreate(
-            ['name' => 'H. Didin Ahmad Sholahuddin'],
-            ['position' => 'Ketua PC LAZISNU Kabupaten Jombang', 'division' => 'Pimpinan Cabang', 'sort_order' => 1]
-        );
-        OrganizationMember::query()->updateOrCreate(
-            ['name' => 'M. Khoirul Anam'],
-            ['position' => 'Sekretaris', 'division' => 'Kesekretariatan', 'sort_order' => 2]
-        );
-        OrganizationMember::query()->updateOrCreate(
-            ['name' => 'Hj. Siti Fatimah'],
-            ['position' => 'Bendahara', 'division' => 'Keuangan & Audit', 'sort_order' => 3]
-        );
+        $this->call(OrganizationMemberSeeder::class);
 
         Faq::query()->delete();
 
         $faqItems = [
-            // Kategori 1: Layanan Zakat, Infak, Sedekah & Fidyah (ZIS)
             [
                 'category' => 'Layanan Zakat, Infak, Sedekah & Fidyah (ZIS)',
                 'question' => 'Layanan apa saja yang tersedia di NU Care-LAZISNU Jombang?',
@@ -584,7 +576,6 @@ class LazisnuContentSeeder extends Seeder
                 'is_active' => true,
             ],
 
-            // Kategori 2: Proses Donasi & Akun Donatur
             [
                 'category' => 'Proses Donasi & Akun Donatur',
                 'question' => 'Apakah saya harus mendaftar akun untuk berdonasi?',
@@ -613,7 +604,6 @@ class LazisnuContentSeeder extends Seeder
                 'is_active' => true,
             ],
 
-            // Kategori 3: Bukti Setor Zakat (BSZ) & Legalitas
             [
                 'category' => 'Bukti Setor Zakat (BSZ) & Legalitas',
                 'question' => 'Apakah NU Care-LAZISNU Jombang merupakan lembaga resmi?',
@@ -642,7 +632,6 @@ class LazisnuContentSeeder extends Seeder
                 'is_active' => true,
             ],
 
-            // Kategori 4: Transparansi & Kantor Layanan
             [
                 'category' => 'Transparansi & Kantor Layanan',
                 'question' => 'Bagaimana saya mengetahui penyaluran dana yang telah saya titipkan?',
@@ -678,7 +667,6 @@ class LazisnuContentSeeder extends Seeder
             ]
         );
 
-        // 9. Initial Activity Logs
         if (ActivityLog::query()->count() === 0) {
             ActivityLog::query()->create([
                 'user_id' => $superAdmin?->id,

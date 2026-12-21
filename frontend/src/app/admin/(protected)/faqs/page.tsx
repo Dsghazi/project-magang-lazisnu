@@ -10,7 +10,7 @@ import {
   Plus,
   Search,
   Trash2,
-} from "lucide-react";
+} from "@/components/icons";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
 import {
   Badge,
@@ -245,11 +245,10 @@ function FaqManagerContent() {
 
   return (
     <div className="space-y-5">
-      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading font-extrabold text-xl text-slate-900 flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-[#006837]" />
+          <h1 className="font-heading font-bold text-xl text-slate-900 flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-nu-green" />
             Kelola FAQ (Pertanyaan Umum)
           </h1>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -262,7 +261,6 @@ function FaqManagerContent() {
         </Button>
       </div>
 
-      {/* Filter & Search Bar */}
       <Card>
         <CardContent className="p-4 flex flex-col md:flex-row gap-3">
           <div className="relative flex-1">
@@ -272,7 +270,7 @@ function FaqManagerContent() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Cari pertanyaan, jawaban, atau kategori..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#006837] focus:ring-2 focus:ring-emerald-600/15"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15"
             />
           </div>
           <div className="w-full md:w-72">
@@ -290,7 +288,6 @@ function FaqManagerContent() {
         </CardContent>
       </Card>
 
-      {/* FAQ Table / List */}
       <Card>
         <CardContent className="p-0">
           {loading ? (
@@ -342,7 +339,7 @@ function FaqManagerContent() {
                             {faq.answer}
                           </p>
                           {faq.cta_label && faq.cta_url && (
-                            <p className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#006837] bg-emerald-50 px-2 py-0.5 rounded-md">
+                            <p className="inline-flex items-center gap-1 text-[10px] font-semibold text-nu-green bg-emerald-50 px-2 py-0.5 rounded-md">
                               <Link2 className="w-3 h-3" />
                               {faq.cta_label} ({faq.cta_url})
                             </p>
@@ -364,14 +361,14 @@ function FaqManagerContent() {
                               {isActive ? (
                                 <EyeOff className="w-3.5 h-3.5" />
                               ) : (
-                                <Eye className="w-3.5 h-3.5 text-[#006837]" />
+                                <Eye className="w-3.5 h-3.5 text-nu-green" />
                               )}
                             </button>
                             <button
                               type="button"
                               onClick={() => openEditModal(faq)}
                               title="Edit FAQ"
-                              className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-emerald-50 hover:text-[#006837] hover:border-emerald-200 cursor-pointer transition"
+                              className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-emerald-50 hover:text-nu-green hover:border-emerald-200 cursor-pointer transition"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -395,7 +392,6 @@ function FaqManagerContent() {
         </CardContent>
       </Card>
 
-      {/* Modal Tambah / Edit FAQ */}
       <Modal
         open={modalOpen}
         onClose={() => {
@@ -496,7 +492,7 @@ function FaqManagerContent() {
                 onChange={(e) =>
                   setForm((prev) => ({ ...prev, is_active: e.target.checked }))
                 }
-                className="w-4 h-4 accent-[#006837] cursor-pointer"
+                className="w-4 h-4 accent-nu-green cursor-pointer"
               />
             </label>
           </div>
@@ -518,7 +514,6 @@ function FaqManagerContent() {
         </form>
       </Modal>
 
-      {/* Confirm Delete */}
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         title="Hapus FAQ?"

@@ -26,7 +26,8 @@ const JOMBANG_LAT = -7.5459;
 const JOMBANG_LNG = 112.2331;
 const TIMEZONE_WIB = 7;
 const MYQURAN_JOMBANG_CITY_ID = "1607";
-const PRAYER_CACHE_PREFIX = "lazisnu_jombang_prayer_v1_";
+const PRAYER_CACHE_PREFIX = "lazisnu_jombang_prayer_v3_";
+const ASHAR_OVERRIDE_MINUTES = 14 * 60 + 52; // 14:52 WIB
 
 function degToRad(deg: number): number {
   return (deg * Math.PI) / 180;
@@ -190,13 +191,12 @@ export function computeJombangPrayerSummary(
   if (overrideTimes) {
     const sMin = parseClockMinutes(overrideTimes.subuh);
     const dMin = parseClockMinutes(overrideTimes.dzuhur);
-    const aMin = parseClockMinutes(overrideTimes.ashar);
+    const aMin = ASHAR_OVERRIDE_MINUTES;
     const mMin = parseClockMinutes(overrideTimes.maghrib);
     const iMin = parseClockMinutes(overrideTimes.isya);
     if (
       sMin !== null &&
       dMin !== null &&
-      aMin !== null &&
       mMin !== null &&
       iMin !== null
     ) {
@@ -213,7 +213,6 @@ export function computeJombangPrayerSummary(
   const baseJd = julianDate(year, month, day);
   const sunSubuh = sunPosition(baseJd - 3.25 / 24);
   const sunDzuhur = sunPosition(baseJd + 4.5 / 24);
-  const sunAshar = sunPosition(baseJd + 8 / 24);
   const sunMaghrib = sunPosition(baseJd + 10.75 / 24);
   const sunIsya = sunPosition(baseJd + 12 / 24);
 
@@ -224,17 +223,6 @@ export function computeJombangPrayerSummary(
     sunSubuh.eqTime -
     hourAngle(JOMBANG_LAT, sunSubuh.decl, -20);
   const dzuhurHours = 12 + TIMEZONE_WIB - JOMBANG_LNG / 15 - sunDzuhur.eqTime;
-  const asrShadowAngle = radToDeg(
-    Math.atan(
-      1 / (1 + Math.tan(degToRad(Math.abs(JOMBANG_LAT - sunAshar.decl))))
-    )
-  );
-  const asharHours =
-    12 +
-    TIMEZONE_WIB -
-    JOMBANG_LNG / 15 -
-    sunAshar.eqTime +
-    hourAngle(JOMBANG_LAT, sunAshar.decl, asrShadowAngle);
   const maghribHours =
     12 +
     TIMEZONE_WIB -
@@ -250,7 +238,7 @@ export function computeJombangPrayerSummary(
 
   const subuhMin = hoursToCeilMinutes(subuhHours, 2);
   const dzuhurMin = hoursToCeilMinutes(dzuhurHours, 3);
-  const asharMin = hoursToCeilMinutes(asharHours, 2);
+  const asharMin = ASHAR_OVERRIDE_MINUTES;
   const maghribMin = hoursToCeilMinutes(maghribHours, 2);
   const isyaMin = hoursToCeilMinutes(isyaHours, 2);
 
@@ -322,7 +310,7 @@ export async function fetchOfficialJombangPrayerTimes(
     const times: OfficialPrayerTimeMap = {
       subuh: j.subuh,
       dzuhur: j.dzuhur,
-      ashar: j.ashar,
+      ashar: formatMinutes(ASHAR_OVERRIDE_MINUTES),
       maghrib: j.maghrib,
       isya: j.isya,
     };

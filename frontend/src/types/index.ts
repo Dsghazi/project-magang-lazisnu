@@ -17,8 +17,6 @@ export interface ApiResponse<T> {
   errors?: Record<string, string[]>;
 }
 
-// ==================== AUTH & RBAC (ANGGOTA 1) ====================
-
 export interface RoleSummary {
   id: number;
   name: string;
@@ -224,8 +222,6 @@ export interface DashboardSummary {
   }[];
 }
 
-// ==================== PUBLIC PORTAL & TEAM MODULES ====================
-
 export interface ZakatConfig {
   gold_price_per_gram: number;
   nisab_yearly: number;
@@ -236,15 +232,16 @@ export interface ZakatConfig {
 
 export interface BannerItem {
   id: string | number;
-  tag: string;
-  title: string;
-  subtitle: string;
-  cta_text: string;
+  tag?: string | null;
+  title: string | null;
+  subtitle?: string | null;
+  cta_text?: string | null;
   action_type: "campaign" | "kalkulator" | "url" | string;
   campaign_slug?: string | null;
   cta_link?: string | null;
   bg_gradient: string;
   image_url?: string | null;
+  show_text?: boolean;
 }
 
 export interface ImpactStatisticItem {
@@ -274,6 +271,14 @@ export interface CampaignUpdateItem {
   content?: string | null;
 }
 
+export interface CampaignRecentDonorItem {
+  id: number;
+  name: string;
+  amount: number;
+  time: string;
+  prayer?: string | null;
+}
+
 export interface CampaignItem {
   id: string;
   numeric_id?: number;
@@ -288,8 +293,10 @@ export interface CampaignItem {
   urgent: boolean;
   badge: string;
   image: string;
+  show_overlay_text?: boolean;
   story: string;
   updates: CampaignUpdateItem[];
+  recent_donors?: CampaignRecentDonorItem[];
 }
 
 export interface PrayerItem {
@@ -334,7 +341,10 @@ export interface LocalDonationRecord {
   zisServiceName?: string | null;
   donorSalutation?: DonorSalutation | null;
   amount: number;
+  baseAmount?: number;
+  uniqueCode?: number;
   donorName: string;
+  donorNpwz?: string | null;
   donorEmail?: string | null;
   methodId?: string;
   methodName: string;
@@ -363,15 +373,23 @@ export interface DonorProfile {
   name: string;
   email?: string | null;
   phone: string;
-<<<<<<< Updated upstream
-=======
   avatar_url?: string | null;
   npwz?: string | null;
   npwz_registered_at?: string | null;
->>>>>>> Stashed changes
   address?: string | null;
   monthly_donation_amount?: number | null;
   created_at?: string | null;
+}
+
+export interface NpwzVerificationResult {
+  valid: boolean;
+  npwz: string;
+  masked_name: string;
+  is_active: boolean;
+  registered_at?: string | null;
+  registered_year?: string | null;
+  verified_transactions: number;
+  institution: string;
 }
 
 export interface DonorAccountStats {
@@ -385,12 +403,9 @@ export interface AdminDonorItem {
   name: string;
   email: string | null;
   phone: string | null;
-<<<<<<< Updated upstream
-=======
   avatar_url?: string | null;
   npwz?: string | null;
   npwz_registered_at?: string | null;
->>>>>>> Stashed changes
   address: string | null;
   monthly_donation_amount: number | null;
   is_active: boolean;
@@ -458,6 +473,7 @@ export interface AdminCampaignItem {
   location: string;
   badge?: string | null;
   image_url?: string | null;
+  show_overlay_text?: boolean;
   story: string;
   target_amount: number;
   collected_amount: number;
@@ -486,6 +502,8 @@ export interface AdminDonationItem {
   donor_whatsapp?: string | null;
   donor_email?: string | null;
   amount: number;
+  base_amount?: number;
+  unique_code?: number;
   payment_method: string;
   payment_method_name: string;
   payment_proof_url?: string | null;

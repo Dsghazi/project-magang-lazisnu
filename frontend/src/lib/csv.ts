@@ -1,12 +1,7 @@
-/**
- * Utilitas ekspor CSV yang dioptimalkan untuk Microsoft Excel (locale Indonesia: pemisah `;`,
- * UTF-8 BOM agar karakter khusus tidak rusak, serta CRLF `\r\n`).
- */
-
 export function formatPhoneForCsv(phone?: string | null): string {
   const trimmed = String(phone ?? "").trim();
   if (!trimmed || trimmed === "-") return "-";
-  return `="${trimmed.replace(/"/g, '""')}"`;
+  return trimmed;
 }
 
 export function escapeCsvCell(val: string | number | null | undefined): string {
@@ -20,12 +15,10 @@ export function escapeCsvCell(val: string | number | null | undefined): string {
 
   if (raw === "") return "";
 
-  // Biarkan formula teks eksplisit untuk nomor telepon (="08...") agar angka 0 di depan tidak hilang
-  if (/^=".*"$/.test(raw)) {
-    return raw;
+  if (/^0\d{7,}$/.test(raw)) {
+    return `="'${raw}"`;
   }
 
-  // Lindungi dari CSV formula injection tanpa mengubah tanda strip tunggal "-"
   const safe = raw.length > 1 && /^[=+\-@]/.test(raw) ? `'${raw}` : raw;
   return `"${safe.replace(/"/g, '""')}"`;
 }

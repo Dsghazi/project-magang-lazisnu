@@ -9,7 +9,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "bg-white rounded-2xl border border-slate-200/80 shadow-[0_2px_10px_-2px_rgba(15,23,42,0.05)] transition-shadow duration-300",
+        "bg-white rounded-xl border border-slate-200",
         className
       )}
       {...props}
@@ -27,7 +27,7 @@ export function CardHeader({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("px-5 py-4 border-b border-slate-100", className)}>
+    <div className={cn("px-5 py-4 border-b border-slate-200/80", className)}>
       {children}
     </div>
   );
@@ -41,7 +41,7 @@ export function CardTitle({
   children: React.ReactNode;
 }) {
   return (
-    <h3 className={cn("font-heading font-bold text-slate-900 text-base", className)}>
+    <h3 className={cn("font-heading font-semibold text-slate-900 text-[15px]", className)}>
       {children}
     </h3>
   );

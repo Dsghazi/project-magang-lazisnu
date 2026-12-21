@@ -8,10 +8,7 @@ export { Modal } from "./Modal";
 export type { ModalProps } from "./Modal";
 export { ProgressBar } from "./ProgressBar";
 export { ConfirmDialog } from "./ConfirmDialog";
-<<<<<<< Updated upstream
-=======
 export type { ConfirmDialogProps } from "./ConfirmDialog";
 export { DialogPortal, useDialogBehavior, useBackdropDismiss } from "./dialog";
 export { Pagination } from "./Pagination";
 export type { PaginationProps } from "./Pagination";
->>>>>>> Stashed changes

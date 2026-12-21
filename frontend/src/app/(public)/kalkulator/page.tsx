@@ -2,7 +2,8 @@
 
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft } from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { NominalRupiahInput } from "@/components/public/NominalRupiahInput";
 import {
@@ -27,6 +28,7 @@ function KalkulatorContent() {
 }
 
 function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
+  const router = useRouter();
   const { data, openCheckout } = usePublicData();
   const cfg = data.zakat_config;
 
@@ -43,10 +45,9 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
   const wealth = parseNominalInput(wealthInput);
   const debt = parseNominalInput(debtInput);
 
-  // Calculate result dynamically based on active tab & live zakat settings
   let total = 0;
   let badgeText = "Wajib Zakat";
-  let badgeColor = "bg-emerald-600 text-white";
+  let badgeColor = "bg-nu-green text-white";
   let note = "";
 
   if (tab === "penghasilan") {
@@ -57,8 +58,8 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
       note = `Penghasilan melebihi nisab bulanan (${formatRupiah(cfg.nisab_monthly)}).`;
     } else {
       total = Math.max(10000, Math.round(sum * 0.025));
-      badgeText = "Belum Nisab (Dialihkan ke Infak)";
-      badgeColor = "bg-amber-500 text-white";
+      badgeText = "Belum Nisab (Infak)";
+      badgeColor = "bg-cta-amber text-white";
       note = `Di bawah nisab (${formatRupiah(cfg.nisab_monthly)}/bln), tetap dapat ditunaikan sebagai Infak/Sedekah.`;
     }
   } else if (tab === "maal") {
@@ -70,7 +71,7 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
     } else {
       total = 25000;
       badgeText = "Belum Nisab (Infak)";
-      badgeColor = "bg-amber-500 text-white";
+      badgeColor = "bg-cta-amber text-white";
       note = `Harta bersih di bawah nisab tahunan (${formatRupiah(cfg.nisab_yearly)}).`;
     }
   } else if (tab === "fitrah") {
@@ -85,18 +86,38 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
     note = `${safeDays} hari × ${formatRupiah(cfg.fidyah_per_day)} per hari.`;
   }
 
-  return (
-    <div className="flex-1 p-4 space-y-4">
-      <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-        <h2 className="font-heading font-bold text-base text-slate-900">
-          Kalkulator Zakat &amp; Fidyah
-        </h2>
-        <p className="text-xs text-slate-500 mt-0.5">
-          Hitung kewajiban zakat Anda sesuai standar nisab Kabupaten Jombang
-        </p>
+  const handleBack = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+      return;
+    }
+    router.push("/");
+  };
 
-        {/* Sub-tabs */}
-        <div className="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl mt-3 text-xs font-semibold">
+  return (
+    <div className="flex-1 bg-surface p-4 space-y-4">
+      <div className="flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={handleBack}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:text-nu-green hover:bg-slate-50 transition-colors cursor-pointer shrink-0"
+          aria-label="Kembali ke halaman sebelumnya"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Kembali</span>
+        </button>
+        <div className="min-w-0">
+          <h1 className="font-heading font-bold text-base text-slate-900 leading-tight truncate">
+            Kalkulator Zakat &amp; Fidyah
+          </h1>
+          <p className="text-[11px] text-slate-500 truncate">
+            Hitung kewajiban zakat sesuai standar nisab Kab. Jombang
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-xl p-4 border border-slate-200">
+        <div className="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-lg text-xs font-semibold">
           {(
             [
               ["penghasilan", "Penghasilan"],
@@ -109,10 +130,10 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`py-2 rounded-lg transition cursor-pointer ${
+              className={`py-2 rounded-md transition-colors cursor-pointer ${
                 tab === id
-                  ? "bg-white text-[#006837] shadow-sm"
-                  : "text-slate-500 hover:text-slate-700"
+                  ? "bg-white text-nu-green border border-slate-200"
+                  : "text-slate-600 hover:text-slate-800"
               }`}
             >
               {label}
@@ -120,7 +141,6 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
           ))}
         </div>
 
-        {/* Dynamic Form */}
         <div className="mt-4 space-y-3">
           {tab === "penghasilan" && (
             <>
@@ -162,9 +182,9 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
                 min={1}
                 value={jiwa}
                 onChange={(e) => setJiwa(Number(e.target.value))}
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-[#006837]"
+                className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold tabular-nums bg-white focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15"
               />
-              <p className="text-[11px] text-slate-500 mt-1">
+              <p className="text-[11px] text-slate-500 mt-1 tabular-nums">
                 Ketetapan Zakat Fitrah Kab. Jombang:{" "}
                 <strong>{formatRupiah(cfg.fitrah_per_person)}</strong> / jiwa (setara 2,7 kg beras).
               </p>
@@ -181,9 +201,9 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
                 min={1}
                 value={days}
                 onChange={(e) => setDays(Number(e.target.value))}
-                className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:border-[#006837]"
+                className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold tabular-nums bg-white focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15"
               />
-              <p className="text-[11px] text-slate-500 mt-1">
+              <p className="text-[11px] text-slate-500 mt-1 tabular-nums">
                 Standar Fidyah Kab. Jombang:{" "}
                 <strong>{formatRupiah(cfg.fidyah_per_day)}</strong> / hari.
               </p>
@@ -191,20 +211,36 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
           )}
         </div>
 
-        {/* Result Box */}
-        <div className="mt-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+        <div className="mt-4 p-3.5 rounded-lg bg-emerald-50 border border-emerald-200">
+          {((tab === "penghasilan" && bonus > 0) || (tab === "maal" && debt > 0)) && (
+            <div className="mb-2.5 pb-2 border-b border-emerald-200/80 space-y-1 text-xs tabular-nums">
+              {tab === "penghasilan" && bonus > 0 && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-emerald-900/80">Tambahan Bonus / Pendapatan Lain</span>
+                  <strong className="text-emerald-700">+ {formatRupiah(bonus)}</strong>
+                </div>
+              )}
+              {tab === "maal" && debt > 0 && (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-emerald-900/80">Pengurang Hutang Jatuh Tempo</span>
+                  <strong className="text-rose-600">- {formatRupiah(debt)}</strong>
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-emerald-900">
               Total Kewajiban Zakat/Fidyah:
             </span>
-            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeColor}`}>
+            <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md ${badgeColor}`}>
               {badgeText}
             </span>
           </div>
-          <p className="font-heading text-2xl font-extrabold text-[#006837] mt-1">
+          <p className="font-heading text-2xl font-bold tabular-nums text-nu-green mt-1">
             {formatRupiah(total)}
           </p>
-          <p className="text-[11px] text-emerald-800 mt-1">{note}</p>
+          <p className="text-[11px] text-emerald-900/90 mt-1">{note}</p>
 
           <button
             type="button"
@@ -225,24 +261,24 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
                 note: note,
               })
             }
-            className="mt-3 w-full bg-[#D97706] hover:bg-amber-700 text-white font-bold text-sm py-3 rounded-xl shadow-sm transition active:scale-[0.98] cursor-pointer"
+            className="mt-3 w-full bg-cta-amber hover:bg-cta-amber-hover text-white font-semibold text-sm py-2.5 rounded-lg transition-colors cursor-pointer"
           >
             Tunaikan Sekarang
           </button>
 
-          <div className="mt-3 pt-2.5 border-t border-emerald-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="mt-3 pt-2.5 border-t border-emerald-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <span className="text-emerald-900 font-medium">Layanan ZIS Lengkap:</span>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/zis/zakat-fitrah" className="font-bold text-[#006837] hover:underline">
+            <div className="flex flex-wrap gap-2.5">
+              <Link href="/zis/zakat-fitrah" className="font-semibold text-nu-green hover:underline">
                 Fitrah
               </Link>
-              <Link href="/zis/zakat-maal" className="font-bold text-[#006837] hover:underline">
+              <Link href="/zis/zakat-maal" className="font-semibold text-nu-green hover:underline">
                 Maal
               </Link>
-              <Link href="/zis/sedekah" className="font-bold text-[#006837] hover:underline">
+              <Link href="/zis/sedekah" className="font-semibold text-nu-green hover:underline">
                 Sedekah
               </Link>
-              <Link href="/zis/fidyah" className="font-bold text-[#006837] hover:underline">
+              <Link href="/zis/fidyah" className="font-semibold text-nu-green hover:underline">
                 Fidyah
               </Link>
             </div>
@@ -255,7 +291,7 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
 
 export default function KalkulatorPage() {
   return (
-    <Suspense fallback={<div className="p-4 text-xs text-slate-400">Memuat kalkulator zakat...</div>}>
+    <Suspense fallback={<div className="p-4 text-xs text-slate-500">Memuat kalkulator zakat...</div>}>
       <KalkulatorContent />
     </Suspense>
   );

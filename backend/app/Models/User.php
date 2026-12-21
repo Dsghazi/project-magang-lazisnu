@@ -12,13 +12,14 @@ use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
     protected $fillable = [
         'name',
         'email',
         'phone',
+        'npwz',
+        'npwz_registered_at',
         'address',
         'monthly_donation_amount',
         'avatar',
@@ -37,11 +38,31 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'npwz_registered_at' => 'datetime',
             'last_login_at' => 'datetime',
             'is_active' => 'boolean',
             'monthly_donation_amount' => 'integer',
             'password' => 'hashed',
         ];
+    }
+
+    public static function generateNpwz(?int $userId = null): string
+    {
+        $year = now()->format('Y');
+        $prefix = "NPWZ-3517-{$year}-";
+
+        if ($userId !== null) {
+            $candidate = $prefix.str_pad((string) $userId, 6, '0', STR_PAD_LEFT);
+            if (! self::query()->where('npwz', $candidate)->exists()) {
+                return $candidate;
+            }
+        }
+
+        do {
+            $candidate = $prefix.str_pad((string) random_int(100000, 999999), 6, '0', STR_PAD_LEFT);
+        } while (self::query()->where('npwz', $candidate)->exists());
+
+        return $candidate;
     }
 
     public function roles(): BelongsToMany
