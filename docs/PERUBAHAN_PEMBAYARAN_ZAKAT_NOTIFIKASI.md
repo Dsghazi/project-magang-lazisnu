@@ -24,15 +24,15 @@ Semua nilai berikut merupakan nilai awal yang dapat diperbarui admin pada grup p
 
 | Parameter | Nilai awal | Rumus / keterangan |
 |---|---:|---|
-| Harga acuan emas | Rp2.458.000/gram | Harga dasar emas Antam 24 karat pada 21 Desember 2026; nilai awal yang harus diperbarui admin menurut acuan lembaga |
-| Nisab maal tahunan | Rp208.930.000 | Harga emas 24 karat konfigurasi × 85 gram; berubah otomatis jika harga acuan emas diubah |
+| Harga acuan emas | Rp2.187.000/gram | Harga buyback emas Antam 24 karat pada 21 Desember 2026; nilai awal yang harus diperbarui admin sesuai harga saat zakat ditunaikan |
+| Nisab maal tahunan | Rp185.895.000 | Harga buyback emas konfigurasi × 85 gram; berubah otomatis jika harga acuan emas diubah |
 | Nisab penghasilan tahunan 2026 | Rp91.681.728 | Nilai resmi BAZNAS untuk zakat pendapatan/jasa tahun 2026 |
 | Nisab penghasilan bulanan 2026 | Rp7.640.144 | 1/12 nisab tahunan |
 | Kadar zakat penghasilan/maal | 2,5% | Berlaku setelah syarat nisab terpenuhi |
 | Zakat fitrah Jombang | Rp45.000/jiwa | Tarif lokal yang dipublikasikan LAZISNU PCNU Jombang |
 | Fidyah Jombang | Rp15.000, Rp20.000, atau Rp25.000/hari | Pilihan tarif lokal; default kalkulator Rp20.000/hari |
 
-**Catatan perhitungan:** nisab penghasilan 2026 memakai angka resmi BAZNAS, yaitu setara 85 gram emas 14 karat dan nilai rupiah yang ditetapkan untuk tahun tersebut. Nisab zakat maal dihitung terpisah dari 85 gram × harga emas 24 karat yang diatur admin. Angka harga emas Antam 24 karat Rp2.458.000/gram di atas adalah cuplikan tanggal 21 Desember 2026, bukan harga permanen. Zakat maal menggunakan harta bersih (harta dikurangi utang jatuh tempo) dan mensyaratkan haul satu tahun Hijriah. Kalkulator tidak menampilkan kewajiban zakat penghasilan/maal jika simulasi belum mencapai nisab; sedekah tetap dapat dilakukan melalui layanan sedekah.
+**Catatan perhitungan:** nisab penghasilan 2026 memakai angka resmi BAZNAS, yaitu setara 85 gram emas 14 karat dan nilai rupiah yang ditetapkan untuk tahun tersebut. Nisab zakat maal dihitung terpisah dari 85 gram × harga emas 24 karat yang diatur admin. Angka harga buyback emas Antam 24 karat Rp2.187.000/gram di atas adalah cuplikan tanggal 21 Desember 2026, bukan harga permanen. BAZNAS memberikan contoh penilaian emas berdasarkan harga buyback Antam ketika zakat ditunaikan. Zakat maal menggunakan harta bersih (harta dikurangi utang jatuh tempo) dan mensyaratkan haul satu tahun Hijriah. Kalkulator tidak menampilkan kewajiban zakat penghasilan/maal jika simulasi belum mencapai nisab; sedekah tetap dapat dilakukan melalui layanan sedekah.
 
 ## 4. Sesi PWA donatur
 
