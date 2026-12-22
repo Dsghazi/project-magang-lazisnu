@@ -543,7 +543,7 @@ class PublicPortalController extends BaseApiController
 
         return [
             'gold_price_per_gram' => $goldPrice,
-            'gold_reference' => $settings['zakat_gold_reference'] ?? 'Emas 14 karat; acuan nisab pendapatan BAZNAS 2026',
+            'gold_reference' => $settings['zakat_gold_reference'] ?? 'Harga dasar emas Antam 24 karat per gram; perbarui sesuai harga acuan yang dipakai lembaga.',
             'nisab_yearly' => $maalNisab,
             'nisab_monthly' => $incomeMonthly,
             'nisab_maal_yearly' => $maalNisab,
