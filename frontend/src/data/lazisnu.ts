@@ -332,6 +332,7 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
       code: "",
       badge: "Transfer Program",
       accounts: [],
+      is_configured: false,
     },
     {
       id: "qris_statis",
@@ -340,6 +341,7 @@ export const LAZISNU_FALLBACK_DATA: PublicBootstrapData = {
       code: "",
       badge: "QRIS",
       qr_image: null,
+      is_configured: false,
     },
   ],
   galleries: [
