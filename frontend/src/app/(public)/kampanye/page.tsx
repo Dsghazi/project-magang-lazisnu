@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { Suspense, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { CheckCircle2, Flame, RotateCcw } from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
 import { Pagination } from "@/components/ui";
@@ -11,11 +12,24 @@ const ITEMS_PER_PAGE = 6;
 
 type PublicStatusFilter = "all" | "active" | "urgent" | "ended";
 
-export default function KampanyePage() {
+function parseStatusParam(raw: string | null): PublicStatusFilter {
+  if (raw === "active" || raw === "urgent" || raw === "ended") {
+    return raw;
+  }
+  return "all";
+}
+
+function KampanyeContent() {
+  const searchParams = useSearchParams();
+  const initialStatus = parseStatusParam(searchParams.get("status"));
+  return <KampanyeInner key={initialStatus} initialStatus={initialStatus} />;
+}
+
+function KampanyeInner({ initialStatus }: { initialStatus: PublicStatusFilter }) {
   const { data, selectedCategory, setSelectedCategory } = usePublicData();
 
-  const [statusFilter, setStatusFilter] = useState<PublicStatusFilter>("all");
-  const [pageState, setPageState] = useState({ key: "Semua|all", page: 1 });
+  const [statusFilter, setStatusFilter] = useState<PublicStatusFilter>(initialStatus);
+  const [pageState, setPageState] = useState({ key: `Semua|${initialStatus}`, page: 1 });
   const listTopRef = useRef<HTMLDivElement>(null);
 
   const filterKey = `${selectedCategory}|${statusFilter}`;
@@ -211,5 +225,19 @@ export default function KampanyePage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function KampanyePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex-1 bg-white p-4 text-xs text-slate-500">
+          Memuat daftar program donasi...
+        </div>
+      }
+    >
+      <KampanyeContent />
+    </Suspense>
   );
 }

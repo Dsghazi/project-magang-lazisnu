@@ -25,11 +25,13 @@ const MONTHLY_PRESETS = [25000, 50000, 100000, 250000];
 
 interface DonorRegisterFormProps {
   onSuccess?: () => void;
+  onSwitchToLogin?: () => void;
   loginHref?: string;
 }
 
 export function DonorRegisterForm({
   onSuccess,
+  onSwitchToLogin,
   loginHref = "/masuk",
 }: DonorRegisterFormProps) {
   const { setDonorSession } = usePublicData();
@@ -360,12 +362,22 @@ export function DonorRegisterForm({
 
         <p className="text-xs text-center text-slate-600 pt-2 border-t border-slate-200">
           Sudah punya akun?{" "}
-          <Link
-            href={loginHref}
-            className="font-bold text-nu-green hover:underline"
-          >
-            Masuk di sini
-          </Link>
+          {onSwitchToLogin ? (
+            <button
+              type="button"
+              onClick={onSwitchToLogin}
+              className="font-semibold text-nu-green hover:underline cursor-pointer"
+            >
+              Masuk di sini
+            </button>
+          ) : (
+            <Link
+              href={loginHref}
+              className="font-semibold text-nu-green hover:underline"
+            >
+              Masuk di sini
+            </Link>
+          )}
         </p>
       </div>
     </form>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "lazisnu-jombang-v1";
+const CACHE_NAME = "lazisnu-jombang-v2";
 const PRECACHE_URLS = [
   "/",
   "/offline",
@@ -88,8 +88,45 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
+// Web Push API handler (Chrome / Android PWA background notifications)
+self.addEventListener("push", (event) => {
+  let payload = {
+    title: "NU Care-LAZISNU Kabupaten Jombang",
+    body: "Pengingat kebaikan: yuk tunaikan Zakat, Infak, atau Sedekah hari ini.",
+    url: "/form-sedekah",
+    tag: "lazisnu-push-general",
+  };
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json();
+      payload = {
+        title: parsed.title || payload.title,
+        body: parsed.body || payload.body,
+        url: parsed.url || payload.url,
+        tag: parsed.tag || payload.tag,
+      };
+    } catch {
+      const text = event.data.text();
+      if (text) payload.body = text;
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(payload.title, {
+      body: payload.body,
+      icon: "/icons/icon-192x192.png",
+      badge: "/icons/icon-192x192.png",
+      tag: payload.tag,
+      data: { url: payload.url },
+    })
+  );
+});
+
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
+  if (event.action === "dismiss") return;
+
   const targetUrl =
     (event.notification.data && event.notification.data.url) ||
     "/form-sedekah?jenis=sedekah";

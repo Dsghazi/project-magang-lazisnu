@@ -3,9 +3,10 @@
   "name": "NU Care-LAZISNU Kabupaten Jombang",
   "short_name": "LAZISNU Jombang",
   "description": "Platform Zakat, Infak, Sedekah, NPWZ & Donasi Digital Resmi PCNU Kabupaten Jombang",
-  "start_url": "/",
+  "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#ffffff",
   "theme_color": "#006837",
   "orientation": "portrait",
@@ -33,9 +34,15 @@
   ],
   "shortcuts": [
     {
-      "name": "Tunaikan ZIS",
-      "short_name": "ZIS",
-      "url": "/form-sedekah?jenis=sedekah",
+      "name": "Bayar Zakat & Sedekah",
+      "short_name": "Bayar Zakat",
+      "url": "/form-sedekah?jenis=zakat%20maal",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Konfirmasi & Rekening",
+      "short_name": "Konfirmasi",
+      "url": "/konfirmasi",
       "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
     },
     {
@@ -45,15 +52,9 @@
       "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Kartu NPWZ",
-      "short_name": "NPWZ",
-      "url": "/npwz",
-      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Donasi Saya",
-      "short_name": "Donasi Saya",
-      "url": "/donasi-saya",
+      "name": "Profil & Kartu NPWZ",
+      "short_name": "Profil",
+      "url": "/akun",
       "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
     }
   ]

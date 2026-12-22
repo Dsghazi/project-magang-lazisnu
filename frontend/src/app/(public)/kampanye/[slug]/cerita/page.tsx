@@ -212,7 +212,7 @@ export default function CampaignStoryPage() {
         </div>
       </article>
 
-      <div className="fixed bottom-[57px] left-1/2 -translate-x-1/2 w-full max-w-[480px] z-20 bg-white border-t border-slate-200 px-4 py-2.5 flex items-center gap-2.5">
+      <div className="fixed bottom-[62px] left-1/2 -translate-x-1/2 w-full max-w-[480px] z-20 bg-white border-t border-slate-200 px-4 py-2.5 flex items-center gap-2.5">
         <Link
           href={campaignHref}
           className="px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-700 font-semibold text-sm inline-flex items-center gap-1.5 hover:bg-slate-50 transition-colors shrink-0"
