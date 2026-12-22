@@ -528,7 +528,7 @@ class PublicPortalController extends BaseApiController
     private function zakatConfig(array $settings): array
     {
         $goldPrice = (int) ($settings['zakat_gold_price_per_gram'] ?? 1078609);
-        $maalNisab = (int) ($settings['zakat_maal_nisab_yearly'] ?? ($goldPrice * 85));
+        $maalNisab = $goldPrice * 85;
         $incomeYearly = (int) ($settings['zakat_income_nisab_yearly'] ?? 91681728);
         $incomeMonthly = (int) ($settings['zakat_income_nisab_monthly'] ?? 7640144);
         $fidyahOptions = json_decode((string) ($settings['zakat_fidyah_options_json'] ?? '[15000,20000,25000]'), true);
