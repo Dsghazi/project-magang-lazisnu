@@ -22,6 +22,7 @@ import type {
   OrganizationMemberItem,
   PermissionGroup,
   PermissionItem,
+  PaymentMethodItem,
   PublicBootstrapData,
   PublicContactResponseItem,
   RoleDetail,
