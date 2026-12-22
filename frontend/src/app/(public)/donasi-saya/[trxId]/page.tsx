@@ -416,58 +416,68 @@ function DonationDetailContent() {
                 </p>
               </div>
 
-              {(record.methodId === "qris" ||
+              {(record.methodId === "qris_statis" ||
+                record.methodId === "qris" ||
                 record.methodName.toLowerCase().includes("qris") ||
                 Boolean(matchedMethod?.qr_image)) ? (
-                <div className="pt-2 border-t border-slate-200 text-center space-y-2">
-                  <p className="text-[11px] font-semibold text-slate-600">
-                    Scan Foto QRIS Resmi di Bawah Ini
-                  </p>
-                  <div className="bg-white rounded-2xl p-2.5 inline-block border border-slate-200 shadow-xs">
-                    <img
-                      src={matchedMethod?.qr_image || "/images/qris-lazisnu-jombang.svg"}
-                      alt="Foto QRIS NU Care-LAZISNU Kabupaten Jombang"
-                      className="w-56 max-w-full h-auto mx-auto rounded-lg"
-                    />
-                  </div>
-                  {uniqueCode > 0 && (
-                    <p className="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950 leading-relaxed">
-                      Setelah memindai QRIS, masukkan nominal <strong>{formatRupiah(record.amount)}</strong> secara tepat pada aplikasi pembayaran. Jangan membulatkan atau mengubah 3 digit terakhir ({totalSuffix}).
+                matchedMethod?.qr_image ? (
+                  <div className="pt-2 border-t border-slate-200 text-center space-y-2">
+                    <p className="text-[11px] font-semibold text-slate-600">
+                      Scan Foto QRIS Statis Resmi
                     </p>
-                  )}
-                  <div>
-                    <a
-                      href={matchedMethod?.qr_image || "/images/qris-lazisnu-jombang.svg"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] font-bold text-nu-green hover:underline"
-                    >
+                    <div className="bg-white rounded-2xl p-2.5 inline-block border border-slate-200 shadow-xs">
+                      <img
+                        src={matchedMethod.qr_image}
+                        alt="Foto QRIS NU Care-LAZISNU Kabupaten Jombang"
+                        className="w-56 max-w-full h-auto mx-auto rounded-lg"
+                      />
+                    </div>
+                    {uniqueCode > 0 && (
+                      <p className="rounded-lg bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950 leading-relaxed">
+                        Setelah memindai QRIS, masukkan nominal <strong>{formatRupiah(record.amount)}</strong> secara tepat pada aplikasi pembayaran. Jangan mengubah 3 digit terakhir ({totalSuffix}).
+                      </p>
+                    )}
+                    <a href={matchedMethod.qr_image} target="_blank" rel="noopener noreferrer" className="text-[11px] font-bold text-nu-green hover:underline">
                       Buka / Simpan Foto QRIS
                     </a>
                   </div>
+                ) : (
+                  <p className="pt-2 border-t border-amber-200 text-[11px] text-amber-800">
+                    Foto QRIS resmi belum tersedia pada pengaturan saat ini. Hubungi layanan konfirmasi sebelum melakukan pembayaran.
+                  </p>
+                )
+              ) : matchedMethod?.accounts && matchedMethod.accounts.length > 0 ? (
+                <div className="pt-2 border-t border-slate-200 space-y-2">
+                  <p className="text-[11px] text-slate-500">Pilih salah satu rekening tujuan berikut:</p>
+                  {matchedMethod.accounts.map((account) => (
+                    <div key={account.id} className="rounded-lg border border-slate-200 bg-white p-2.5 flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-900">{account.bank}</p>
+                        <p className="font-mono font-bold tabular-nums text-sm text-nu-green">{account.code}</p>
+                        <p className="text-[10px] text-slate-500">a.n. {account.holder}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => copyText(account.code, "code")}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-[11px] font-bold text-slate-700 cursor-pointer shrink-0"
+                      >
+                        {copiedKey === "code" ? <><Check className="w-3.5 h-3.5 text-nu-green" /> Tersalin</> : <><Copy className="w-3.5 h-3.5" /> Salin</>}
+                      </button>
+                    </div>
+                  ))}
                 </div>
               ) : (
                 <div className="pt-2 border-t border-slate-200 flex items-center justify-between gap-2">
                   <div>
                     <p className="text-[11px] text-slate-500">Nomor Rekening Tujuan</p>
-                    <p className="font-mono font-bold tabular-nums text-sm text-slate-900 mt-0.5">
-                      {paymentCode}
-                    </p>
+                    <p className="font-mono font-bold tabular-nums text-sm text-slate-900 mt-0.5">{paymentCode}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => copyText(paymentCode, "code")}
                     className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-emerald-50 text-[11px] font-bold text-slate-700 cursor-pointer"
                   >
-                    {copiedKey === "code" ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-nu-green" /> Tersalin
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" /> Salin Rekening
-                      </>
-                    )}
+                    {copiedKey === "code" ? <><Check className="w-3.5 h-3.5 text-nu-green" /> Tersalin</> : <><Copy className="w-3.5 h-3.5" /> Salin Rekening</>}
                   </button>
                 </div>
               )}
