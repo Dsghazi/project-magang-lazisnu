@@ -57,7 +57,7 @@ composer require minishlink/web-push:^11.0
 Buat pasangan VAPID satu kali:
 
 ```bash
-php -r "require 'vendor/autoload.php'; print_r(\\Minishlink\\WebPush\\VAPID::createVapidKeys());"
+php -r "require 'vendor/autoload.php'; print_r(\Minishlink\WebPush\VAPID::createVapidKeys());"
 ```
 
 Simpan public key dan private key sebagai VAPID_PUBLIC_KEY dan VAPID_PRIVATE_KEY pada .env; isi VAPID_SUBJECT=mailto:alamat-layanan. Jangan membagikan private key. Frontend hanya menerima public key dari API.
