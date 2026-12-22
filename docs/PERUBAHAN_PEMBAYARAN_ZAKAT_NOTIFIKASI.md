@@ -48,11 +48,13 @@ MAIL_MAILER=log tidak mengirim email ke inbox. Untuk produksi, atur MAIL_MAILER=
 
 ### Web Push
 
-Service Worker menampilkan payload push yang diterima dan membuka halaman transaksi saat notifikasi diklik. Dependensi PHP Web Push sudah dicatat di backend/composer.json. Instal seluruh dependensi di folder backend:
+Service Worker menampilkan payload push yang diterima dan membuka halaman transaksi saat notifikasi diklik. Dependensi PHP Web Push sudah dicatat di backend/composer.json. Karena composer.lock proyek belum memuat package ini, jalankan pembaruan dependency berikut di folder backend dan commit hasil composer.lock ke branch:
 
 ```bash
-composer install
+composer update minishlink/web-push --with-all-dependencies
 ```
+
+Untuk instalasi berikutnya setelah composer.lock sudah diperbarui, gunakan composer install.
 
 Buat pasangan VAPID satu kali:
 
