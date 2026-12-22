@@ -531,7 +531,7 @@ class PublicPortalController extends BaseApiController
 
     private function zakatConfig(array $settings): array
     {
-        $goldPrice = (int) ($settings['zakat_gold_price_per_gram'] ?? 2458000);
+        $goldPrice = (int) ($settings['zakat_gold_price_per_gram'] ?? 2187000);
         $maalNisab = $goldPrice * 85;
         $incomeYearly = (int) ($settings['zakat_income_nisab_yearly'] ?? 91681728);
         $incomeMonthly = (int) ($settings['zakat_income_nisab_monthly'] ?? 7640144);
@@ -543,7 +543,7 @@ class PublicPortalController extends BaseApiController
 
         return [
             'gold_price_per_gram' => $goldPrice,
-            'gold_reference' => $settings['zakat_gold_reference'] ?? 'Harga dasar emas Antam 24 karat per gram; perbarui sesuai harga acuan yang dipakai lembaga.',
+            'gold_reference' => $settings['zakat_gold_reference'] ?? 'Harga buyback emas Antam 24 karat per gram; perbarui sesuai acuan saat zakat ditunaikan.',
             'nisab_yearly' => $maalNisab,
             'nisab_monthly' => $incomeMonthly,
             'nisab_maal_yearly' => $maalNisab,
