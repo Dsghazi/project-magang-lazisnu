@@ -10,7 +10,7 @@ Admin mengelola tiga kanal tetap pada Admin → Pengaturan Website → Tiga Meto
 2. **Rekening Program** — disediakan sebagai kanal terpisah. Nomor rekening, bank, dan nama pemilik harus diisi setelah diverifikasi pengurus; aplikasi tidak membuat nomor rekening contoh.
 3. **QRIS Statis** — admin harus mengunggah gambar QRIS asli dari bank/penyedia QRIS. SVG lama di repository adalah gambar ilustrasi, bukan QR yang dapat dipindai, sehingga tidak dipakai sebagai QRIS pembayaran.
 
-Struktur payment_methods_json menyimpan id, type, name, badge, serta accounts[] untuk transfer atau qr_image untuk QRIS. API publik /api/v1/public/bootstrap dan /api/v1/public/settings mengirim kanal yang sudah memiliki detail pembayaran valid. Akun transfer menampilkan semua rekening aktif dalam satu kanal.
+Struktur payment_methods_json menyimpan id, type, name, badge, serta accounts[] untuk transfer atau qr_image untuk QRIS. API publik /api/v1/public/bootstrap dan /api/v1/public/settings mengirim ketiga kanal sekaligus berikut flag is_configured. Kanal yang belum lengkap tetap terlihat sebagai belum tersedia; frontend menonaktifkannya dan backend menolak transaksi sampai admin melengkapi datanya. Akun transfer menampilkan semua rekening aktif dalam satu kanal.
 
 Kode unik 3 digit tetap berlaku untuk transfer bank dan QRIS statis. Manual/offline/tunai tidak menjadi kanal pada konfigurasi tiga metode ini dan tidak menerima kode unik. Donatur QRIS harus memasukkan jumlah tepat seperti yang ditampilkan aplikasi, termasuk kode unik.
 
