@@ -112,7 +112,15 @@ class LazisnuContentSeeder extends Seeder
         ];
 
         foreach ($settings as $item) {
-            WebsiteSetting::query()->updateOrCreate(['key' => $item['key']], $item);
+            $setting = WebsiteSetting::query()->firstOrNew(['key' => $item['key']]);
+            $attributes = $item;
+
+            // Seeding must not overwrite values already maintained by administrators.
+            if ($setting->exists) {
+                unset($attributes['value']);
+            }
+
+            $setting->fill($attributes)->save();
         }
 
         $banners = [
