@@ -68,7 +68,7 @@ return new class extends Migration
         if ($existingPayments) {
             $decoded = json_decode((string) $existingPayments, true);
             $looksLikeOldSeed = is_array($decoded) && collect($decoded)->contains(fn ($item) =>
-                in_array((string) ($item['code'] ?? ''), ['002301001234301', '1420012345678', '1130123456'], true)
+                is_array($item) && in_array((string) ($item['code'] ?? ''), ['002301001234301', '1420012345678', '1130123456'], true)
             );
             if ($looksLikeOldSeed) {
                 $methods = [
