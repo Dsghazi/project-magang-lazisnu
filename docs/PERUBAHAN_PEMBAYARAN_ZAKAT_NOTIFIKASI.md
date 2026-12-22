@@ -48,10 +48,10 @@ MAIL_MAILER=log tidak mengirim email ke inbox. Untuk produksi, atur MAIL_MAILER=
 
 ### Web Push
 
-Service Worker menampilkan payload push yang diterima dan membuka halaman transaksi saat notifikasi diklik. Instal package di folder backend:
+Service Worker menampilkan payload push yang diterima dan membuka halaman transaksi saat notifikasi diklik. Dependensi PHP Web Push sudah dicatat di backend/composer.json. Instal seluruh dependensi di folder backend:
 
 ```bash
-composer require minishlink/web-push:^11.0
+composer install
 ```
 
 Buat pasangan VAPID satu kali:
