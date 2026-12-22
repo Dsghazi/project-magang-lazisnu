@@ -97,6 +97,9 @@ class SettingController extends BaseApiController
                 }
 
                 foreach ($methods as $method) {
+                    if (! is_array($method) || ! in_array(($method['type'] ?? ''), ['bank_transfer', 'qris'], true)) {
+                        return $this->error('Jenis metode pembayaran tidak valid.', 422, ['payment_methods_json' => ['Gunakan bank_transfer atau qris.']]);
+                    }
                     if (($method['type'] ?? '') === 'bank_transfer') {
                         if (! is_array($method['accounts'] ?? null) || count($method['accounts']) > 10) {
                             return $this->error('Daftar rekening tidak valid.', 422, ['payment_methods_json' => ['Setiap kanal transfer harus memiliki daftar rekening (maksimal 10).']]);
