@@ -100,7 +100,7 @@ class LazisnuContentSeeder extends Seeder
                 'label' => 'Tiga Metode Pembayaran Resmi',
                 'description' => 'Rekening LAZISNU, Rekening Program, dan QRIS Statis. QRIS hanya ditampilkan setelah foto resmi diunggah.',
                 'is_public' => true,
-            ],,
+            ],
 
             ['key' => 'social_instagram', 'value' => 'https://instagram.com/lazisnujombang', 'group' => 'social', 'type' => 'url', 'label' => 'Instagram Resmi', 'description' => 'Tautan akun Instagram NU Care-LAZISNU Jombang', 'is_public' => true],
             ['key' => 'social_facebook', 'value' => 'https://facebook.com/lazisnujombang', 'group' => 'social', 'type' => 'url', 'label' => 'Facebook Resmi', 'description' => 'Tautan halaman Facebook resmi', 'is_public' => true],
