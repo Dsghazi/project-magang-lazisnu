@@ -355,7 +355,7 @@ export default function CampaignDetailPage() {
         )}
       </section>
 
-      <div className="fixed bottom-[57px] left-1/2 -translate-x-1/2 w-full max-w-[480px] z-20 bg-white border-t border-slate-200 px-4 py-2.5 flex items-center gap-2.5">
+      <div className="fixed bottom-[62px] left-1/2 -translate-x-1/2 w-full max-w-[480px] z-20 bg-white border-t border-slate-200 px-4 py-2.5 flex items-center gap-2.5">
         <button
           type="button"
           onClick={() => setShareOpen(true)}

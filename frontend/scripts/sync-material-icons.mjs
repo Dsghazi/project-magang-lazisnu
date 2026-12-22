@@ -3,142 +3,156 @@ import path from "node:path";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const materialSymbols = require("@iconify-json/material-symbols/icons.json");
+const remixIcons = require("@iconify-json/ri/icons.json");
 const iconifyLogos = require("@iconify-json/logos/icons.json");
 const skillIcons = require("@iconify-json/skill-icons/icons.json");
 const simpleIcons = require("simple-icons");
 
 /**
- * Official Google Material Symbols (fonts.google.com/icons)
- * Source: @iconify-json/material-symbols (Google material-design-icons, Apache-2.0)
- *
- * Keys are exported React component names; values are exact Google Material Symbols icon IDs.
+ * Official Remix Icon (https://remixicon.com/) via @iconify-json/ri (Apache-2.0)
+ * Chosen for bold, crisp, unmistakable strokes (-line) and solid (-fill) pairs.
  */
 const ICON_MAP = {
   // Navigation & actions
-  ArrowLeft: "arrow-back-rounded",
-  ArrowRight: "arrow-forward-rounded",
-  ArrowUpRight: "north-east-rounded",
-  ArrowDownRight: "south-east-rounded",
-  ChevronDown: "keyboard-arrow-down-rounded",
-  ChevronLeft: "chevron-left-rounded",
-  ChevronRight: "chevron-right-rounded",
-  ChevronUp: "keyboard-arrow-up-rounded",
-  ExternalLink: "open-in-new-rounded",
-  Menu: "menu-rounded",
-  MoreHorizontal: "more-horiz-rounded",
-  Search: "search-rounded",
-  Filter: "filter-list-rounded",
-  Plus: "add-rounded",
-  Minus: "remove-rounded",
-  X: "close-rounded",
-  Check: "check-rounded",
-  Copy: "content-copy-outline-rounded",
-  Link2: "link-rounded",
-  Share2: "share-outline",
-  Download: "download-rounded",
-  Upload: "upload-rounded",
-  Save: "save-outline-rounded",
-  Printer: "print-outline-rounded",
-  RefreshCw: "refresh-rounded",
-  RotateCcw: "restart-alt-rounded",
-  Undo2: "undo-rounded",
-  Pencil: "edit-outline-rounded",
-  Edit3: "edit-note-outline-rounded",
-  Trash2: "delete-outline-rounded",
-  Send: "send-outline-rounded",
-  Reply: "reply-rounded",
-  Power: "power-settings-new-rounded",
-  LogIn: "login-rounded",
-  LogOut: "logout-rounded",
-  Loader2: "progress-activity",
+  ArrowLeft: "arrow-left-line",
+  ArrowRight: "arrow-right-line",
+  ArrowUpRight: "arrow-right-up-line",
+  ArrowDownRight: "arrow-right-down-line",
+  ChevronDown: "arrow-down-s-line",
+  ChevronLeft: "arrow-left-s-line",
+  ChevronRight: "arrow-right-s-line",
+  ChevronUp: "arrow-up-s-line",
+  ExternalLink: "external-link-line",
+  Home: "home-4-line",
+  HomeFilled: "home-4-fill",
+  Menu: "menu-line",
+  MoreHorizontal: "more-fill",
+  Search: "search-line",
+  Filter: "filter-3-line",
+  Plus: "add-line",
+  Minus: "subtract-line",
+  X: "close-line",
+  Check: "check-line",
+  Copy: "file-copy-line",
+  Link2: "link",
+  Share2: "share-forward-line",
+  Download: "download-2-line",
+  Upload: "upload-2-line",
+  Save: "save-3-line",
+  Printer: "printer-line",
+  RefreshCw: "refresh-line",
+  RotateCcw: "restart-line",
+  Undo2: "arrow-go-back-line",
+  Pencil: "pencil-line",
+  Edit3: "edit-2-line",
+  Trash2: "delete-bin-6-line",
+  Send: "send-plane-2-line",
+  Reply: "reply-line",
+  Power: "shut-down-line",
+  LogIn: "login-box-line",
+  LogOut: "logout-box-r-line",
+  Loader2: "loader-4-line",
 
-  // Philanthropy, ZIS & Organization
-  Heart: "favorite-outline-rounded",
-  HeartFilled: "favorite-rounded",
-  HeartHandshake: "volunteer-activism-outline-rounded",
-  ZisFitrahIcon: "rice-bowl-rounded",
-  ZisMaalIcon: "account-balance-wallet-rounded",
-  ZisSedekahIcon: "volunteer-activism-rounded",
-  ZisFidyahIcon: "food-bank-rounded",
-  Building2: "account-balance-outline-rounded",
-  Calculator: "calculate-outline-rounded",
-  Wallet: "account-balance-wallet-outline-rounded",
-  CreditCard: "credit-card-outline-rounded",
-  QrCode: "qr-code-2-rounded",
-  Receipt: "receipt-long-outline-rounded",
-  ReceiptText: "receipt-outline-rounded",
-  Flame: "local-fire-department-outline-rounded",
-  Award: "workspace-premium-outline-rounded",
-  BadgeCheck: "verified-outline-rounded",
+  // Philanthropy, ZIS, Confirmation & Organization
+  Heart: "heart-3-line",
+  HeartFilled: "heart-3-fill",
+  HeartHandshake: "hand-heart-line",
+  HeartHandshakeFilled: "hand-heart-fill",
+  HandCoin: "hand-coin-line",
+  HandCoinFilled: "hand-coin-fill",
+  ChatCheck: "chat-check-line",
+  ChatCheckFilled: "chat-check-fill",
+  ZisFitrahIcon: "bowl-fill",
+  ZisMaalIcon: "wallet-3-fill",
+  ZisSedekahIcon: "hand-heart-fill",
+  ZisFidyahIcon: "restaurant-2-fill",
+  Building2: "bank-line",
+  Building2Filled: "bank-fill",
+  Calculator: "calculator-line",
+  CalculatorFilled: "calculator-fill",
+  Wallet: "wallet-3-line",
+  CreditCard: "bank-card-line",
+  QrCode: "qr-code-line",
+  Receipt: "receipt-line",
+  ReceiptFilled: "receipt-fill",
+  ReceiptText: "bill-line",
+  Flame: "fire-fill",
+  Award: "award-fill",
+  BadgeCheck: "verified-badge-fill",
+  Coins: "coins-line",
+  Gift: "gift-2-line",
 
   // Status, Alerts & Security
-  CheckCircle2: "check-circle-outline-rounded",
-  CheckSquare: "check-box-outline-rounded",
-  XCircle: "cancel-outline-rounded",
-  Ban: "block",
-  AlertCircle: "error-outline-rounded",
-  AlertTriangle: "warning-outline-rounded",
-  Info: "info-outline-rounded",
-  HelpCircle: "help-outline-rounded",
-  Shield: "shield-outline-rounded",
-  ShieldAlert: "gpp-maybe-outline-rounded",
-  ShieldCheck: "verified-user-outline-rounded",
-  Lock: "lock-outline-rounded",
-  KeyRound: "key-outline-rounded",
-  Eye: "visibility-outline-rounded",
-  EyeOff: "visibility-off-outline-rounded",
-  WifiOff: "wifi-off-rounded",
+  CheckCircle2: "checkbox-circle-fill",
+  CheckSquare: "checkbox-line",
+  XCircle: "close-circle-line",
+  Ban: "forbid-line",
+  AlertCircle: "error-warning-line",
+  AlertTriangle: "alert-line",
+  Info: "information-line",
+  HelpCircle: "question-line",
+  Shield: "shield-line",
+  ShieldAlert: "shield-keyhole-line",
+  ShieldCheck: "shield-check-fill",
+  Lock: "lock-2-line",
+  KeyRound: "key-2-line",
+  Eye: "eye-line",
+  EyeOff: "eye-off-line",
+  WifiOff: "wifi-off-line",
 
   // People & Accounts
-  User: "person-outline-rounded",
-  Users: "group-outline-rounded",
-  UserCheck: "how-to-reg-outline-rounded",
-  UserCog: "manage-accounts-outline-rounded",
-  UserPlus: "person-add-outline-rounded",
-  UserX: "person-off-outline-rounded",
+  User: "user-3-line",
+  UserFilled: "user-3-fill",
+  Users: "group-line",
+  UserCheck: "user-follow-line",
+  UserCog: "user-settings-line",
+  UserPlus: "user-add-line",
+  UserX: "user-unfollow-line",
 
-  // Content, Communication & Analytics
-  Newspaper: "newspaper-outline-rounded",
-  BookOpen: "menu-book-outline-rounded",
-  FileText: "description-outline-rounded",
-  FileCheck2: "fact-check-outline-rounded",
-  FileSpreadsheet: "table-view-outline-rounded",
-  FolderOpen: "folder-open-outline-rounded",
-  Images: "photo-library-outline-rounded",
-  Camera: "photo-camera-outline-rounded",
-  Film: "movie-outline-rounded",
-  Mail: "mail-outline-rounded",
-  Phone: "call-outline-rounded",
-  MapPin: "location-on-outline-rounded",
-  Globe: "language",
-  Smartphone: "phone-android-outline-rounded",
-  MessageCircle: "chat-bubble-outline-rounded",
-  MessageSquare: "chat-outline-rounded",
-  MessageSquarePlus: "add-comment-outline-rounded",
-  MessageSquareReply: "mark-chat-read-outline-rounded",
-  Bell: "notifications-outline-rounded",
-  BellRing: "notifications-active-outline-rounded",
-  Calendar: "calendar-today-outline-rounded",
-  CalendarClock: "event-upcoming-outline-rounded",
-  Clock: "schedule-outline-rounded",
+  // Content, Communication & Reminders
+  Newspaper: "newspaper-line",
+  NewspaperFilled: "newspaper-fill",
+  BookOpen: "book-open-line",
+  FileText: "file-text-line",
+  FileCheck2: "file-check-line",
+  FileSpreadsheet: "file-excel-2-line",
+  FolderOpen: "folder-open-line",
+  Images: "gallery-line",
+  Camera: "camera-line",
+  Film: "film-line",
+  Mail: "mail-line",
+  Phone: "phone-line",
+  MapPin: "map-pin-2-line",
+  Globe: "global-line",
+  Smartphone: "smartphone-line",
+  MessageCircle: "chat-3-line",
+  MessageSquare: "message-2-line",
+  MessageSquarePlus: "chat-new-line",
+  MessageSquareReply: "chat-check-line",
+  Bell: "notification-3-line",
+  BellFilled: "notification-3-fill",
+  BellRing: "notification-badge-fill",
+  AlarmClock: "alarm-line",
+  Calendar: "calendar-line",
+  CalendarClock: "calendar-schedule-line",
+  Clock: "time-line",
 
   // Admin Dashboard & Settings
-  LayoutDashboard: "dashboard-outline-rounded",
-  BarChart3: "bar-chart-rounded",
-  TrendingUp: "trending-up-rounded",
-  Activity: "monitoring-rounded",
-  Layers: "layers-outline-rounded",
-  Settings: "settings-outline-rounded",
-  Palette: "palette-outline-rounded",
-  Type: "text-fields-rounded",
+  LayoutDashboard: "dashboard-line",
+  BarChart3: "bar-chart-2-line",
+  TrendingUp: "line-chart-line",
+  Activity: "pulse-line",
+  Layers: "stack-line",
+  Settings: "settings-3-line",
+  Palette: "palette-line",
+  Type: "font-size",
 };
 
 function resolveIconBody(iconId) {
-  let entry = materialSymbols.icons[iconId];
-  if (!entry && materialSymbols.aliases?.[iconId]) {
-    const parent = materialSymbols.aliases[iconId].parent;
-    entry = materialSymbols.icons[parent];
+  let entry = remixIcons.icons[iconId];
+  if (!entry && remixIcons.aliases?.[iconId]) {
+    const parent = remixIcons.aliases[iconId].parent;
+    entry = remixIcons.icons[parent];
   }
   return entry;
 }
@@ -152,7 +166,6 @@ for (const [componentName, symbolId] of Object.entries(ICON_MAP)) {
     missing.push(`${componentName} -> ${symbolId}`);
     continue;
   }
-  // Extract single or multiple <path .../> d attributes cleanly
   const paths = [...entry.body.matchAll(/<path[^>]*d="([^"]+)"[^>]*\/?>/g)].map(
     (m) => m[1]
   );
@@ -161,13 +174,13 @@ for (const [componentName, symbolId] of Object.entries(ICON_MAP)) {
     continue;
   }
   resolvedEntries[componentName] = {
-    symbol: symbolId,
+    symbol: `ri:${symbolId}`,
     paths,
   };
 }
 
 if (missing.length > 0) {
-  console.error("Missing Material Symbols:\n" + missing.join("\n"));
+  console.error("Missing Remix Icons:\n" + missing.join("\n"));
   process.exit(1);
 }
 
@@ -236,8 +249,8 @@ for (const item of FULL_COLOR_SOCIAL_SOURCES) {
 }
 
 const content = `// AUTO-GENERATED by scripts/sync-material-icons.mjs
-// Official Google Material Symbols (fonts.google.com/icons) via @iconify-json/material-symbols (Apache-2.0)
-// Brand icons (WhatsApp, Facebook) via simple-icons (CC0-1.0)
+// Official Remix Icon (https://remixicon.com/) via @iconify-json/ri (Apache-2.0)
+// Brand icons via Iconify Logos, Skill Icons & simple-icons
 
 export interface MaterialSymbolDefinition {
   readonly symbol: string;
@@ -255,5 +268,5 @@ export type SocialBrandKey = keyof typeof SOCIAL_BRAND_ICONS;
 
 fs.writeFileSync(outPath, content, "utf8");
 console.log(
-  `Generated ${Object.keys(resolvedEntries).length} official Google Material Symbols + ${Object.keys(brandEntries).length} brand icons -> ${outPath}`
+  `Generated ${Object.keys(resolvedEntries).length} official Remix Icons + ${FULL_COLOR_SOCIAL_SOURCES.length} full-color social SVGs -> ${outPath}`
 );

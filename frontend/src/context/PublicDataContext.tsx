@@ -108,6 +108,8 @@ const PublicDataContext = createContext<PublicDataContextValue | undefined>(unde
 
 const AAMIIN_KEY = "lazisnu_aamiin";
 const DONOR_SESSION_KEY = "lazisnu_donor_session";
+const DONOR_STATS_KEY = "lazisnu_donor_stats_cache";
+const DONOR_DONATIONS_KEY = "lazisnu_donor_donations_cache";
 const GUEST_CHECKOUT_KEY = "lazisnu_guest_checkout_chosen";
 
 export function PublicDataProvider({ children }: { children: React.ReactNode }) {
@@ -142,22 +144,46 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     Promise.resolve().then(() => {
       if (cancelled) return;
       try {
+        // Request persistent storage for installed PWA so Chrome/Android retains login session
+        if (
+          typeof navigator !== "undefined" &&
+          navigator.storage &&
+          typeof navigator.storage.persist === "function"
+        ) {
+          navigator.storage.persist().catch(() => {});
+        }
+
         const savedAamiin = window.localStorage.getItem(AAMIIN_KEY);
         if (savedAamiin) {
           setAamiinLiked(JSON.parse(savedAamiin));
         }
+
+        const token = getStoredDonorToken();
         const savedDonor = window.localStorage.getItem(DONOR_SESSION_KEY);
-        if (getStoredDonorToken() && savedDonor) {
+        if (token && savedDonor) {
           const parsed = JSON.parse(savedDonor);
           if (parsed && typeof parsed === "object" && (parsed.name || parsed.email || parsed.phone)) {
             setDonorAccount(parsed);
+            const savedStats = window.localStorage.getItem(DONOR_STATS_KEY);
+            if (savedStats) {
+              setDonorStats(JSON.parse(savedStats));
+            }
+            const savedDonations = window.localStorage.getItem(DONOR_DONATIONS_KEY);
+            if (savedDonations) {
+              const parsedDonations = JSON.parse(savedDonations);
+              if (Array.isArray(parsedDonations)) {
+                setMyDonations(parsedDonations);
+              }
+            }
           } else {
             window.localStorage.removeItem(DONOR_SESSION_KEY);
-            setStoredDonorToken(null);
           }
-        } else if (!getStoredDonorToken()) {
+        } else if (!token) {
           window.localStorage.removeItem(DONOR_SESSION_KEY);
+          window.localStorage.removeItem(DONOR_STATS_KEY);
+          window.localStorage.removeItem(DONOR_DONATIONS_KEY);
           setDonorAccount(null);
+          setDonorStats(null);
           setMyDonations([]);
         }
         if (window.sessionStorage.getItem(GUEST_CHECKOUT_KEY) === "1") {
@@ -427,6 +453,8 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       setMyDonations(remoteDonations);
       try {
         window.localStorage.setItem(DONOR_SESSION_KEY, JSON.stringify(res.data.donor));
+        window.localStorage.setItem(DONOR_STATS_KEY, JSON.stringify(res.data.stats));
+        window.localStorage.setItem(DONOR_DONATIONS_KEY, JSON.stringify(remoteDonations));
       } catch {
       }
     } catch (err) {
@@ -437,6 +465,8 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         setMyDonations([]);
         try {
           window.localStorage.removeItem(DONOR_SESSION_KEY);
+          window.localStorage.removeItem(DONOR_STATS_KEY);
+          window.localStorage.removeItem(DONOR_DONATIONS_KEY);
         } catch {
         }
       }
@@ -490,6 +520,8 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
     setStoredDonorToken(null);
     try {
       window.localStorage.removeItem(DONOR_SESSION_KEY);
+      window.localStorage.removeItem(DONOR_STATS_KEY);
+      window.localStorage.removeItem(DONOR_DONATIONS_KEY);
     } catch {
     }
 

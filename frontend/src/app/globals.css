@@ -151,8 +151,32 @@ h4,
   }
 }
 
+@keyframes branchStemGrow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes branchNodeIn {
+  from {
+    opacity: 0;
+    transform: translate(14px, 10px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
 .public-shell-backdrop {
   background-color: var(--bg-backdrop);
+  background-image: radial-gradient(rgba(0, 104, 55, 0.085) 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
 .nu-header-surface {
@@ -248,6 +272,16 @@ h4,
   animation: drawerSlideLeft 0.2s ease-out forwards;
 }
 
+.branch-stem {
+  transform-origin: bottom center;
+  animation: branchStemGrow 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.branch-node {
+  opacity: 0;
+  animation: branchNodeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media print {
   .no-print {
     display: none !important;
@@ -282,8 +316,11 @@ h4,
   .animate-slide-up,
   .modal-backdrop,
   .modal-panel,
-  .drawer-panel {
+  .drawer-panel,
+  .branch-stem,
+  .branch-node {
     animation: none;
+    opacity: 1;
   }
   .zis-card,
   .campaign-card,

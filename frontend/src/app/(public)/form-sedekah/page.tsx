@@ -101,6 +101,8 @@ function parseJenisParam(raw: string | null): JenisZis {
     return "zakat fitrah";
   }
   if (
+    normalized === "" ||
+    normalized === "zakat" ||
     normalized === "zakat maal" ||
     normalized === "maal" ||
     normalized === "zakat penghasilan"
@@ -520,7 +522,7 @@ function FormSedekahInner({
             </select>
           </div>
 
-          <div className="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl text-[11px] font-bold">
+          <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
             {JENIS_OPTIONS.map((opt) => {
               const active = opt.value === jenis;
               return (
@@ -528,10 +530,10 @@ function FormSedekahInner({
                   key={opt.value}
                   type="button"
                   onClick={() => handleJenisChange(opt.value)}
-                  className={`py-2 px-1 rounded-lg transition truncate cursor-pointer ${
+                  className={`py-2 px-2 rounded-lg transition cursor-pointer ${
                     active
-                      ? "bg-white text-nu-green shadow-sm"
-                      : "text-slate-500 hover:text-slate-700"
+                      ? "bg-white text-nu-green shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {opt.label}
