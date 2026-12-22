@@ -459,6 +459,13 @@ function FormSedekahInner({
         ? `?access_key=${encodeURIComponent(record.accessKey)}`
         : "";
       router.push(`/donasi-saya/${encodeURIComponent(record.trxId)}${accessQuery}`);
+    } catch (err) {
+      showToast(
+        err instanceof Error
+          ? err.message
+          : "Transaksi gagal disimpan. Silakan coba kembali.",
+        "error"
+      );
     } finally {
       setSubmitting(false);
     }
