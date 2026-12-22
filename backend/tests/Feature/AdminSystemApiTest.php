@@ -70,10 +70,22 @@ class AdminSystemApiTest extends TestCase
 
     public function test_public_donation_creates_bsz_and_updates_campaign_totals(): void
     {
+        $methods = json_decode((string) WebsiteSetting::query()->where('key', 'payment_methods_json')->value('value'), true);
+        foreach ($methods as &$method) {
+            if (($method['id'] ?? null) === 'qris_statis') {
+                $method['qr_image'] = '/storage/qris-test.png';
+            }
+        }
+        unset($method);
+        WebsiteSetting::query()->updateOrCreate(
+            ['key' => 'payment_methods_json'],
+            ['value' => json_encode($methods)]
+        );
+
         $response = $this->postJson('/api/v1/public/donations', [
             'campaign_slug' => 'idul-yatama-1448',
             'amount' => 150000,
-            'payment_method' => 'qris',
+            'payment_method' => 'qris_statis',
             'donor_name' => 'Budi Santoso',
             'is_anonymous' => false,
             'donor_whatsapp' => '081234567890',
