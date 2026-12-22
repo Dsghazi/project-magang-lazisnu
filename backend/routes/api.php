@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\V1\Admin\SettingController;
 use App\Http\Controllers\Api\V1\Admin\ZisConfigController;
 use App\Http\Controllers\Api\V1\Auth\AuthController;
 use App\Http\Controllers\Api\V1\Public\PublicPortalController;
+use App\Http\Controllers\Api\V1\Public\PushSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function () {
@@ -49,6 +50,8 @@ Route::prefix('v1')->group(function () {
             Route::delete('/avatar', [PublicPortalController::class, 'deleteDonorAvatar']);
             Route::put('/password', [PublicPortalController::class, 'updateDonorPassword']);
             Route::post('/logout', [PublicPortalController::class, 'logoutDonor']);
+            Route::post('/push-subscriptions', [PushSubscriptionController::class, 'store']);
+            Route::delete('/push-subscriptions', [PushSubscriptionController::class, 'destroy']);
         });
     });
 
