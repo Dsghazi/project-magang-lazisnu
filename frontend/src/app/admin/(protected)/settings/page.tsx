@@ -260,24 +260,27 @@ export default function AdminSettingsPage() {
     e.preventDefault();
     setSavingSettings(true);
     try {
-      const cleanedMethods = paymentMethods.map((method) => ({
-        id: method.id,
-        type: method.type || (method.id === "qris_statis" ? "qris" : "bank_transfer"),
-        name: method.name,
-        code: method.code || "",
-        badge: method.badge || "Transfer",
-        ...(method.type === "bank_transfer"
-          ? {
-              accounts: (method.accounts || []).map((account, accountIndex) => ({
-                id: account.id || `${method.id}-${accountIndex + 1}`,
-                bank: account.bank.trim(),
-                code: account.code.trim(),
-                holder: account.holder.trim(),
-              })),
-            }
-          : {}),
-        ...(method.type === "qris" ? { qr_image: method.qr_image?.trim() || null } : {}),
-      }));
+      const cleanedMethods = paymentMethods.map((method) => {
+        const type = method.type || (method.id === "qris_statis" ? "qris" : "bank_transfer");
+        return {
+          id: method.id,
+          type,
+          name: method.name,
+          code: method.code || "",
+          badge: method.badge || "Transfer",
+          ...(type === "bank_transfer"
+            ? {
+                accounts: (method.accounts || []).map((account, accountIndex) => ({
+                  id: account.id || `${method.id}-${accountIndex + 1}`,
+                  bank: account.bank.trim(),
+                  code: account.code.trim(),
+                  holder: account.holder.trim(),
+                })),
+              }
+            : {}),
+          ...(type === "qris" ? { qr_image: method.qr_image?.trim() || null } : {}),
+        };
+      });
 
       const payload: { key: string; value: string }[] = groups
         .flatMap((g) => g.items)
