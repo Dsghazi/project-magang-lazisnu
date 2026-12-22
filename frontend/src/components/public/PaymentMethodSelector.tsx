@@ -14,15 +14,15 @@ export function PaymentMethodSelector({
   onSelect: (id: string) => void;
 }) {
   const selected = methods.find((m) => m.id === selectedId) || methods[0];
-  const isQris = Boolean(selected && (selected.id === "qris" || selected.qr_image));
-  const qrSrc = selected?.qr_image || "/images/qris-lazisnu-jombang.svg";
+  const isQris = Boolean(selected && (selected.type === "qris" || selected.id === "qris_statis" || selected.id === "qris" || selected.qr_image));
+  const qrSrc = selected?.qr_image || "";
 
-  return (
+  return ((
     <div className="space-y-2.5">
       <div className="space-y-2">
         {methods.map((m) => {
           const active = selectedId === m.id;
-          const qrisItem = m.id === "qris" || Boolean(m.qr_image);
+          const qrisItem = m.type === "qris" || m.id === "qris_statis" || m.id === "qris" || Boolean(m.qr_image);
           return (
             <button
               key={m.id}
