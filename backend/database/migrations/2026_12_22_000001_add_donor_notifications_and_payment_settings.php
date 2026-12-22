@@ -29,7 +29,6 @@ return new class extends Migration
 
         $defaults = [
             'zakat_gold_price_per_gram' => ['1078609', 'Harga Acuan Emas 14 Karat per Gram (Rp)'],
-            'zakat_maal_nisab_yearly' => ['91681765', 'Nisab Zakat Maal Tahunan (Rp)'],
             'zakat_income_nisab_yearly' => ['91681728', 'Nisab Zakat Penghasilan Tahunan 2026 (Rp)'],
             'zakat_income_nisab_monthly' => ['7640144', 'Nisab Zakat Penghasilan Bulanan 2026 (Rp)'],
             'zakat_fitrah_per_person' => ['45000', 'Zakat Fitrah per Jiwa (Rp)'],
@@ -40,19 +39,19 @@ return new class extends Migration
         ];
 
         foreach ($defaults as $key => [$value, $label]) {
-            DB::table('website_settings')->updateOrInsert(
-                ['key' => $key],
-                [
+            if (! DB::table('website_settings')->where('key', $key)->exists()) {
+                DB::table('website_settings')->insert([
+                    'key' => $key,
                     'value' => $value,
                     'group' => 'zakat',
                     'type' => str_ends_with($key, '_json') ? 'textarea' : (str_contains($key, 'reference') || str_contains($key, 'note') ? 'text' : 'number'),
                     'label' => $label,
                     'description' => 'Konfigurasi dapat diperbarui administrator sesuai ketetapan resmi terbaru.',
                     'is_public' => true,
-                    'updated_at' => now(),
                     'created_at' => now(),
-                ]
-            );
+                    'updated_at' => now(),
+                ]);
+            }
         }
 
         $existing = DB::table('website_settings')->where('key', 'zakat_gold_price_per_gram')->value('value');
@@ -111,7 +110,6 @@ return new class extends Migration
         }
 
         DB::table('website_settings')->whereIn('key', [
-            'zakat_maal_nisab_yearly',
             'zakat_income_nisab_yearly',
             'zakat_income_nisab_monthly',
             'zakat_fidyah_options_json',
