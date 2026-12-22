@@ -45,35 +45,31 @@ import type {
 
 const DEFAULT_PAYMENT_METHODS: PaymentMethodItem[] = [
   {
-    id: "qris",
-    name: "QRIS (Semua E-Wallet & M-Banking)",
-    code: "QRIS-LAZISNU-JBG",
+    id: "rekening_lazisnu",
+    type: "bank_transfer",
+    name: "Rekening LAZISNU",
+    code: "",
+    badge: "Transfer Bank",
+    accounts: [
+      { id: "lazisnu-bsi", bank: "BSI", code: "7019992211", holder: "LAZISNU PCNU Jombang" },
+      { id: "lazisnu-bri", bank: "BRI", code: "3651-01-000005-56-7", holder: "LAZISNU PCNU Jombang" },
+    ],
+  },
+  {
+    id: "rekening_program",
+    type: "bank_transfer",
+    name: "Rekening Program",
+    code: "",
+    badge: "Transfer Program",
+    accounts: [{ id: "program-1", bank: "", code: "", holder: "" }],
+  },
+  {
+    id: "qris_statis",
+    type: "qris",
+    name: "QRIS Statis",
+    code: "",
     badge: "QRIS",
-    qr_image: "/images/qris-lazisnu-jombang.svg",
-  },
-  {
-    id: "bsi",
-    name: "Bank BSI (Bank Syariah Indonesia)",
-    code: "7019992211",
-    badge: "Syariah",
-  },
-  {
-    id: "bri",
-    name: "Bank BRI",
-    code: "002301001234301",
-    badge: "Transfer",
-  },
-  {
-    id: "mandiri",
-    name: "Bank Mandiri",
-    code: "1420012345678",
-    badge: "Transfer",
-  },
-  {
-    id: "bca",
-    name: "Bank BCA",
-    code: "1130123456",
-    badge: "Transfer",
+    qr_image: null,
   },
 ];
 
@@ -136,7 +132,6 @@ export default function AdminSettingsPage() {
         res.data.grouped
           .filter(
             (g) =>
-              g.group !== "zakat" &&
               g.group !== "payment" &&
               g.group !== "appearance"
           )
@@ -265,15 +260,24 @@ export default function AdminSettingsPage() {
     e.preventDefault();
     setSavingSettings(true);
     try {
-      const cleanedMethods = paymentMethods
-        .filter((m) => m.name.trim() && m.code.trim())
-        .map((m, idx) => ({
-          id: m.id.trim() || `bank-${idx + 1}`,
-          name: m.name.trim(),
-          code: m.code.trim(),
-          badge: m.badge.trim() || "Transfer",
-          ...(m.qr_image?.trim() ? { qr_image: m.qr_image.trim() } : {}),
-        }));
+      const cleanedMethods = paymentMethods.map((method) => ({
+        id: method.id,
+        type: method.type || (method.id === "qris_statis" ? "qris" : "bank_transfer"),
+        name: method.name,
+        code: method.code || "",
+        badge: method.badge || "Transfer",
+        ...(method.type === "bank_transfer"
+          ? {
+              accounts: (method.accounts || []).map((account, accountIndex) => ({
+                id: account.id || `${method.id}-${accountIndex + 1}`,
+                bank: account.bank.trim(),
+                code: account.code.trim(),
+                holder: account.holder.trim(),
+              })),
+            }
+          : {}),
+        ...(method.type === "qris" ? { qr_image: method.qr_image?.trim() || null } : {}),
+      }));
 
       const payload: { key: string; value: string }[] = groups
         .flatMap((g) => g.items)
@@ -615,7 +619,7 @@ export default function AdminSettingsPage() {
           <div className="flex justify-end">
             <Button type="submit" size="sm" loading={savingSettings}>
               <Save className="w-4 h-4" />
-              Simpan Semua Pengaturan &amp; Rekening
+              Simpan Pengaturan &amp; Pembayaran
             </Button>
           </div>
 
@@ -645,161 +649,99 @@ export default function AdminSettingsPage() {
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  <CreditCard className="w-4 h-4 text-nu-green" />
-                  Rekening Bank &amp; QRIS Resmi LAZISNU Jombang
-                </CardTitle>
-                <CardDescription>
-                  Ditampilkan langsung sebagai pilihan pembayaran pada halaman /form-sedekah dan donasi publik.
-                </CardDescription>
-              </div>
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                onClick={() =>
-                  setPaymentMethods((prev) => [
-                    ...prev,
-                    {
-                      id: `rek-${Date.now()}`,
-                      name: "",
-                      code: "",
-                      badge: "Transfer",
-                    },
-                  ])
-                }
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Tambah Rekening
-              </Button>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-nu-green" />
+                Tiga Metode Pembayaran Resmi
+              </CardTitle>
+              <CardDescription>
+                Kelola rekening resmi LAZISNU, rekening khusus program, dan foto QRIS statis. Rekening program harus diisi dengan nomor yang sudah diverifikasi lembaga.
+              </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
-              {paymentMethods.map((pm, idx) => {
-                const isQrisRow =
-                  pm.id === "qris" ||
-                  pm.name.toLowerCase().includes("qris") ||
-                  Boolean(pm.qr_image);
+            <CardContent className="space-y-4">
+              {paymentMethods.map((method, index) => {
+                const isQris = method.type === "qris" || method.id === "qris_statis";
                 return (
-                  <div
-                    key={`${pm.id}-${idx}`}
-                    className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-3"
-                  >
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                      <div className="md:col-span-5">
-                        <Input
-                          label="Nama Bank / Kanal Pembayaran"
-                          value={pm.name}
-                          onChange={(e) =>
-                            setPaymentMethods((prev) =>
-                              prev.map((row, i) =>
-                                i === idx ? { ...row, name: e.target.value } : row
-                              )
-                            )
-                          }
-                          placeholder="Bank BSI / Bank BCA / QRIS"
-                          required
-                        />
+                  <div key={method.id} className="p-4 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="font-heading font-bold text-sm text-slate-900">{method.name}</p>
+                        <p className="text-[11px] text-slate-500">{isQris ? "Unggah QRIS statis asli yang telah diterbitkan bank/penyedia QRIS." : "Tambah atau ubah detail rekening tujuan."}</p>
                       </div>
-                      <div className="md:col-span-4">
-                        <Input
-                          label={isQrisRow ? "Kode / ID QRIS" : "Nomor Rekening"}
-                          value={pm.code}
-                          onChange={(e) =>
-                            setPaymentMethods((prev) =>
-                              prev.map((row, i) =>
-                                i === idx ? { ...row, code: e.target.value } : row
-                              )
-                            )
-                          }
-                          required
-                        />
-                      </div>
-                      <div className="md:col-span-2">
-                        <Input
-                          label="Badge"
-                          value={pm.badge}
-                          onChange={(e) =>
-                            setPaymentMethods((prev) =>
-                              prev.map((row, i) =>
-                                i === idx ? { ...row, badge: e.target.value } : row
-                              )
-                            )
-                          }
-                        />
-                      </div>
-                      <div className="md:col-span-1 flex justify-end">
-                        <Button
-                          type="button"
-                          size="xs"
-                          variant="ghost"
-                          className="text-rose-600 hover:bg-rose-50"
-                          disabled={paymentMethods.length <= 1}
-                          onClick={() =>
-                            setPaymentMethods((prev) =>
-                              prev.filter((_, i) => i !== idx)
-                            )
-                          }
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
+                      <Badge variant={isQris ? "amber" : "emerald"}>{method.badge}</Badge>
                     </div>
 
-                    {isQrisRow && (
-                      <div className="pt-2 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-end gap-3">
-                        <div className="flex-1">
-                          <Input
-                            label="URL Foto QRIS Resmi"
-                            value={pm.qr_image || ""}
-                            onChange={(e) =>
-                              setPaymentMethods((prev) =>
-                                prev.map((row, i) =>
-                                  i === idx ? { ...row, qr_image: e.target.value } : row
-                                )
-                              )
-                            }
-                            placeholder="/images/qris-lazisnu-jombang.svg"
-                          />
-                        </div>
-                        <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-nu-green bg-emerald-50 border border-emerald-200 px-3 py-2.5 rounded-xl cursor-pointer hover:bg-emerald-100 shrink-0">
-                          <Upload className="w-3.5 h-3.5" />
-                          <span>Unggah Foto QRIS</span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={async (e) => {
+                    {!isQris && (
+                      <div className="space-y-2.5">
+                        {(method.accounts || []).map((account, accountIndex) => (
+                          <div key={account.id || accountIndex} className="grid grid-cols-1 md:grid-cols-12 gap-2 items-end p-3 rounded-xl bg-white border border-slate-200">
+                            <div className="md:col-span-3">
+                              <Input
+                                label="Bank"
+                                value={account.bank}
+                                onChange={(e) => setPaymentMethods((prev) => prev.map((row, i) => i === index ? { ...row, accounts: (row.accounts || []).map((item, j) => j === accountIndex ? { ...item, bank: e.target.value } : item) } : row))}
+                                placeholder="Contoh: BSI"
+                              />
+                            </div>
+                            <div className="md:col-span-4">
+                              <Input
+                                label="Nomor Rekening"
+                                value={account.code}
+                                onChange={(e) => setPaymentMethods((prev) => prev.map((row, i) => i === index ? { ...row, accounts: (row.accounts || []).map((item, j) => j === accountIndex ? { ...item, code: e.target.value } : item) } : row))}
+                                placeholder="Masukkan nomor rekening resmi"
+                              />
+                            </div>
+                            <div className="md:col-span-4">
+                              <Input
+                                label="Atas Nama"
+                                value={account.holder}
+                                onChange={(e) => setPaymentMethods((prev) => prev.map((row, i) => i === index ? { ...row, accounts: (row.accounts || []).map((item, j) => j === accountIndex ? { ...item, holder: e.target.value } : item) } : row))}
+                                placeholder="Nama pemilik rekening"
+                              />
+                            </div>
+                            <div className="md:col-span-1 flex justify-end">
+                              <Button type="button" size="xs" variant="ghost" className="text-rose-600 hover:bg-rose-50" disabled={(method.accounts || []).length <= 1} onClick={() => setPaymentMethods((prev) => prev.map((row, i) => i === index ? { ...row, accounts: (row.accounts || []).filter((_, j) => j !== accountIndex) } : row))}>
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                        <Button type="button" size="xs" variant="outline" onClick={() => setPaymentMethods((prev) => prev.map((row, i) => i === index ? { ...row, accounts: [...(row.accounts || []), { id: `${row.id}-${Date.now()}`, bank: "", code: "", holder: "" }] } : row))}>
+                          <Plus className="w-3.5 h-3.5" /> Tambah Rekening
+                        </Button>
+                      </div>
+                    )}
+
+                    {isQris && (
+                      <div className="space-y-2">
+                        <Input
+                          label="URL Foto QRIS Statis Resmi"
+                          value={method.qr_image || ""}
+                          onChange={(e) => setPaymentMethods((prev) => prev.map((row, i) => i === index ? { ...row, qr_image: e.target.value } : row))}
+                          placeholder="Unggah foto QRIS resmi terlebih dahulu"
+                        />
+                        <div className="flex flex-wrap items-center gap-3">
+                          <label className="inline-flex items-center gap-1.5 text-xs font-semibold text-nu-green bg-emerald-50 border border-emerald-200 px-3 py-2.5 rounded-xl cursor-pointer hover:bg-emerald-100">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>Unggah Foto QRIS</span>
+                            <input type="file" accept="image/png,image/jpeg,image/webp" onChange={async (e) => {
                               const file = e.target.files?.[0];
+                              e.target.value = "";
                               if (!file) return;
                               try {
-                                const res = await api.uploadAdminPublicationImage(
-                                  file,
-                                  "galleries"
-                                );
-                                setPaymentMethods((prev) =>
-                                  prev.map((row, i) =>
-                                    i === idx ? { ...row, qr_image: res.data.url } : row
-                                  )
-                                );
+                                const result = await api.uploadAdminPublicationImage(file, "galleries");
+                                setPaymentMethods((prev) => prev.map((row, i) => i === index ? { ...row, qr_image: result.data.url } : row));
                                 showToast("Foto QRIS berhasil diunggah. Klik Simpan untuk menerapkan.", "success");
                               } catch (err) {
-                                showToast(
-                                  err instanceof Error ? err.message : "Gagal mengunggah foto QRIS.",
-                                  "error"
-                                );
+                                showToast(err instanceof Error ? err.message : "Gagal mengunggah foto QRIS.", "error");
                               }
-                            }}
-                            className="sr-only"
-                          />
-                        </label>
-                        {pm.qr_image && (
-                          <img
-                            src={pm.qr_image}
-                            alt="Preview QRIS"
-                            className="w-12 h-12 rounded-lg border border-slate-200 object-contain bg-white shrink-0"
-                          />
-                        )}
+                            }} className="sr-only" />
+                          </label>
+                          {method.qr_image && <img src={method.qr_image} alt="Pratinjau QRIS resmi" className="w-24 h-24 rounded-lg border border-slate-200 object-contain bg-white" />}
+                        </div>
+                        <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-lg">
+                          QRIS tidak ditampilkan kepada donatur sampai foto QRIS asli diunggah. Jangan gunakan gambar contoh atau QR dummy.
+                        </p>
                       </div>
                     )}
                   </div>
