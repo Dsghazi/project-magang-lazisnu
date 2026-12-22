@@ -143,7 +143,7 @@ class DonorNotificationService
             ]);
 
             foreach ($subscriptions as $stored) {
-                $webPush->sendOneNotification(
+                $webPush->queueNotification(
                     \Minishlink\WebPush\Subscription::create([
                         'endpoint' => $stored->endpoint,
                         'keys' => [
