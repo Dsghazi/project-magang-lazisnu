@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft } from "@/components/icons";
@@ -39,11 +39,20 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
   const [debtInput, setDebtInput] = useState<string>(() => formatNominalInput(0));
   const [jiwa, setJiwa] = useState<number>(4);
   const [days, setDays] = useState<number>(7);
+  const [fidyahRate, setFidyahRate] = useState<number>(cfg.fidyah_per_day);
 
   const income = parseNominalInput(incomeInput);
   const bonus = parseNominalInput(bonusInput);
   const wealth = parseNominalInput(wealthInput);
   const debt = parseNominalInput(debtInput);
+  const incomeNisab = cfg.nisab_income_monthly ?? cfg.nisab_monthly;
+  const maalNisab = cfg.nisab_maal_yearly ?? cfg.nisab_yearly;
+  const zakatRate = (cfg.zakat_rate_percent ?? 2.5) / 100;
+  const fidyahOptions = cfg.fidyah_options?.length ? cfg.fidyah_options : [cfg.fidyah_per_day];
+
+  useEffect(() => {
+    setFidyahRate(cfg.fidyah_per_day);
+  }, [cfg.fidyah_per_day]);
 
   let total = 0;
   let badgeText = "Wajib Zakat";
@@ -52,27 +61,27 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
 
   if (tab === "penghasilan") {
     const sum = Math.max(0, income) + Math.max(0, bonus);
-    if (sum >= cfg.nisab_monthly) {
-      total = Math.round(sum * 0.025);
-      badgeText = "Wajib Zakat (2,5%)";
-      note = `Penghasilan melebihi nisab bulanan (${formatRupiah(cfg.nisab_monthly)}).`;
+    if (sum >= incomeNisab) {
+      total = Math.round(sum * zakatRate);
+      badgeText = `Wajib Zakat (${cfg.zakat_rate_percent ?? 2.5}%)`;
+      note = `Penghasilan mencapai nisab bulanan ${formatRupiah(incomeNisab)}. Perhitungan menggunakan pendapatan bruto.`;
     } else {
-      total = Math.max(10000, Math.round(sum * 0.025));
-      badgeText = "Belum Nisab (Infak)";
+      total = 0;
+      badgeText = "Belum Mencapai Nisab";
       badgeColor = "bg-cta-amber text-white";
-      note = `Di bawah nisab (${formatRupiah(cfg.nisab_monthly)}/bln), tetap dapat ditunaikan sebagai Infak/Sedekah.`;
+      note = `Penghasilan masih di bawah nisab bulanan ${formatRupiah(incomeNisab)}. Belum ada kewajiban zakat penghasilan pada simulasi bulanan ini; sedekah tetap sukarela.`;
     }
   } else if (tab === "maal") {
     const net = Math.max(0, wealth - debt);
-    if (net >= cfg.nisab_yearly) {
-      total = Math.round(net * 0.025);
-      badgeText = "Wajib Zakat Maal";
-      note = `Harta bersih mencapai nisab 85 gr emas (${formatRupiah(cfg.nisab_yearly)}).`;
+    if (net >= maalNisab) {
+      total = Math.round(net * zakatRate);
+      badgeText = `Wajib Zakat Maal (${cfg.zakat_rate_percent ?? 2.5}%)`;
+      note = `Harta bersih mencapai nisab 85 gram emas (${formatRupiah(maalNisab)}) dan telah memenuhi haul satu tahun Hijriah.`;
     } else {
-      total = 25000;
-      badgeText = "Belum Nisab (Infak)";
+      total = 0;
+      badgeText = "Belum Mencapai Nisab";
       badgeColor = "bg-cta-amber text-white";
-      note = `Harta bersih di bawah nisab tahunan (${formatRupiah(cfg.nisab_yearly)}).`;
+      note = `Harta bersih di bawah nisab 85 gram emas (${formatRupiah(maalNisab)}). Belum ada kewajiban zakat maal pada simulasi ini.`;
     }
   } else if (tab === "fitrah") {
     const safeJiwa = Math.max(1, jiwa);
@@ -81,9 +90,9 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
     note = `${safeJiwa} jiwa × ${formatRupiah(cfg.fitrah_per_person)} per jiwa.`;
   } else {
     const safeDays = Math.max(1, days);
-    total = safeDays * cfg.fidyah_per_day;
-    badgeText = `Wajib (${safeDays} Hari)`;
-    note = `${safeDays} hari × ${formatRupiah(cfg.fidyah_per_day)} per hari.`;
+    total = safeDays * fidyahRate;
+    badgeText = `Fidyah (${safeDays} Hari)`;
+    note = `${safeDays} hari × ${formatRupiah(fidyahRate)} per hari.`;
   }
 
   const handleBack = () => {
@@ -203,9 +212,20 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
                 onChange={(e) => setDays(Number(e.target.value))}
                 className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold tabular-nums bg-white focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15"
               />
+              <label className="block text-xs font-semibold text-slate-700 mt-3 mb-1">
+                Pilihan Nominal Fidyah per Hari
+              </label>
+              <select
+                value={fidyahRate}
+                onChange={(e) => setFidyahRate(Number(e.target.value))}
+                className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm font-semibold bg-white focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15"
+              >
+                {fidyahOptions.map((amount) => (
+                  <option key={amount} value={amount}>{formatRupiah(amount)} / hari</option>
+                ))}
+              </select>
               <p className="text-[11px] text-slate-500 mt-1 tabular-nums">
-                Standar Fidyah Kab. Jombang:{" "}
-                <strong>{formatRupiah(cfg.fidyah_per_day)}</strong> / hari.
+                {cfg.fidyah_note || "Pilihan tarif fidyah LAZISNU PCNU Jombang."}
               </p>
             </div>
           )}
@@ -244,6 +264,7 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
 
           <button
             type="button"
+            disabled={total <= 0}
             onClick={() =>
               openCheckout("zakat-fitrah-jombang", total, {
                 zisType:
@@ -261,7 +282,7 @@ function KalkulatorForm({ initialTab }: { initialTab: ZakatTab }) {
                 note: note,
               })
             }
-            className="mt-3 w-full bg-cta-amber hover:bg-cta-amber-hover text-white font-semibold text-sm py-2.5 rounded-lg transition-colors cursor-pointer"
+            className="mt-3 w-full bg-cta-amber hover:bg-cta-amber-hover disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-sm py-2.5 rounded-lg transition-colors cursor-pointer"
           >
             Tunaikan Sekarang
           </button>
