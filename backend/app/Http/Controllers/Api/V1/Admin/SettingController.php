@@ -84,7 +84,7 @@ class SettingController extends BaseApiController
             if ($key === 'payment_methods_json') {
                 $methods = json_decode($val, true);
                 $expectedIds = ['rekening_lazisnu', 'rekening_program', 'qris_statis'];
-                $actualIds = is_array($methods) ? array_values(array_map(fn ($method) => (string) ($method['id'] ?? ''), $methods)) : [];
+                $actualIds = is_array($methods) ? array_values(array_map(fn ($method) => is_array($method) ? (string) ($method['id'] ?? '') : '', $methods)) : [];
                 sort($expectedIds);
                 sort($actualIds);
 
