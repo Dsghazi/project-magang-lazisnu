@@ -341,6 +341,7 @@ export interface PaymentMethodItem {
   badge: string;
   accounts?: PaymentAccountItem[];
   qr_image?: string | null;
+  is_configured?: boolean;
 }
 
 export type ZisServiceType = "zakat_fitrah" | "zakat_maal" | "sedekah" | "fidyah";
