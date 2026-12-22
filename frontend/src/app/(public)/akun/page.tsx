@@ -19,6 +19,7 @@ import {
 } from "@/components/icons";
 import { DonorAuthGuard } from "@/components/public/DonorAuthGuard";
 import { DonorAvatar } from "@/components/public/DonorAvatar";
+import { PushNotificationSettings } from "@/components/public/PushNotificationSettings";
 import { usePublicData } from "@/context/PublicDataContext";
 import { useToast } from "@/context/ToastContext";
 import { api, ApiError, getStoredDonorToken } from "@/lib/api";
@@ -385,6 +386,8 @@ function AkunContent() {
           </Link>
         </div>
       </div>
+      <PushNotificationSettings />
+
       <div className="space-y-2">
         <p className="text-xs font-semibold text-slate-500 px-0.5">
           Layanan Donatur

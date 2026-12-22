@@ -80,6 +80,11 @@ class User extends Authenticatable
         return $this->hasMany(Donation::class);
     }
 
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
+
     public function avatarUrl(): ?string
     {
         if (! $this->avatar) {

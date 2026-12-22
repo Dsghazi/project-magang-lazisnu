@@ -22,6 +22,7 @@ import type {
   OrganizationMemberItem,
   PermissionGroup,
   PermissionItem,
+  PaymentMethodItem,
   PublicBootstrapData,
   PublicContactResponseItem,
   RoleDetail,
@@ -153,9 +154,13 @@ export const api = {
     request<CampaignItem>(`/public/campaigns/${encodeURIComponent(slug)}`),
 
   getPublicSettings: () =>
-    request<{ settings: Record<string, string>; zakat_config: ZakatConfig }>(
-      "/public/settings"
-    ),
+    request<{
+      settings: Record<string, string>;
+      zakat_config: ZakatConfig;
+      payment_methods?: PaymentMethodItem[];
+      confirmation_contact?: { whatsapp_number: string; whatsapp_display: string; email: string };
+      web_push?: { public_key: string | null };
+    }>("/public/settings"),
 
   getPublicFaqs: () => request<FaqItem[]>("/public/faqs"),
 
@@ -329,6 +334,24 @@ export const api = {
     }>("/public/donors/login", {
       method: "POST",
       body: JSON.stringify(body),
+    }),
+
+  saveDonorPushSubscription: (body: {
+    endpoint: string;
+    keys: { p256dh: string; auth: string };
+    content_encoding?: string;
+  }) =>
+    request<{ subscribed: boolean }>("/public/donors/push-subscriptions", {
+      method: "POST",
+      donorAuth: true,
+      body: JSON.stringify(body),
+    }),
+
+  deleteDonorPushSubscription: (endpoint: string) =>
+    request<{ subscribed: boolean }>("/public/donors/push-subscriptions", {
+      method: "DELETE",
+      donorAuth: true,
+      body: JSON.stringify({ endpoint }),
     }),
 
   getDonorProfile: () =>

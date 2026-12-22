@@ -224,10 +224,17 @@ export interface DashboardSummary {
 
 export interface ZakatConfig {
   gold_price_per_gram: number;
+  gold_reference?: string;
   nisab_yearly: number;
   nisab_monthly: number;
+  nisab_maal_yearly?: number;
+  nisab_income_yearly?: number;
+  nisab_income_monthly?: number;
+  zakat_rate_percent?: number;
   fitrah_per_person: number;
   fidyah_per_day: number;
+  fidyah_options?: number[];
+  fidyah_note?: string;
 }
 
 export interface BannerItem {
@@ -319,12 +326,22 @@ export interface NewsItem {
   image: string;
 }
 
+export interface PaymentAccountItem {
+  id: string;
+  bank: string;
+  code: string;
+  holder: string;
+}
+
 export interface PaymentMethodItem {
   id: string;
+  type?: "bank_transfer" | "qris" | string;
   name: string;
   code: string;
   badge: string;
+  accounts?: PaymentAccountItem[];
   qr_image?: string | null;
+  is_configured?: boolean;
 }
 
 export type ZisServiceType = "zakat_fitrah" | "zakat_maal" | "sedekah" | "fidyah";
@@ -565,6 +582,14 @@ export interface PublicBootstrapData {
   news: NewsItem[];
   news_categories?: NewsCategoryItem[];
   galleries?: GalleryItem[];
+  confirmation_contact?: {
+    whatsapp_number: string;
+    whatsapp_display: string;
+    email: string;
+  };
+  web_push?: {
+    public_key: string | null;
+  };
   payment_methods: PaymentMethodItem[];
   organization_profiles?: Record<string, { title: string; content: string }>;
   organization_members?: OrganizationMemberItem[];

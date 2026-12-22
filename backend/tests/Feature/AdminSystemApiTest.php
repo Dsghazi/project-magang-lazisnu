@@ -50,6 +50,17 @@ class AdminSystemApiTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.settings.site_name', 'NU Care-LAZISNU Jombang')
             ->assertJsonPath('data.zakat_config.fitrah_per_person', 45000)
+            ->assertJsonCount(3, 'data.payment_methods')
+            ->assertJsonPath('data.payment_methods.0.id', 'rekening_lazisnu')
+            ->assertJsonPath('data.payment_methods.0.is_configured', true)
+            ->assertJsonPath('data.payment_methods.1.id', 'rekening_program')
+            ->assertJsonPath('data.payment_methods.1.is_configured', false)
+            ->assertJsonPath('data.payment_methods.2.id', 'qris_statis')
+            ->assertJsonPath('data.payment_methods.2.is_configured', false)
+            ->assertJsonPath('data.confirmation_contact.whatsapp_number', '628986045000')
+            ->assertJsonPath('data.zakat_config.nisab_income_monthly', 7640144)
+            ->assertJsonPath('data.zakat_config.nisab_income_yearly', 91681728)
+            ->assertJsonPath('data.zakat_config.nisab_maal_yearly', 185895000)
             ->assertJsonCount(5, 'data.campaigns')
             ->assertJsonCount(3, 'data.banners')
             ->assertJsonCount(4, 'data.zis_services')
@@ -59,10 +70,22 @@ class AdminSystemApiTest extends TestCase
 
     public function test_public_donation_creates_bsz_and_updates_campaign_totals(): void
     {
+        $methods = json_decode((string) WebsiteSetting::query()->where('key', 'payment_methods_json')->value('value'), true);
+        foreach ($methods as &$method) {
+            if (($method['id'] ?? null) === 'qris_statis') {
+                $method['qr_image'] = '/storage/qris-test.png';
+            }
+        }
+        unset($method);
+        WebsiteSetting::query()->updateOrCreate(
+            ['key' => 'payment_methods_json'],
+            ['value' => json_encode($methods)]
+        );
+
         $response = $this->postJson('/api/v1/public/donations', [
             'campaign_slug' => 'idul-yatama-1448',
             'amount' => 150000,
-            'payment_method' => 'qris',
+            'payment_method' => 'qris_statis',
             'donor_name' => 'Budi Santoso',
             'is_anonymous' => false,
             'donor_whatsapp' => '081234567890',
