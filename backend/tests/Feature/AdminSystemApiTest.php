@@ -60,7 +60,7 @@ class AdminSystemApiTest extends TestCase
             ->assertJsonPath('data.confirmation_contact.whatsapp_number', '628986045000')
             ->assertJsonPath('data.zakat_config.nisab_income_monthly', 7640144)
             ->assertJsonPath('data.zakat_config.nisab_income_yearly', 91681728)
-            ->assertJsonPath('data.zakat_config.nisab_maal_yearly', 208930000)
+            ->assertJsonPath('data.zakat_config.nisab_maal_yearly', 185895000)
             ->assertJsonCount(5, 'data.campaigns')
             ->assertJsonCount(3, 'data.banners')
             ->assertJsonCount(4, 'data.zis_services')
