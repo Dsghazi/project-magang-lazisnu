@@ -240,7 +240,7 @@ function DonationDetailContent() {
   const isCancelled = uiStatus === "cancelled";
   const isPending = uiStatus === "pending";
   const isProofConfirmed = uiStatus === "confirmed";
-  const waNumber = data.settings.whatsapp_number || "628986045000";
+  const waNumber = (data.confirmation_contact?.whatsapp_number || data.settings.whatsapp_number || "628986045000").replace(/[^\\d]/g, "");
   const waText = encodeURIComponent(
     `Assalamualaikum Admin NU Care-LAZISNU Jombang, saya ingin mengonfirmasi pembayaran ${
       record.zisServiceName || record.campaignTitle
