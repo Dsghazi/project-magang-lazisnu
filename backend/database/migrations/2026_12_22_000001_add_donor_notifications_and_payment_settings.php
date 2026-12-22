@@ -28,13 +28,13 @@ return new class extends Migration
         });
 
         $defaults = [
-            'zakat_gold_price_per_gram' => ['2458000', 'Harga Acuan Emas 24 Karat per Gram (Rp)'],
+            'zakat_gold_price_per_gram' => ['2187000', 'Harga Buyback Emas Antam 24 Karat per Gram (Rp)'],
             'zakat_income_nisab_yearly' => ['91681728', 'Nisab Zakat Penghasilan Tahunan 2026 (Rp)'],
             'zakat_income_nisab_monthly' => ['7640144', 'Nisab Zakat Penghasilan Bulanan 2026 (Rp)'],
             'zakat_fitrah_per_person' => ['45000', 'Zakat Fitrah per Jiwa (Rp)'],
             'zakat_fidyah_per_day' => ['20000', 'Nominal Fidyah Pilihan Default per Hari (Rp)'],
             'zakat_fidyah_options_json' => ['[15000,20000,25000]', 'Pilihan Nominal Fidyah Jombang (JSON)'],
-            'zakat_gold_reference' => ['Harga dasar emas Antam 24 karat per gram, 21 Desember 2026; perbarui sesuai harga acuan resmi yang dipakai lembaga.', 'Sumber Acuan Harga Emas'],
+            'zakat_gold_reference' => ['Harga buyback emas Antam 24 karat per gram, 21 Desember 2026; perbarui sesuai acuan saat zakat ditunaikan.', 'Sumber Acuan Harga Emas'],
             'zakat_fidyah_note' => ['Pilihan nominal fidyah LAZISNU PCNU Jombang: Rp15.000, Rp20.000, atau Rp25.000 per hari.', 'Keterangan Tarif Fidyah Jombang'],
         ];
 
@@ -55,8 +55,8 @@ return new class extends Migration
         }
 
         $existing = DB::table('website_settings')->where('key', 'zakat_gold_price_per_gram')->value('value');
-        if (in_array((string) $existing, ['1500000', '1078609'], true)) {
-            DB::table('website_settings')->where('key', 'zakat_gold_price_per_gram')->update(['value' => '2458000', 'updated_at' => now()]);
+        if (in_array((string) $existing, ['1500000', '1078609', '2458000'], true)) {
+            DB::table('website_settings')->where('key', 'zakat_gold_price_per_gram')->update(['value' => '2187000', 'updated_at' => now()]);
         }
 
         $existingFidyah = DB::table('website_settings')->where('key', 'zakat_fidyah_per_day')->value('value');
