@@ -34,10 +34,12 @@ export function PaymentMethodSelector({
               type="button"
               disabled={unavailable}
               onClick={() => onSelect(method.id)}
-              className={`w-full flex items-center justify-between gap-2 p-3 rounded-lg border text-left transition-colors cursor-pointer ${
+              className={`w-full flex items-center justify-between gap-2 p-3 rounded-lg border text-left transition-colors ${
                 active
                   ? "border-nu-green bg-emerald-50"
-                  : "border-slate-200 bg-white hover:border-slate-300"
+                  : unavailable
+                  ? "border-slate-200 bg-slate-100 opacity-60 cursor-not-allowed"
+                  : "border-slate-200 bg-white hover:border-slate-300 cursor-pointer"
               }`}
             >
               <div className="min-w-0">
