@@ -85,3 +85,12 @@ php artisan test
 ```
 
 Jalankan npm run build pada frontend. Periksa SMTP dengan email uji dan Web Push dengan Chrome di HP. Pastikan rekening program dan QRIS asli sudah diisi admin sebelum dipakai donatur.
+
+
+## Rujukan angka dan data awal
+
+- [BAZNAS RI — Nisab Zakat Penghasilan dan Jasa 2026](https://baznas.go.id/news-show/BAZNAS_RI_Tetapkan_Nisab_Zakat_Penghasilan_dan_Jasa_2026_Rp7.640.144_per_bulan/3777).
+- [BAZNAS RI — Panduan Zakat Mal](https://baznas.go.id/artikel-show/Dari-Nisab-hingga-Perhitungan%2C-Panduan-Menunaikan-Zakat-Mal/2746).
+- [NU Online Jombang — Tarif fitrah, fidyah, dan rekening LAZISNU PCNU Jombang (4 Maret 2026)](https://jombang.nu.or.id/amp/daerah/ning-santi-ajak-masyarakat-salurkan-zakat-fitrah-dan-fidyah-melalui-lazisnu-pcnu-jombang-qVUYB).
+- [NU Online Jombang — Informasi rekening BSI/BRI untuk program LAZISNU](https://jombang.nu.or.id/daerah/lazisnu-pcnu-jombang-akan-santuni-yatim-hingga-guru-ngaji-lewat-solidaritas-ramadhan-buka-kesempatan-donasi-1M1A3).
+- [ANTARA — Harga Antam dan buyback pada 21 Desember 2026](https://jogja.antaranews.com/berita/876779/harga-emas-antam-stabil-di-rp24-jutaan-pada-senin).
