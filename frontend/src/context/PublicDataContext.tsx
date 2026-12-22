@@ -568,10 +568,6 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
       zisServiceName?: string;
       skipReceiptModal?: boolean;
     }): Promise<LocalDonationRecord> => {
-      if (!isApiConnected) {
-        throw new Error("Server donasi belum terhubung. Transaksi tidak dibuat agar tidak hilang dari dashboard admin.");
-      }
-
       const method =
         data.payment_methods.find((m) => m.id === payload.methodId) ||
         data.payment_methods[0];
@@ -621,13 +617,14 @@ export function PublicDataProvider({ children }: { children: React.ReactNode }) 
         verifiedByAdmin: res.data.status === "verified",
       };
 
+      setIsApiConnected(true);
       setMyDonations((prev) => [record, ...prev]);
       setCheckoutCampaign(null);
       setCheckoutOptions(null);
       if (!payload.skipReceiptModal) setReceiptRecord(record);
       return record;
     },
-    [data.payment_methods, donorAccount?.npwz, isApiConnected]
+    [data.payment_methods, donorAccount?.npwz]
   );
 
   const confirmDonationPayment = useCallback(
