@@ -26,11 +26,13 @@ export function PaymentMethodSelector({
       <div className="space-y-2">
         {methods.map((method) => {
           const active = selectedId === method.id;
+          const unavailable = method.is_configured === false;
           const qris = method.type === "qris" || method.id === "qris_statis" || method.id === "qris" || Boolean(method.qr_image);
           return (
             <button
               key={method.id}
               type="button"
+              disabled={unavailable}
               onClick={() => onSelect(method.id)}
               className={`w-full flex items-center justify-between gap-2 p-3 rounded-lg border text-left transition-colors cursor-pointer ${
                 active
@@ -41,7 +43,9 @@ export function PaymentMethodSelector({
               <div className="min-w-0">
                 <p className="font-semibold text-xs text-slate-900 truncate">{method.name}</p>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  {qris
+                  {unavailable
+                    ? "Belum dilengkapi admin"
+                    : qris
                     ? "QRIS statis resmi LAZISNU Jombang"
                     : `${method.accounts?.length || 0} rekening tujuan tersedia`}
                 </p>
