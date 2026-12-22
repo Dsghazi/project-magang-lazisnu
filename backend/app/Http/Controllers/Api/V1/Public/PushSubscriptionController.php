@@ -20,7 +20,7 @@ class PushSubscriptionController extends BaseApiController
             'endpoint' => ['required', 'url', 'max:2048'],
             'keys.p256dh' => ['required', 'string', 'max:512'],
             'keys.auth' => ['required', 'string', 'max:512'],
-            'content_encoding' => ['nullable', 'string', 'in:aes128gcm, aesgcm'],
+            'content_encoding' => ['nullable', 'string', 'in:aes128gcm,aesgcm'],
         ]);
 
         if (! str_starts_with($validated['endpoint'], 'https://')) {
