@@ -129,7 +129,11 @@ async function request<T>(
 
   if (!res.ok) {
     const rawMsg = payload.message || "";
-    const friendlyMsg = /SQLSTATE|Connection:|could not be made/i.test(rawMsg)
+    const isDbConnectionError =
+      /SQLSTATE\[HY000\]\s*\[(2002|2003|2006|1045|1049)\]|could not be made|Connection refused|refused it|No such file or directory/i.test(
+        rawMsg
+      );
+    const friendlyMsg = isDbConnectionError
       ? "Database MySQL belum terhubung. Silakan aktifkan layanan MySQL (port 3306) lalu coba lagi."
       : rawMsg || `Permintaan gagal dengan status ${res.status}`;
 
