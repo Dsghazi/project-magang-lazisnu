@@ -274,6 +274,9 @@ class PublicPortalController extends BaseApiController
         if (! $method) {
             return $this->error('Metode pembayaran yang dipilih sedang tidak tersedia.', 422);
         }
+        if (($method['is_configured'] ?? true) === false) {
+            return $this->error('Metode pembayaran ini belum dilengkapi oleh administrator.', 422);
+        }
 
         $authUser = $request->user('sanctum');
         if ($authUser && $authUser->user_type !== 'donor') {
@@ -504,21 +507,22 @@ class PublicPortalController extends BaseApiController
             }
 
             $type = strtolower((string) ($method['type'] ?? ''));
+            $method['type'] = $type;
+
             if ($type === 'bank_transfer') {
                 $accounts = array_values(array_filter((array) ($method['accounts'] ?? []), fn ($account) =>
                     is_array($account)
                     && trim((string) ($account['bank'] ?? '')) !== ''
                     && trim((string) ($account['code'] ?? '')) !== ''
+                    && trim((string) ($account['holder'] ?? '')) !== ''
                 ));
-                if (count($accounts) === 0) {
-                    return null;
-                }
                 $method['accounts'] = $accounts;
                 $method['code'] = (string) ($accounts[0]['code'] ?? '');
-            }
-
-            if ($type === 'qris' && empty($method['qr_image'])) {
-                return null;
+                $method['is_configured'] = count($accounts) > 0;
+            } elseif ($type === 'qris') {
+                $method['is_configured'] = ! empty($method['qr_image']);
+            } else {
+                $method['is_configured'] = ! empty($method['code']);
             }
 
             return $method;
