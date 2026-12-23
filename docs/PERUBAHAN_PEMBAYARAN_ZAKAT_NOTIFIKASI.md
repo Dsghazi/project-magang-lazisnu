@@ -48,19 +48,23 @@ MAIL_MAILER=log tidak mengirim email ke inbox. Untuk produksi, atur MAIL_MAILER=
 
 ### Web Push
 
-Service Worker menampilkan payload push yang diterima dan membuka halaman transaksi saat notifikasi diklik. Instal package di folder backend:
+Service Worker menampilkan payload push yang diterima dan membuka halaman transaksi saat notifikasi diklik. Dependensi PHP Web Push sudah dicatat di backend/composer.json. Karena composer.lock proyek belum memuat package ini, jalankan pembaruan dependency berikut di folder backend dan commit hasil composer.lock ke branch:
 
 ```bash
-composer require minishlink/web-push:^11.0
+composer update minishlink/web-push --with-all-dependencies
 ```
 
-Buat pasangan VAPID satu kali:
+Untuk instalasi berikutnya setelah composer.lock sudah diperbarui, gunakan composer install.
+
+Buat pasangan VAPID satu kali menggunakan CLI Node.js (tidak perlu memasang package ini sebagai dependency aplikasi):
 
 ```bash
-php -r "require 'vendor/autoload.php'; print_r(\Minishlink\WebPush\VAPID::createVapidKeys());"
+npx --yes --package=web-push web-push generate-vapid-keys --json
 ```
 
-Simpan public key dan private key sebagai VAPID_PUBLIC_KEY dan VAPID_PRIVATE_KEY pada .env; isi VAPID_SUBJECT=mailto:alamat-layanan. Jangan membagikan private key. Frontend hanya menerima public key dari API.
+Perintah menghasilkan JSON dengan publicKey dan privateKey dalam format Base64URL. Simpan pasangan ini sebagai VAPID_PUBLIC_KEY dan VAPID_PRIVATE_KEY pada .env; isi VAPID_SUBJECT=mailto:alamat-layanan. Jangan membagikan private key dan jangan membuat pasangan baru setiap deploy. Frontend hanya menerima public key dari API.
+
+Catatan: generator PHP Minishlink dapat gagal pada beberapa build PHP/OpenSSL Windows saat membuat kunci EC P-256. Gunakan generator Node.js di atas jika menemui error "Unable to create the key".
 
 Notifikasi memerlukan browser yang mendukung Web Push, izin pengguna, service worker aktif, dan HTTPS (localhost diperbolehkan untuk pengembangan). Donatur mengaktifkannya sendiri pada halaman Akun Donatur → Notifikasi Donasi di Chrome.
 
