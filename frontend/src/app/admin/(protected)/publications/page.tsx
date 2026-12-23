@@ -456,9 +456,9 @@ export default function AdminPublicationsPage() {
                       key={c.id}
                       className="px-4 py-3 flex items-center justify-between gap-3 text-xs"
                     >
-                      <div>
-                        <p className="font-bold text-slate-900">{c.name}</p>
-                        <p className="text-[11px] text-slate-500">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold text-slate-900 wrap-anywhere">{c.name}</p>
+                        <p className="text-[11px] text-slate-500 wrap-anywhere">
                           Slug: <code className="font-mono">{c.slug}</code> •{" "}
                           {c.news_count ?? 0} artikel
                         </p>
@@ -466,7 +466,7 @@ export default function AdminPublicationsPage() {
                       <Button
                         size="xs"
                         variant="ghost"
-                        className="text-rose-600 hover:bg-rose-50"
+                        className="text-rose-600 hover:bg-rose-50 shrink-0"
                         onClick={() => setDeleteTarget({ kind: "category", item: c })}
                       >
                         <Trash2 className="w-3.5 h-3.5" />

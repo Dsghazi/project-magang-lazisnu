@@ -233,10 +233,10 @@ export default function KontakPage() {
                     </div>
                   </div>
 
-                  <p className="font-heading font-semibold text-xs text-nu-green">
+                  <p className="font-heading font-semibold text-xs text-nu-green wrap-anywhere">
                     {item.subject}
                   </p>
-                  <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line">
+                  <p className="text-xs text-slate-600 leading-relaxed whitespace-pre-line wrap-anywhere">
                     {item.message}
                   </p>
                 </div>
@@ -252,7 +252,7 @@ export default function KontakPage() {
                       Terjawab
                     </span>
                   </div>
-                  <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line">
+                  <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-line wrap-anywhere">
                     {item.admin_reply}
                   </p>
                   {item.replied_at && (

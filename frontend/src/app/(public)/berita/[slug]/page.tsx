@@ -16,6 +16,28 @@ export default function BeritaDetailPage() {
   const [shareOpen, setShareOpen] = useState(false);
   const article = data.news.find((n) => n.slug === params.slug) || data.news[0];
 
+  if (!article) {
+    return (
+      <div className="flex-1 bg-white p-4 space-y-4">
+        <Link
+          href="/kabar"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-nu-green hover:underline"
+        >
+          <ArrowLeft className="w-4 h-4" strokeWidth={1.9} />
+          <span>Kembali ke Kabar</span>
+        </Link>
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-center space-y-1.5">
+          <p className="font-heading font-semibold text-sm text-slate-800">
+            Artikel kabar tidak ditemukan
+          </p>
+          <p className="text-xs text-slate-500">
+            Silakan kembali ke halaman Kabar untuk melihat daftar berita terbaru.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const shareUrl = resolvePublicShareUrl(
     `/berita/${encodeURIComponent(article.slug)}`,
     data.settings.website_domain
@@ -35,7 +57,7 @@ export default function BeritaDetailPage() {
         <button
           type="button"
           onClick={() => setShareOpen(true)}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer transition-colors shrink-0"
         >
           <Share2 className="w-3.5 h-3.5 text-nu-green" strokeWidth={1.9} />
           <span>Bagikan</span>
@@ -53,7 +75,7 @@ export default function BeritaDetailPage() {
               {article.date}
             </span>
           </div>
-          <h1 className="font-editorial font-bold text-xl sm:text-2xl text-slate-900 leading-snug">
+          <h1 className="font-editorial font-bold text-xl sm:text-2xl text-slate-900 leading-snug wrap-anywhere">
             {article.title}
           </h1>
         </div>
@@ -66,7 +88,7 @@ export default function BeritaDetailPage() {
           />
         </div>
 
-        <div className="text-sm text-slate-700 leading-7 whitespace-pre-line">
+        <div className="text-sm text-slate-700 leading-7 whitespace-pre-line wrap-anywhere">
           {article.content || article.summary}
         </div>
       </article>

@@ -107,7 +107,7 @@ export default function FaqPage() {
           {groupedFaqs.map(([categoryTitle, items]) => (
             <section key={categoryTitle} className="space-y-2">
               <div className="flex items-center justify-between gap-2 px-0.5">
-                <h2 className="font-heading font-semibold text-sm text-nu-green">
+                <h2 className="font-heading font-semibold text-sm text-nu-green min-w-0 wrap-anywhere">
                   {categoryTitle}
                 </h2>
                 <span className="text-[11px] text-slate-400 tabular-nums shrink-0">
@@ -130,7 +130,7 @@ export default function FaqPage() {
                         aria-expanded={isOpen}
                         className="w-full p-3.5 text-left flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 transition-colors"
                       >
-                        <span className="font-heading font-semibold text-xs sm:text-[13px] text-slate-900 leading-snug">
+                        <span className="font-heading font-semibold text-xs sm:text-[13px] text-slate-900 leading-snug min-w-0 wrap-anywhere">
                           {faq.question}
                         </span>
                         <ChevronDown
@@ -142,8 +142,8 @@ export default function FaqPage() {
                       </button>
 
                       {isOpen && (
-                        <div className="px-3.5 pb-3.5 pt-1 text-xs sm:text-[13px] text-slate-600 leading-relaxed space-y-3 bg-slate-50/50">
-                          <p>{faq.answer}</p>
+                        <div className="px-3.5 pb-3.5 pt-1 text-xs sm:text-[13px] text-slate-600 leading-relaxed space-y-3 bg-slate-50/50 wrap-anywhere">
+                          <p className="whitespace-pre-line">{faq.answer}</p>
 
                           {faq.cta_label && faq.cta_url && (
                             <div>

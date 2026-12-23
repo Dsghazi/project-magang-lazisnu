@@ -83,7 +83,7 @@ export function Modal({
               )}
               <h3
                 id={titleId}
-                className="font-heading font-semibold text-base text-slate-900 leading-snug break-words"
+                className="font-heading font-semibold text-base text-slate-900 leading-snug wrap-anywhere"
               >
                 {title}
               </h3>

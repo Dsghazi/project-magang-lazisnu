@@ -9,17 +9,14 @@ import {
   CheckCircle2,
   ExternalLink,
   Heart,
-  HeartHandshake,
   HelpCircle,
+  IslamicDonation,
   Newspaper,
   Search,
   X,
 } from "@/components/icons";
 import { usePublicData } from "@/context/PublicDataContext";
-import {
-  DailyUtilityRetentionCard,
-  PwaInstallBanner,
-} from "@/components/public/PwaInstallProvider";
+import { PwaInstallBanner } from "@/components/public/PwaInstallProvider";
 import { ZisBagIcon, type ZisBagVariant } from "@/components/public/ZisBagIcon";
 import { Pagination } from "@/components/ui";
 import { calcProgress, formatRupiah, normalizeThemeClasses } from "@/lib/format";
@@ -78,7 +75,7 @@ const HOME_FEATURE_MENU = [
   {
     label: "Program",
     href: "/kampanye",
-    icon: HeartHandshake,
+    icon: IslamicDonation,
   },
   {
     label: "Kabar",
@@ -226,11 +223,13 @@ export default function HomePage() {
     <div className="flex-1 bg-white">
       {isSearching ? (
         <section className="px-4 py-4 space-y-4 bg-white min-h-[60vh]">
-          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-            <div className="min-w-0">
-              <p className="text-xs text-slate-600">
+          <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs text-slate-600 wrap-anywhere">
                 Hasil pencarian untuk{" "}
-                <strong className="text-slate-900">&ldquo;{trimmedQuery}&rdquo;</strong>
+                <strong className="text-slate-900 wrap-anywhere">
+                  &ldquo;{trimmedQuery}&rdquo;
+                </strong>
               </p>
               <p className="text-xs font-semibold text-nu-green mt-0.5">
                 {searchResults.total} hasil ditemukan
@@ -676,10 +675,6 @@ export default function HomePage() {
               })}
             </div>
           </section>
-
-          <div className="section-divider" />
-
-          <DailyUtilityRetentionCard />
 
           <div className="section-divider" />
 

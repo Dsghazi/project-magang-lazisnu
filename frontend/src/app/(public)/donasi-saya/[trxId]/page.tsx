@@ -219,7 +219,7 @@ function DonationDetailContent() {
     return (
       <div className="flex-1 p-4 space-y-4">
         <div className="bg-white rounded-2xl p-6 text-center border border-slate-100 space-y-3">
-          <p className="font-heading font-bold text-sm text-slate-800">
+          <p className="font-heading font-bold text-sm text-slate-800 wrap-anywhere">
             Transaksi {trxId} tidak ditemukan
           </p>
           <p className="text-xs text-slate-500">
@@ -285,11 +285,11 @@ function DonationDetailContent() {
         >
           <ArrowLeft className="w-4 h-4" strokeWidth={1.9} />
         </Link>
-        <div>
+        <div className="min-w-0">
           <p className="text-xs font-medium text-slate-500">
             {isCancelled ? "Detail Transaksi" : "Instruksi Pembayaran"}
           </p>
-          <h2 className="font-heading font-bold text-lg text-slate-900 leading-tight">
+          <h2 className="font-heading font-bold text-lg text-slate-900 leading-tight wrap-anywhere">
             {record.trxId}
           </h2>
         </div>
@@ -309,12 +309,12 @@ function DonationDetailContent() {
           isCancelled ? "bg-slate-700 border-slate-800" : "bg-nu-green border-nu-green-dark"
         }`}
       >
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-emerald-100">
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-xs font-semibold text-emerald-100 min-w-0 wrap-anywhere">
             {record.zisServiceName || record.campaignTitle}
           </span>
           <span
-            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+            className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full shrink-0 ${
               isCancelled
                 ? "bg-rose-500/25 text-rose-100 border border-rose-300/40"
                 : isProofConfirmed
@@ -570,7 +570,7 @@ function DonationDetailContent() {
                   Terima kasih, konfirmasi pembayaran Anda sudah kami terima.
                 </p>
                 {record.paymentProofNote && (
-                  <p className="text-slate-700">
+                  <p className="text-slate-700 wrap-anywhere">
                     Catatan transfer: <strong>{record.paymentProofNote}</strong>
                   </p>
                 )}
@@ -613,7 +613,7 @@ function DonationDetailContent() {
                 </label>
                 <label className="flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-slate-300 hover:border-nu-green rounded-xl p-4 text-center cursor-pointer bg-slate-50/70 transition">
                   <Upload className="w-5 h-5 text-nu-green" />
-                  <span className="text-xs font-semibold text-slate-700">
+                  <span className="text-xs font-semibold text-slate-700 max-w-full wrap-anywhere">
                     {proofFile ? proofFile.name : "Pilih file struk / tangkapan layar transfer"}
                   </span>
                   <span className="text-[10px] text-slate-400">Maksimal ukuran file 5 MB</span>
@@ -676,49 +676,49 @@ function DonationDetailContent() {
 
         <div className="bg-slate-50 rounded-2xl p-3.5 border border-dashed border-slate-300 space-y-2 text-xs">
           <div className="flex justify-between gap-2">
-            <span className="text-slate-500">Nomor BSZ:</span>
-            <strong className="text-slate-900">{record.trxId}</strong>
+            <span className="text-slate-500 shrink-0">Nomor BSZ:</span>
+            <strong className="text-slate-900 text-right min-w-0 wrap-anywhere">{record.trxId}</strong>
           </div>
           <div className="flex justify-between gap-2">
-            <span className="text-slate-500">Tanggal:</span>
-            <span className="text-slate-800">{record.date}</span>
+            <span className="text-slate-500 shrink-0">Tanggal:</span>
+            <span className="text-slate-800 text-right">{record.date}</span>
           </div>
           <div className="flex justify-between gap-2">
-            <span className="text-slate-500">Kategori ZIS / Program:</span>
-            <strong className="text-slate-800 text-right max-w-[200px]">
+            <span className="text-slate-500 shrink-0">Kategori ZIS / Program:</span>
+            <strong className="text-slate-800 text-right max-w-[200px] min-w-0 wrap-anywhere">
               {record.zisServiceName || record.campaignTitle}
             </strong>
           </div>
           <div className="flex justify-between gap-2">
-            <span className="text-slate-500">Muzakki / Donatur:</span>
-            <strong className="text-slate-800 text-right">{displayDonor}</strong>
+            <span className="text-slate-500 shrink-0">Muzakki / Donatur:</span>
+            <strong className="text-slate-800 text-right min-w-0 wrap-anywhere">{displayDonor}</strong>
           </div>
           {displayNpwz && (
             <div className="flex justify-between gap-2">
-              <span className="text-slate-500">Nomor NPWZ:</span>
-              <strong className="font-mono text-nu-green text-right">{displayNpwz}</strong>
+              <span className="text-slate-500 shrink-0">Nomor NPWZ:</span>
+              <strong className="font-mono text-nu-green text-right min-w-0 wrap-anywhere">{displayNpwz}</strong>
             </div>
           )}
           <div className="flex justify-between gap-2">
-            <span className="text-slate-500">WhatsApp:</span>
-            <span className="text-slate-800">{record.whatsapp}</span>
+            <span className="text-slate-500 shrink-0">WhatsApp:</span>
+            <span className="text-slate-800 text-right min-w-0 wrap-anywhere">{record.whatsapp}</span>
           </div>
           {record.donorEmail && (
             <div className="flex justify-between gap-2">
-              <span className="text-slate-500">Email:</span>
-              <span className="text-slate-800">{record.donorEmail}</span>
+              <span className="text-slate-500 shrink-0">Email:</span>
+              <span className="text-slate-800 text-right min-w-0 wrap-anywhere">{record.donorEmail}</span>
             </div>
           )}
           <div className="flex justify-between gap-2">
-            <span className="text-slate-500">Metode Pembayaran:</span>
-            <span className="text-slate-800 text-right max-w-[200px]">
+            <span className="text-slate-500 shrink-0">Metode Pembayaran:</span>
+            <span className="text-slate-800 text-right max-w-[200px] min-w-0 wrap-anywhere">
               {record.methodName}
             </span>
           </div>
           {record.prayer && (
             <div className="pt-1 border-t border-slate-200/80">
               <span className="text-slate-500 block">Doa / Keterangan:</span>
-              <p className="text-slate-700 italic mt-0.5">&ldquo;{record.prayer}&rdquo;</p>
+              <p className="text-slate-700 italic mt-0.5 wrap-anywhere">&ldquo;{record.prayer}&rdquo;</p>
             </div>
           )}
           {uniqueCode > 0 && (

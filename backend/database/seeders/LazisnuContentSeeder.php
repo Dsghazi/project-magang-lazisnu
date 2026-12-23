@@ -46,14 +46,19 @@ class LazisnuContentSeeder extends Seeder
             ['key' => 'theme_radius_scale', 'value' => 'default', 'group' => 'appearance', 'type' => 'text', 'label' => 'Gaya Sudut Kartu & Tombol', 'description' => 'Pilihan lengkungan sudut antarmuka: compact, default, atau rounded', 'is_public' => true],
 
             ['key' => 'office_address', 'value' => 'Gedung PC. NU CARE (eks Kantor PCNU Jombang), Jl. Gatot Subroto, Jelakombo, Kec. Jombang, Kab. Jombang, Jawa Timur 61481', 'group' => 'contact', 'type' => 'textarea', 'label' => 'Alamat Kantor Resmi', 'description' => 'Alamat fisik kantor sekretariat LAZISNU Jombang', 'is_public' => true],
-            ['key' => 'whatsapp_number', 'value' => '628986045000', 'group' => 'contact', 'type' => 'text', 'label' => 'Nomor WhatsApp (Format 62)', 'description' => 'Digunakan untuk tombol konsultasi & konfirmasi WA', 'is_public' => true],
+            ['key' => 'whatsapp_number', 'value' => '628986045000', 'group' => 'contact', 'type' => 'text', 'label' => 'Nomor WhatsApp Konfirmasi (Format 62)', 'description' => 'Nomor WhatsApp yang dikirim melalui API dan digunakan untuk konfirmasi donasi', 'is_public' => true],
             ['key' => 'whatsapp_display', 'value' => '+62 898-6045-000', 'group' => 'contact', 'type' => 'text', 'label' => 'Format Tampilan Nomor WA', 'description' => 'Nomor layanan yang ditampilkan di halaman publik', 'is_public' => true],
             ['key' => 'contact_email', 'value' => 'layanan@lazisnujombang.org', 'group' => 'contact', 'type' => 'email', 'label' => 'Email Resmi', 'description' => 'Alamat email resmi lembaga', 'is_public' => true],
             ['key' => 'service_hours', 'value' => 'Senin – Sabtu, 08.00 – 16.00 WIB', 'group' => 'contact', 'type' => 'text', 'label' => 'Jam Layanan Kantor', 'description' => 'Jam operasional layanan jemput zakat & sekretariat', 'is_public' => true],
 
-            ['key' => 'zakat_gold_price_per_gram', 'value' => '1500000', 'group' => 'zakat', 'type' => 'number', 'label' => 'Harga Emas per Gram (Rp)', 'description' => 'Acuan perhitungan nisab 85 gram emas/tahun', 'is_public' => true],
-            ['key' => 'zakat_fitrah_per_person', 'value' => '45000', 'group' => 'zakat', 'type' => 'number', 'label' => 'Besaran Zakat Fitrah / Jiwa (Rp)', 'description' => 'Ketetapan Zakat Fitrah Kab. Jombang setara 2,7 kg beras premium', 'is_public' => true],
-            ['key' => 'zakat_fidyah_per_day', 'value' => '35000', 'group' => 'zakat', 'type' => 'number', 'label' => 'Besaran Fidyah / Hari (Rp)', 'description' => 'Standar 1 porsi makan layak + lauk di Kabupaten Jombang', 'is_public' => true],
+            ['key' => 'zakat_gold_price_per_gram', 'value' => '2187000', 'group' => 'zakat', 'type' => 'number', 'label' => 'Harga Buyback Emas Antam 24 Karat per Gram (Rp)', 'description' => 'Harga buyback Antam 24 karat 21 Desember 2026 sebagai acuan awal nisab maal; perbarui sesuai acuan saat zakat ditunaikan.', 'is_public' => true],
+            ['key' => 'zakat_income_nisab_yearly', 'value' => '91681728', 'group' => 'zakat', 'type' => 'number', 'label' => 'Nisab Zakat Penghasilan Tahunan 2026 (Rp)', 'description' => 'SK Ketua BAZNAS No. 15 Tahun 2026.', 'is_public' => true],
+            ['key' => 'zakat_income_nisab_monthly', 'value' => '7640144', 'group' => 'zakat', 'type' => 'number', 'label' => 'Nisab Zakat Penghasilan Bulanan 2026 (Rp)', 'description' => '1/12 dari nisab penghasilan tahunan 2026.', 'is_public' => true],
+            ['key' => 'zakat_gold_reference', 'value' => 'Harga buyback emas Antam 24 karat per gram, 21 Desember 2026; perbarui sesuai acuan saat zakat ditunaikan.', 'group' => 'zakat', 'type' => 'text', 'label' => 'Sumber Acuan Harga Emas', 'description' => 'Catatan sumber/ketetapan resmi untuk harga acuan.', 'is_public' => true],
+            ['key' => 'zakat_fitrah_per_person', 'value' => '45000', 'group' => 'zakat', 'type' => 'number', 'label' => 'Besaran Zakat Fitrah / Jiwa (Rp)', 'description' => 'Tarif uang zakat fitrah LAZISNU Jombang setara 2,5 kg beras premium', 'is_public' => true],
+            ['key' => 'zakat_fidyah_per_day', 'value' => '20000', 'group' => 'zakat', 'type' => 'number', 'label' => 'Nominal Fidyah Default / Hari (Rp)', 'description' => 'Nilai tengah dari pilihan tarif fidyah yang dipublikasikan LAZISNU Jombang.', 'is_public' => true],
+            ['key' => 'zakat_fidyah_options_json', 'value' => '[15000,20000,25000]', 'group' => 'zakat', 'type' => 'textarea', 'label' => 'Pilihan Nominal Fidyah Jombang (JSON)', 'description' => 'Pilihan Rp15.000, Rp20.000, atau Rp25.000 per hari.', 'is_public' => true],
+            ['key' => 'zakat_fidyah_note', 'value' => 'Pilihan nominal fidyah LAZISNU PCNU Jombang: Rp15.000, Rp20.000, atau Rp25.000 per hari.', 'group' => 'zakat', 'type' => 'text', 'label' => 'Keterangan Tarif Fidyah Jombang', 'description' => 'Keterangan yang ditampilkan pada kalkulator.', 'is_public' => true],
             ['key' => 'min_donation_amount', 'value' => '10000', 'group' => 'zakat', 'type' => 'number', 'label' => 'Nominal Minimal Donasi (Rp)', 'description' => 'Batas minimum transaksi donasi daring', 'is_public' => true],
             ['key' => 'zis_niat_fitrah', 'value' => 'Nawaitu an ukhrija zakatal fithri ‘an nafsi wa ‘an jami’i ma yalzamuni nafaqatuhum syar’an fardhan lillahi ta’ala.', 'group' => 'zakat', 'type' => 'textarea', 'label' => 'Bacaan Niat Zakat Fitrah (Latin)', 'description' => 'Ditampilkan pada layanan Zakat Fitrah', 'is_public' => true],
             ['key' => 'zis_niat_maal', 'value' => 'Nawaitu an ukhrija zakata mali fardhan lillahi ta’ala.', 'group' => 'zakat', 'type' => 'textarea', 'label' => 'Bacaan Niat Zakat Maal (Latin)', 'description' => 'Ditampilkan pada layanan Zakat Maal', 'is_public' => true],
@@ -62,16 +67,38 @@ class LazisnuContentSeeder extends Seeder
             [
                 'key' => 'payment_methods_json',
                 'value' => json_encode([
-                    ['id' => 'qris', 'name' => 'QRIS (Semua E-Wallet & M-Banking)', 'code' => 'QRIS-LAZISNU-JBG', 'badge' => 'QRIS', 'qr_image' => '/images/qris-lazisnu-jombang.svg'],
-                    ['id' => 'bsi', 'name' => 'Bank BSI (Bank Syariah Indonesia)', 'code' => '7019992211', 'badge' => 'Syariah'],
-                    ['id' => 'bri', 'name' => 'Bank BRI', 'code' => '002301001234301', 'badge' => 'Transfer'],
-                    ['id' => 'mandiri', 'name' => 'Bank Mandiri', 'code' => '1420012345678', 'badge' => 'Transfer'],
-                    ['id' => 'bca', 'name' => 'Bank BCA', 'code' => '1130123456', 'badge' => 'Transfer'],
+                    [
+                        'id' => 'rekening_lazisnu',
+                        'type' => 'bank_transfer',
+                        'name' => 'Rekening LAZISNU',
+                        'badge' => 'Transfer Bank',
+                        'accounts' => [
+                            ['id' => 'lazisnu-bsi', 'bank' => 'BSI', 'code' => '7019992211', 'holder' => 'LAZISNU PCNU Jombang'],
+                            ['id' => 'lazisnu-bri', 'bank' => 'BRI', 'code' => '3651-01-000005-56-7', 'holder' => 'LAZISNU PCNU Jombang'],
+                        ],
+                    ],
+                    [
+                        'id' => 'rekening_program',
+                        'type' => 'bank_transfer',
+                        'name' => 'Rekening Program',
+                        'badge' => 'Transfer Program',
+                        'accounts' => [
+                            ['id' => 'program-1', 'bank' => '', 'code' => '', 'holder' => ''],
+                        ],
+                    ],
+                    [
+                        'id' => 'qris_statis',
+                        'type' => 'qris',
+                        'name' => 'QRIS Statis',
+                        'code' => '',
+                        'badge' => 'QRIS',
+                        'qr_image' => null,
+                    ],
                 ], JSON_UNESCAPED_UNICODE),
                 'group' => 'payment',
                 'type' => 'textarea',
-                'label' => 'Daftar Rekening & QRIS Resmi (JSON)',
-                'description' => 'Rekening tujuan pembayaran ZIS & Donasi NU Care-LAZISNU Jombang',
+                'label' => 'Tiga Metode Pembayaran Resmi',
+                'description' => 'Rekening LAZISNU, Rekening Program, dan QRIS Statis. QRIS hanya ditampilkan setelah foto resmi diunggah.',
                 'is_public' => true,
             ],
 
@@ -85,7 +112,15 @@ class LazisnuContentSeeder extends Seeder
         ];
 
         foreach ($settings as $item) {
-            WebsiteSetting::query()->updateOrCreate(['key' => $item['key']], $item);
+            $setting = WebsiteSetting::query()->firstOrNew(['key' => $item['key']]);
+            $attributes = $item;
+
+            // Seeding must not overwrite values already maintained by administrators.
+            if ($setting->exists) {
+                unset($attributes['value']);
+            }
+
+            $setting->fill($attributes)->save();
         }
 
         $banners = [
@@ -153,7 +188,7 @@ class LazisnuContentSeeder extends Seeder
                 'icon' => 'wallet',
                 'color_scheme' => 'teal',
                 'default_amount' => 300000,
-                'nisab_info' => '85 gram emas/tahun (setara Rp 10.625.000/bulan)',
+                'nisab_info' => 'Nisab zakat maal sebesar 85 gram emas; nilai rupiah mengikuti harga acuan yang diperbarui admin.',
                 'sort_order' => 2,
             ],
             [
@@ -176,8 +211,8 @@ class LazisnuContentSeeder extends Seeder
                 'description' => 'Tunaikan fidyah sesuai jumlah hari puasa yang ditinggalkan. Dana diwujudkan menjadi paket makanan siap saji dan bahan pokok untuk kaum dhuafa di Kabupaten Jombang.',
                 'icon' => 'utensils',
                 'color_scheme' => 'sky',
-                'default_amount' => 35000,
-                'nisab_info' => 'Rp 35.000 / hari puasa yang ditinggalkan',
+                'default_amount' => 20000,
+                'nisab_info' => 'Pilihan Rp 15.000, Rp 20.000, atau Rp 25.000 per hari puasa yang ditinggalkan',
                 'sort_order' => 4,
             ],
         ];

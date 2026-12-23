@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Activity, Eye, RefreshCw, Search } from "@/components/icons";
+import { Activity, Eye, RefreshCw, Search, X } from "@/components/icons";
 import { api } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
@@ -94,7 +94,7 @@ function ActivityLogsContent() {
       <Card>
         <CardContent className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div className="sm:col-span-2 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               placeholder="Cari deskripsi aktivitas, nama admin, atau IP..."
@@ -103,8 +103,21 @@ function ActivityLogsContent() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-nu-green"
+              className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-nu-green"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setPage(1);
+                }}
+                aria-label="Hapus pencarian"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
 
           <Select

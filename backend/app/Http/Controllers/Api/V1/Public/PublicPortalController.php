@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Models\WebsiteSetting;
 use App\Models\ZisService;
 use App\Services\ActivityLogger;
+use App\Services\DonorNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,16 +34,20 @@ class PublicPortalController extends BaseApiController
 
     private const PAYMENT_METHODS = [
         [
-            'id' => 'qris',
-            'name' => 'QRIS (Semua E-Wallet & M-Banking)',
-            'code' => 'QRIS-LAZISNU-JBG',
-            'badge' => 'QRIS',
-            'qr_image' => '/images/qris-lazisnu-jombang.svg',
+            'id' => 'rekening_lazisnu', 'type' => 'bank_transfer', 'name' => 'Rekening LAZISNU',
+            'badge' => 'Transfer Bank', 'accounts' => [
+                ['id' => 'lazisnu-bsi', 'bank' => 'BSI', 'code' => '7019992211', 'holder' => 'LAZISNU PCNU Jombang'],
+                ['id' => 'lazisnu-bri', 'bank' => 'BRI', 'code' => '3651-01-000005-56-7', 'holder' => 'LAZISNU PCNU Jombang'],
+            ],
         ],
-        ['id' => 'bsi', 'name' => 'Bank BSI (Bank Syariah Indonesia)', 'code' => '7019992211', 'badge' => 'Syariah'],
-        ['id' => 'bri', 'name' => 'Bank BRI', 'code' => '002301001234301', 'badge' => 'Transfer'],
-        ['id' => 'mandiri', 'name' => 'Bank Mandiri', 'code' => '1420012345678', 'badge' => 'Transfer'],
-        ['id' => 'bca', 'name' => 'Bank BCA', 'code' => '1130123456', 'badge' => 'Transfer'],
+        [
+            'id' => 'rekening_program', 'type' => 'bank_transfer', 'name' => 'Rekening Program',
+            'badge' => 'Transfer Program', 'accounts' => [],
+        ],
+        [
+            'id' => 'qris_statis', 'type' => 'qris', 'name' => 'QRIS Statis',
+            'code' => 'QRIS-LAZISNU-JBG', 'badge' => 'QRIS', 'qr_image' => null,
+        ],
     ];
 
     public function health(): JsonResponse
@@ -66,10 +71,7 @@ class PublicPortalController extends BaseApiController
     public function bootstrap(): JsonResponse
     {
         $settings = WebsiteSetting::getPublicMap();
-
-        $goldPrice = (int) ($settings['zakat_gold_price_per_gram'] ?? 1500000);
-        $nisabYearly = $goldPrice * 85;
-        $nisabMonthly = (int) round($nisabYearly / 12);
+        $zakatConfig = $this->zakatConfig($settings);
 
         $campaigns = Campaign::query()
             ->where('status', 'active')
@@ -121,13 +123,7 @@ class PublicPortalController extends BaseApiController
 
         return $this->success([
             'settings' => $settings,
-            'zakat_config' => [
-                'gold_price_per_gram' => $goldPrice,
-                'nisab_yearly' => $nisabYearly,
-                'nisab_monthly' => $nisabMonthly,
-                'fitrah_per_person' => (int) ($settings['zakat_fitrah_per_person'] ?? 45000),
-                'fidyah_per_day' => (int) ($settings['zakat_fidyah_per_day'] ?? 35000),
-            ],
+            'zakat_config' => $zakatConfig,
             'banners' => Banner::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'statistics' => ImpactStatistic::query()->where('is_active', true)->orderBy('sort_order')->get(),
             'zis_services' => ZisService::query()->where('is_active', true)->orderBy('sort_order')->get(),
@@ -137,6 +133,12 @@ class PublicPortalController extends BaseApiController
             'news' => $news,
             'news_categories' => NewsCategory::query()->orderBy('name')->get(['id', 'name', 'slug']),
             'payment_methods' => $this->resolvePaymentMethods($settings),
+            'confirmation_contact' => [
+                'whatsapp_number' => $settings['whatsapp_number'] ?? '',
+                'whatsapp_display' => $settings['whatsapp_display'] ?? ($settings['whatsapp_number'] ?? ''),
+                'email' => $settings['contact_email'] ?? '',
+            ],
+            'web_push' => ['public_key' => config('services.webpush.public_key')],
             'galleries' => Gallery::query()->where('is_active', true)->latest('id')->limit(24)->get(),
             'organization_profiles' => OrganizationProfile::query()->get()->keyBy('section_key'),
             'organization_members' => OrganizationMember::query()->where('is_active', true)->orderBy('sort_order')->get(),
@@ -179,17 +181,16 @@ class PublicPortalController extends BaseApiController
     public function settings(): JsonResponse
     {
         $settings = WebsiteSetting::getPublicMap();
-        $goldPrice = (int) ($settings['zakat_gold_price_per_gram'] ?? 1500000);
-
         return $this->success([
             'settings' => $settings,
-            'zakat_config' => [
-                'gold_price_per_gram' => $goldPrice,
-                'nisab_yearly' => $goldPrice * 85,
-                'nisab_monthly' => (int) round(($goldPrice * 85) / 12),
-                'fitrah_per_person' => (int) ($settings['zakat_fitrah_per_person'] ?? 45000),
-                'fidyah_per_day' => (int) ($settings['zakat_fidyah_per_day'] ?? 35000),
+            'zakat_config' => $this->zakatConfig($settings),
+            'confirmation_contact' => [
+                'whatsapp_number' => $settings['whatsapp_number'] ?? '',
+                'whatsapp_display' => $settings['whatsapp_display'] ?? ($settings['whatsapp_number'] ?? ''),
+                'email' => $settings['contact_email'] ?? '',
             ],
+            'payment_methods' => $this->resolvePaymentMethods($settings),
+            'web_push' => ['public_key' => config('services.webpush.public_key')],
         ]);
     }
 
@@ -272,6 +273,9 @@ class PublicPortalController extends BaseApiController
         $method = collect($paymentMethods)->firstWhere('id', $validated['payment_method']);
         if (! $method) {
             return $this->error('Metode pembayaran yang dipilih sedang tidak tersedia.', 422);
+        }
+        if (($method['is_configured'] ?? true) === false) {
+            return $this->error('Metode pembayaran ini belum dilengkapi oleh administrator.', 422);
         }
 
         $authUser = $request->user('sanctum');
@@ -380,6 +384,8 @@ class PublicPortalController extends BaseApiController
             ],
             request: $request,
         );
+
+        app(DonorNotificationService::class)->sendDonationCreated($donation);
 
         return $this->success($this->transformPublicDonation($donation, $campaign, $method, $accessKey), 'Alhamdulillah, donasi Anda telah diterima.', 201);
     }
@@ -492,17 +498,63 @@ class PublicPortalController extends BaseApiController
     {
         $map = $settings ?? WebsiteSetting::getPublicMap();
         $raw = $map['payment_methods_json'] ?? null;
-        if (is_string($raw) && $raw !== '') {
-            $decoded = json_decode($raw, true);
-            if (is_array($decoded) && count($decoded) > 0) {
-                return array_values(array_filter(
-                    $decoded,
-                    fn ($m) => is_array($m) && ! empty($m['id']) && ! empty($m['name'])
-                ));
-            }
-        }
+        $decoded = is_string($raw) && $raw !== '' ? json_decode($raw, true) : null;
+        $methods = is_array($decoded) && count($decoded) > 0 ? $decoded : self::PAYMENT_METHODS;
 
-        return self::PAYMENT_METHODS;
+        return array_values(array_filter(array_map(function ($method) {
+            if (! is_array($method) || empty($method['id']) || empty($method['name'])) {
+                return null;
+            }
+
+            $type = strtolower((string) ($method['type'] ?? ''));
+            $method['type'] = $type;
+
+            if ($type === 'bank_transfer') {
+                $accounts = array_values(array_filter((array) ($method['accounts'] ?? []), fn ($account) =>
+                    is_array($account)
+                    && trim((string) ($account['bank'] ?? '')) !== ''
+                    && trim((string) ($account['code'] ?? '')) !== ''
+                    && trim((string) ($account['holder'] ?? '')) !== ''
+                ));
+                $method['accounts'] = $accounts;
+                $method['code'] = (string) ($accounts[0]['code'] ?? '');
+                $method['is_configured'] = count($accounts) > 0;
+            } elseif ($type === 'qris') {
+                $method['is_configured'] = ! empty($method['qr_image']);
+            } else {
+                $method['is_configured'] = ! empty($method['code']);
+            }
+
+            return $method;
+        }, $methods)));
+    }
+
+    private function zakatConfig(array $settings): array
+    {
+        $goldPrice = (int) ($settings['zakat_gold_price_per_gram'] ?? 2187000);
+        $maalNisab = $goldPrice * 85;
+        $incomeYearly = (int) ($settings['zakat_income_nisab_yearly'] ?? 91681728);
+        $incomeMonthly = (int) ($settings['zakat_income_nisab_monthly'] ?? 7640144);
+        $fidyahOptions = json_decode((string) ($settings['zakat_fidyah_options_json'] ?? '[15000,20000,25000]'), true);
+        if (! is_array($fidyahOptions) || count($fidyahOptions) === 0) {
+            $fidyahOptions = [15000, 20000, 25000];
+        }
+        $fidyahOptions = array_values(array_unique(array_filter(array_map('intval', $fidyahOptions), fn ($value) => $value > 0)));
+
+        return [
+            'gold_price_per_gram' => $goldPrice,
+            'gold_reference' => $settings['zakat_gold_reference'] ?? 'Harga buyback emas Antam 24 karat per gram; perbarui sesuai acuan saat zakat ditunaikan.',
+            'nisab_yearly' => $maalNisab,
+            'nisab_monthly' => $incomeMonthly,
+            'nisab_maal_yearly' => $maalNisab,
+            'nisab_income_yearly' => $incomeYearly,
+            'nisab_income_monthly' => $incomeMonthly,
+            'zakat_rate_percent' => 2.5,
+            'fitrah_per_person' => (int) ($settings['zakat_fitrah_per_person'] ?? 45000),
+            'fidyah_per_day' => (int) ($settings['zakat_fidyah_per_day'] ?? 20000),
+            'fidyah_options' => $fidyahOptions,
+            'fidyah_note' => $settings['zakat_fidyah_note'] ?? 'Pilihan nominal fidyah LAZISNU PCNU Jombang: Rp15.000, Rp20.000, atau Rp25.000 per hari.',
+        ];
     }
 
     private function hasValidGuestAccessKey(Request $request, Donation $donation): bool
@@ -529,11 +581,15 @@ class PublicPortalController extends BaseApiController
             }
         }
 
-        $isQris = $methodId === 'qris'
+        $methodType = strtolower(trim((string) ($method['type'] ?? '')));
+        $isQris = $methodType === 'qris'
+            || in_array($methodId, ['qris', 'qris_statis'], true)
             || $hasQrisImage
             || str_contains($methodName, 'qris');
 
-        $isBankTransfer = str_contains($methodName, 'bank')
+        $isBankTransfer = $methodType === 'bank_transfer'
+            || in_array($methodId, ['rekening_lazisnu', 'rekening_program'], true)
+            || str_contains($methodName, 'bank')
             || str_contains($methodName, 'transfer')
             || str_contains($methodBadge, 'transfer');
 
@@ -598,6 +654,7 @@ class PublicPortalController extends BaseApiController
             'method_id' => $donation->payment_method,
             'method_name' => $donation->payment_method_name,
             'method_code' => $method['code'] ?? '',
+            'method_accounts' => $method['accounts'] ?? [],
             'method_qr_image' => $method['qr_image'] ?? null,
             'whatsapp' => $donation->donor_whatsapp ?? '-',
             'prayer' => $donation->prayer,
@@ -737,6 +794,10 @@ class PublicPortalController extends BaseApiController
         ])->save();
 
         $token = $createAccount ? $donor->createToken('donor-web')->plainTextToken : null;
+
+        if ($createAccount) {
+            app(DonorNotificationService::class)->sendRegistration($donor);
+        }
 
         return $this->success([
             'token' => $token,

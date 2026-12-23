@@ -35,6 +35,7 @@ export function NominalRupiahInput({
           id={inputId}
           type="text"
           inputMode="numeric"
+          suppressHydrationWarning
           value={value}
           placeholder={placeholder}
           onChange={(e) => onChange(formatNominalInput(e.target.value))}

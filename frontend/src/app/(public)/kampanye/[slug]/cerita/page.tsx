@@ -9,7 +9,7 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
-  HeartHandshake,
+  IslamicDonation,
   Loader2,
   MapPin,
   Users,
@@ -132,7 +132,7 @@ export default function CampaignStoryPage() {
             </a>
           </div>
 
-          <h1 className="font-editorial font-bold text-xl text-slate-900 leading-snug">
+          <h1 className="font-editorial font-bold text-xl text-slate-900 leading-snug wrap-anywhere">
             {campaign.title}
           </h1>
 
@@ -168,7 +168,7 @@ export default function CampaignStoryPage() {
 
         <div className="border-t border-slate-200 pt-4">
           {storyText ? (
-            <div className="text-sm sm:text-[15px] text-slate-700 leading-8 whitespace-pre-line">
+            <div className="text-sm sm:text-[15px] text-slate-700 leading-8 whitespace-pre-line wrap-anywhere">
               {storyText}
             </div>
           ) : (
@@ -225,7 +225,7 @@ export default function CampaignStoryPage() {
           onClick={() => openCheckout(campaign)}
           className="flex-1 bg-cta-amber hover:bg-cta-amber-hover text-white font-semibold text-sm py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
-          <HeartHandshake className="w-4 h-4" />
+          <IslamicDonation className="w-4 h-4" />
           <span>Donasi Sekarang</span>
         </button>
       </div>

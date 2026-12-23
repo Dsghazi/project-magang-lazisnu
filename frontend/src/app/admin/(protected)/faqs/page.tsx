@@ -10,6 +10,7 @@ import {
   Plus,
   Search,
   Trash2,
+  X,
 } from "@/components/icons";
 import { PermissionGuard } from "@/components/admin/PermissionGuard";
 import {
@@ -270,8 +271,18 @@ function FaqManagerContent() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Cari pertanyaan, jawaban, atau kategori..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-3.5 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white pl-10 pr-9 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-emerald-600/15"
             />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm("")}
+                aria-label="Hapus pencarian"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-slate-400 hover:text-slate-700 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
           <div className="w-full md:w-72">
             <Select
@@ -331,8 +342,8 @@ function FaqManagerContent() {
                             {faq.category || "Umum"}
                           </Badge>
                         </td>
-                        <td className="py-3.5 px-4 space-y-1 max-w-md">
-                          <p className="font-heading font-bold text-slate-900 leading-snug">
+                        <td className="py-3.5 px-4 space-y-1 max-w-md wrap-anywhere">
+                          <p className="font-heading font-bold text-slate-900 leading-snug wrap-anywhere">
                             {faq.question}
                           </p>
                           <p className="text-slate-500 line-clamp-2 leading-relaxed">

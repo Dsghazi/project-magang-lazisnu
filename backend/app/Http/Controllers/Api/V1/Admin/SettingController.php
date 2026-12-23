@@ -81,6 +81,41 @@ class SettingController extends BaseApiController
                 );
             }
 
+            if ($key === 'payment_methods_json') {
+                $methods = json_decode($val, true);
+                $expectedIds = ['rekening_lazisnu', 'rekening_program', 'qris_statis'];
+                $actualIds = is_array($methods) ? array_values(array_map(fn ($method) => is_array($method) ? (string) ($method['id'] ?? '') : '', $methods)) : [];
+                sort($expectedIds);
+                sort($actualIds);
+
+                if (! is_array($methods) || $actualIds !== $expectedIds) {
+                    return $this->error(
+                        'Daftar pembayaran wajib memuat tepat tiga kanal: Rekening LAZISNU, Rekening Program, dan QRIS Statis.',
+                        422,
+                        ['payment_methods_json' => ['Struktur tiga metode pembayaran tidak valid.']]
+                    );
+                }
+
+                foreach ($methods as $method) {
+                    if (! is_array($method) || ! in_array(($method['type'] ?? ''), ['bank_transfer', 'qris'], true)) {
+                        return $this->error('Jenis metode pembayaran tidak valid.', 422, ['payment_methods_json' => ['Gunakan bank_transfer atau qris.']]);
+                    }
+                    if (($method['type'] ?? '') === 'bank_transfer') {
+                        if (! is_array($method['accounts'] ?? null) || count($method['accounts']) > 10) {
+                            return $this->error('Daftar rekening tidak valid.', 422, ['payment_methods_json' => ['Setiap kanal transfer harus memiliki daftar rekening (maksimal 10).']]);
+                        }
+                        foreach ($method['accounts'] as $account) {
+                            if (! is_array($account)
+                                || ! array_key_exists('bank', $account)
+                                || ! array_key_exists('code', $account)
+                                || ! array_key_exists('holder', $account)) {
+                                return $this->error('Data rekening tidak lengkap.', 422, ['payment_methods_json' => ['Setiap rekening harus memuat bank, nomor rekening, dan nama pemilik.']]);
+                            }
+                        }
+                    }
+                }
+            }
+
             if ($key === 'theme_radius_scale' && $val !== '' && ! in_array($val, ['compact', 'default', 'rounded'], true)) {
                 return $this->error(
                     "Nilai gaya sudut '{$val}' tidak valid. Pilihan: compact, default, atau rounded.",

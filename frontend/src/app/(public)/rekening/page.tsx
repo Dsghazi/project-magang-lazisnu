@@ -1,0 +1,174 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  BadgeCheck,
+  Building2,
+  ChatCheck,
+  Check,
+  Copy,
+  Mosque,
+  QrCode,
+} from "@/components/icons";
+import { Badge, Button, Card, CardContent, Separator } from "@/components/ui";
+import { usePublicData } from "@/context/PublicDataContext";
+import { useToast } from "@/context/ToastContext";
+
+export default function RekeningPage() {
+  const { data } = usePublicData();
+  const { showToast } = useToast();
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const qrisMethod = data.payment_methods.find(
+    (m) => m.id === "qris" || m.name.toLowerCase().includes("qris") || Boolean(m.qr_image)
+  );
+  const bankMethods = data.payment_methods.filter(
+    (m) => m.id !== qrisMethod?.id && Boolean(m.code)
+  );
+
+  const handleCopy = async (id: string, value: string, label: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopiedId(id);
+      showToast(`Nomor rekening ${label} berhasil disalin.`, "success");
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      showToast("Gagal menyalin nomor rekening.", "error");
+    }
+  };
+
+  return (
+    <div className="flex-1 bg-surface p-4 pb-24 space-y-4">
+      <div className="flex items-center gap-2.5">
+        <Link
+          href="/"
+          className="p-2 rounded-lg bg-white border border-slate-200 text-slate-700 hover:text-nu-green hover:bg-slate-50 transition-colors shrink-0 shadow-xs"
+          aria-label="Kembali ke beranda"
+        >
+          <ArrowLeft className="w-4 h-4" />
+        </Link>
+        <div className="min-w-0">
+          <h1 className="font-heading font-bold text-lg text-slate-900 leading-tight">
+            Daftar Rekening Resmi
+          </h1>
+          <p className="text-xs text-slate-500">
+            Rekening Zakat, Infak, Sedekah &amp; QRIS NU Care-LAZISNU Jombang
+          </p>
+        </div>
+      </div>
+
+      <Card>
+        <CardContent className="p-4 space-y-3.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Building2 filled className="w-4 h-4 text-nu-green" />
+              <h2 className="font-heading font-bold text-sm text-slate-900">
+                Rekening Transfer Bank
+              </h2>
+            </div>
+            <Badge variant="outline">
+              <BadgeCheck className="w-3.5 h-3.5 text-nu-green" />
+              <span>Resmi PCNU</span>
+            </Badge>
+          </div>
+
+          <p className="text-xs text-slate-600 leading-relaxed">
+            Seluruh rekening di bawah ini atas nama{" "}
+            <strong className="text-slate-900">NU Care-LAZISNU Kabupaten Jombang</strong>.
+            Setelah transfer, silakan konfirmasi melalui halaman Konfirmasi.
+          </p>
+
+          <div className="space-y-2.5">
+            {bankMethods.map((method) => (
+              <div
+                key={method.id}
+                className="rounded-lg border border-slate-200 bg-slate-50/70 p-3 flex items-center justify-between gap-3"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-xs font-bold text-slate-900 truncate">
+                      {method.name}
+                    </span>
+                    {method.badge && <Badge variant="slate">{method.badge}</Badge>}
+                  </div>
+                  <p className="font-mono font-bold tabular-nums text-sm text-nu-green mt-1 wrap-anywhere">
+                    {method.code}
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="outline"
+                  className="shrink-0"
+                  onClick={() => void handleCopy(method.id, method.code, method.name)}
+                >
+                  {copiedId === method.id ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-nu-green" />
+                      <span>Tersalin</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Salin</span>
+                    </>
+                  )}
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          {qrisMethod && (
+            <>
+              <Separator />
+              <div className="space-y-2.5 text-center">
+                <div className="inline-flex items-center gap-1.5 text-xs font-bold text-nu-green">
+                  <QrCode className="w-4 h-4" />
+                  <span>QRIS Statis Resmi LAZISNU Jombang</span>
+                </div>
+                <div className="bg-white rounded-xl p-3 inline-block border border-slate-200 shadow-xs">
+                  <img
+                    src={qrisMethod.qr_image || "/images/qris-lazisnu-jombang.svg"}
+                    alt="QRIS Statis NU Care-LAZISNU Kabupaten Jombang"
+                    className="w-48 max-w-full h-auto mx-auto rounded"
+                  />
+                </div>
+                <p className="text-[11px] text-slate-500 leading-relaxed max-w-[320px] mx-auto">
+                  Scan QRIS menggunakan aplikasi m-Banking atau e-Wallet (GoPay, OVO, DANA,
+                  ShopeePay, LinkAja), lalu kirim bukti pembayaran melalui halaman Konfirmasi.
+                </p>
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="border-emerald-200 bg-emerald-50/60">
+        <CardContent className="p-4 space-y-2.5">
+          <p className="text-xs text-slate-700 leading-relaxed">
+            Sudah melakukan transfer atau scan QRIS? Segera lakukan konfirmasi agar
+            transaksi Anda tercatat dan diproses oleh amil.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <Link
+              href="/konfirmasi"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-nu-green hover:bg-nu-green-dark text-white text-xs font-semibold shadow-xs transition-colors"
+            >
+              <ChatCheck filled className="w-4 h-4" />
+              <span>Konfirmasi Transfer</span>
+            </Link>
+            <Link
+              href="/form-sedekah?jenis=zakat%20maal"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-cta-amber hover:bg-cta-amber-hover text-white text-xs font-semibold shadow-xs transition-colors"
+            >
+              <Mosque filled className="w-4 h-4" />
+              <span>Bayar Zakat Online</span>
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

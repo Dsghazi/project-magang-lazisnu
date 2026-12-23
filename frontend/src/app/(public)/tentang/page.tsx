@@ -220,6 +220,20 @@ export default function TentangPage() {
           </ol>
         )}
       </div>
+
+      <p className="text-[11px] text-slate-400 text-center px-2 pt-1">
+        Sebagian ikon bertema Islami menggunakan{" "}
+        <a
+          href="https://www.flaticon.com/free-icons/islamic"
+          title="islamic icons"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-nu-green transition-colors"
+        >
+          Islamic icons oleh Flaticon
+        </a>
+        .
+      </p>
     </div>
   );
 }

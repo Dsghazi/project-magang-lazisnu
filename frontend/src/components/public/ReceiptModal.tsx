@@ -79,32 +79,38 @@ export function ReceiptModal() {
 
             <div className="bg-slate-50 rounded-lg p-3.5 border border-dashed border-slate-300 space-y-2 text-xs">
               <div className="flex justify-between gap-2">
-                <span className="text-slate-500">Nomor BSZ:</span>
-                <strong className="font-mono text-slate-800">{receiptRecord.trxId}</strong>
+                <span className="text-slate-500 shrink-0">Nomor BSZ:</span>
+                <strong className="font-mono text-slate-800 text-right min-w-0 wrap-anywhere">
+                  {receiptRecord.trxId}
+                </strong>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-slate-500">Tanggal:</span>
-                <span className="text-slate-800">{receiptRecord.date}</span>
+                <span className="text-slate-500 shrink-0">Tanggal:</span>
+                <span className="text-slate-800 text-right">{receiptRecord.date}</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-slate-500">Muzakki / Donatur:</span>
-                <strong className="text-slate-800 text-right">{receiptRecord.donorName}</strong>
+                <span className="text-slate-500 shrink-0">Muzakki / Donatur:</span>
+                <strong className="text-slate-800 text-right min-w-0 wrap-anywhere">
+                  {receiptRecord.donorName}
+                </strong>
               </div>
               {receiptRecord.donorNpwz && (
                 <div className="flex justify-between gap-2">
-                  <span className="text-slate-500">Nomor NPWZ:</span>
-                  <strong className="font-mono text-nu-green">{receiptRecord.donorNpwz}</strong>
+                  <span className="text-slate-500 shrink-0">Nomor NPWZ:</span>
+                  <strong className="font-mono text-nu-green text-right min-w-0 wrap-anywhere">
+                    {receiptRecord.donorNpwz}
+                  </strong>
                 </div>
               )}
               <div className="flex justify-between gap-2">
-                <span className="text-slate-500">Program:</span>
-                <span className="text-slate-800 text-right max-w-[200px]">
+                <span className="text-slate-500 shrink-0">Program:</span>
+                <span className="text-slate-800 text-right max-w-[200px] min-w-0 wrap-anywhere">
                   {receiptRecord.campaignTitle}
                 </span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="text-slate-500">Metode:</span>
-                <span className="text-slate-800 text-right max-w-[200px]">
+                <span className="text-slate-500 shrink-0">Metode:</span>
+                <span className="text-slate-800 text-right max-w-[200px] min-w-0 wrap-anywhere">
                   {receiptRecord.methodName}
                 </span>
               </div>

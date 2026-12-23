@@ -183,7 +183,7 @@ export default function NpwzPage() {
                   Nomor Pokok Wajib Zakat (NPWZ)
                 </span>
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-mono font-bold tabular-nums text-base sm:text-lg tracking-wide text-white">
+                  <p className="font-mono font-bold tabular-nums text-base sm:text-lg tracking-wide text-white min-w-0 wrap-anywhere">
                     {donorAccount.npwz}
                   </p>
                   <button
@@ -377,7 +377,7 @@ export default function NpwzPage() {
         </form>
 
         {verifyError && (
-          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700">
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-700 wrap-anywhere">
             {verifyError}
           </div>
         )}
@@ -394,13 +394,13 @@ export default function NpwzPage() {
               </span>
             </div>
             <div className="grid grid-cols-2 gap-2 pt-1 text-slate-700">
-              <div>
+              <div className="min-w-0">
                 <p className="text-[11px] text-slate-500">Nomor NPWZ</p>
-                <p className="font-mono font-bold text-slate-900">{verifyResult.npwz}</p>
+                <p className="font-mono font-bold text-slate-900 wrap-anywhere">{verifyResult.npwz}</p>
               </div>
-              <div>
+              <div className="min-w-0">
                 <p className="text-[11px] text-slate-500">Nama Muzakki</p>
-                <p className="font-bold text-slate-900">{verifyResult.masked_name}</p>
+                <p className="font-bold text-slate-900 wrap-anywhere">{verifyResult.masked_name}</p>
               </div>
               <div>
                 <p className="text-[11px] text-slate-500">Terdaftar Sejak</p>

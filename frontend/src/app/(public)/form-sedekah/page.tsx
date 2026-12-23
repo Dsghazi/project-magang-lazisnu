@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useId, useState } from "react";
+import React, { Suspense, useId, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
@@ -170,6 +170,8 @@ function StepperInput({
   );
 }
 
+const emptySubscribe = () => () => {};
+
 function FormSedekahContent() {
   const searchParams = useSearchParams();
   const initialJenis = parseJenisParam(searchParams.get("jenis"));
@@ -295,8 +297,14 @@ function FormSedekahInner({
       : "";
   const showAuthChoice = donorAuthReady && !donorAccount && !guestCheckoutChosen;
 
-  const loginHref = `/masuk?redirect=${encodeURIComponent(currentRedirect)}`;
-  const registerHref = `/daftar?redirect=${encodeURIComponent(currentRedirect)}`;
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const stableRedirect = isHydrated ? currentRedirect : "/form-sedekah";
+  const loginHref = `/masuk?redirect=${encodeURIComponent(stableRedirect)}`;
+  const registerHref = `/daftar?redirect=${encodeURIComponent(stableRedirect)}`;
 
   const activeMeta =
     JENIS_OPTIONS.find((item) => item.value === jenis) || JENIS_OPTIONS[2];
@@ -517,6 +525,7 @@ function FormSedekahInner({
             </label>
             <select
               id={jenisSelectId}
+              suppressHydrationWarning
               value={jenis}
               onChange={(e) => handleJenisChange(e.target.value as JenisZis)}
               className="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-nu-green bg-white focus:outline-none focus:border-nu-green"
@@ -949,6 +958,7 @@ function FormSedekahInner({
                 </label>
                 <select
                   id={sapaanSelectId}
+                  suppressHydrationWarning
                   value={salutation}
                   onChange={(e) => setSalutation(e.target.value as DonorSalutation)}
                   className="w-full border border-slate-300 rounded-lg px-3.5 py-2.5 text-xs font-semibold text-slate-900 bg-white focus:outline-none focus:border-nu-green focus:ring-2 focus:ring-nu-green/15"
@@ -967,6 +977,7 @@ function FormSedekahInner({
                 </label>
                 <input
                   type="text"
+                  suppressHydrationWarning
                   placeholder="Masukkan nama lengkap Anda"
                   value={donorName}
                   disabled={isAnonymous}
@@ -976,6 +987,7 @@ function FormSedekahInner({
                 <label className="inline-flex items-center gap-2 mt-2 text-xs text-slate-600 cursor-pointer">
                   <input
                     type="checkbox"
+                    suppressHydrationWarning
                     checked={isAnonymous}
                     onChange={(e) => setIsAnonymous(e.target.checked)}
                     className="rounded accent-nu-green"
@@ -993,6 +1005,7 @@ function FormSedekahInner({
                   </label>
                   <input
                     type="tel"
+                    suppressHydrationWarning
                     placeholder="081234567890"
                     value={whatsapp}
                     onChange={(e) => setWhatsapp(e.target.value)}
@@ -1006,6 +1019,7 @@ function FormSedekahInner({
                   </label>
                   <input
                     type="email"
+                    suppressHydrationWarning
                     placeholder="email@contoh.com"
                     value={donorEmail}
                     onChange={(e) => setDonorEmail(e.target.value)}
@@ -1022,6 +1036,7 @@ function FormSedekahInner({
             </label>
             <textarea
               rows={2}
+              suppressHydrationWarning
               value={prayer}
               onChange={(e) => setPrayer(e.target.value)}
               placeholder="Tuliskan doa, niat khusus, atau keterangan..."

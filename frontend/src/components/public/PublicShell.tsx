@@ -14,10 +14,10 @@ import {
   Clock,
   Download,
   ExternalLink,
-  HeartHandshake,
   HelpCircle,
   MapPin,
   MessageCircle,
+  Mosque,
   ShieldCheck,
   Smartphone,
 } from "@/components/icons";
@@ -31,6 +31,7 @@ import { CheckoutModal } from "@/components/public/CheckoutModal";
 import { DonorAuthFeedbackModal } from "@/components/public/DonorAuthFeedbackModal";
 import { DonorLogoutModal } from "@/components/public/DonorLogoutModal";
 import { ReceiptModal } from "@/components/public/ReceiptModal";
+import { DEFAULT_OFFICE_ADDRESS } from "@/lib/maps";
 
 function DesktopOuterPanels() {
   const { data, donorAccount } = usePublicData();
@@ -50,8 +51,9 @@ function DesktopOuterPanels() {
     ""
   );
   const address =
+    data.settings.office_address ||
     data.settings.address ||
-    "Jl. Raya Mojongapit, Kec. Jombang, Kabupaten Jombang, Jawa Timur";
+    DEFAULT_OFFICE_ADDRESS;
 
   return (
     <>
@@ -115,14 +117,26 @@ function DesktopOuterPanels() {
             {[
               {
                 href: "/form-sedekah?jenis=zakat%20maal",
-                label: "Bayar Zakat & Sedekah",
-                icon: HeartHandshake,
+                label: "Bayar Zakat",
+                icon: Mosque,
                 accent: "text-cta-amber-hover",
               },
               {
                 href: "/konfirmasi",
-                label: "Konfirmasi & Rekening",
+                label: "Konfirmasi Pembayaran",
                 icon: ChatCheck,
+                accent: "text-nu-green",
+              },
+              {
+                href: "/rekening",
+                label: "Daftar Rekening",
+                icon: Building2,
+                accent: "text-nu-green",
+              },
+              {
+                href: "/jadwal-sholat",
+                label: "Waktu & Pengingat Sholat",
+                icon: Clock,
                 accent: "text-nu-green",
               },
               {
@@ -275,9 +289,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       <PwaInstallProvider>
         <div className="min-h-screen public-shell-backdrop relative">
           <DesktopOuterPanels />
-          <div className="mx-auto min-h-screen w-full max-w-[480px] bg-white border-x border-slate-200/90 sm:shadow-[0_0_40px_-14px_rgba(16,24,20,0.18)] relative flex flex-col pb-20">
+          <div className="mx-auto min-h-screen w-full max-w-[480px] overflow-x-clip bg-white border-x border-slate-200/90 sm:shadow-[0_0_40px_-14px_rgba(16,24,20,0.18)] relative flex flex-col pb-20">
             <PublicNavbar />
-            <main className="flex-1 flex flex-col">{children}</main>
+            <main className="flex-1 flex flex-col min-w-0">{children}</main>
             <PublicFooter />
             <BottomNav />
             <CheckoutModal />

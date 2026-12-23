@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useEffect } from "react";
+import React, { Suspense, useEffect, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -9,10 +9,17 @@ import { DonorLoginForm } from "@/components/public/DonorLoginForm";
 import { usePublicData } from "@/context/PublicDataContext";
 import { resolveSafeRedirect } from "@/lib/donorAuth";
 
+const emptySubscribe = () => () => {};
+
 function MasukContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const rawRedirect = searchParams.get("redirect");
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const rawRedirect = isHydrated ? searchParams.get("redirect") : null;
   const safeRedirect = resolveSafeRedirect(rawRedirect, "/");
 
   const { donorAccount, donorAuthReady } = usePublicData();

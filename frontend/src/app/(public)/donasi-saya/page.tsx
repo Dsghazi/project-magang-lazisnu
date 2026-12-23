@@ -149,7 +149,7 @@ function DonasiSayaContent() {
                 >
                   <div className="flex justify-between items-center gap-2 text-[10px]">
                     <span
-                      className={`font-bold px-2 py-0.5 rounded ${
+                      className={`font-bold px-2 py-0.5 rounded min-w-0 truncate ${
                         uiStatus === "cancelled"
                           ? "text-slate-500 bg-slate-100"
                           : "text-nu-green bg-emerald-50"
@@ -189,14 +189,14 @@ function DonasiSayaContent() {
                     {d.zisServiceName || d.campaignTitle}
                   </p>
 
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-slate-500">
+                  <div className="flex justify-between items-center gap-2 text-xs">
+                    <span className="text-slate-500 min-w-0 truncate">
                       {d.donorSalutation && d.donorName !== "Hamba Allah"
                         ? `${d.donorSalutation} ${d.donorName}`
                         : d.donorName}
                     </span>
                     <strong
-                      className={`tabular-nums ${
+                      className={`tabular-nums shrink-0 ${
                         uiStatus === "cancelled"
                           ? "text-slate-400 line-through"
                           : "text-nu-green"

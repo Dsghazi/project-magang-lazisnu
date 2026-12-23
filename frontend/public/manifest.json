@@ -34,27 +34,27 @@
   ],
   "shortcuts": [
     {
-      "name": "Bayar Zakat & Sedekah",
+      "name": "Bayar Zakat",
       "short_name": "Bayar Zakat",
       "url": "/form-sedekah?jenis=zakat%20maal",
       "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Konfirmasi & Rekening",
+      "name": "Konfirmasi Pembayaran",
       "short_name": "Konfirmasi",
       "url": "/konfirmasi",
+      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Daftar Rekening Resmi",
+      "short_name": "Rekening",
+      "url": "/rekening",
       "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
     },
     {
       "name": "Kalkulator Zakat",
       "short_name": "Kalkulator",
       "url": "/kalkulator",
-      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Profil & Kartu NPWZ",
-      "short_name": "Profil",
-      "url": "/akun",
       "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
     }
   ]

@@ -243,12 +243,12 @@ function CheckoutModalInner({
           >
             <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex items-start justify-between gap-2 text-xs">
-                <div>
-                  <p className="font-heading font-semibold text-sm text-slate-900">
+                <div className="min-w-0 flex-1">
+                  <p className="font-heading font-semibold text-sm text-slate-900 wrap-anywhere">
                     {serviceLabel}
                   </p>
                   {checkoutOptions?.note && (
-                    <p className="text-[11px] text-slate-600 mt-0.5">
+                    <p className="text-[11px] text-slate-600 mt-0.5 wrap-anywhere">
                       {checkoutOptions.note}
                     </p>
                   )}

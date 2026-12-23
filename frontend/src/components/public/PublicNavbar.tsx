@@ -114,7 +114,7 @@ export function PublicNavbar() {
             }}
             placeholder="Cari program, zakat, atau layanan..."
             aria-label="Cari program, zakat, atau layanan"
-            className="w-full h-9 bg-white text-slate-800 placeholder-slate-400 text-[13px] rounded-lg pl-9 pr-8 focus:outline-none"
+            className="w-full h-9 bg-white text-slate-800 placeholder-slate-400 text-[13px] rounded-lg pl-9 pr-9 focus:outline-none"
           />
           {homeSearchQuery && (
             <button

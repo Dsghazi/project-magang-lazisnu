@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-center gap-2.5 text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-md border animate-slide-up ${
+            className={`pointer-events-auto max-w-full flex items-center gap-2.5 text-xs font-medium px-3.5 py-2.5 rounded-lg shadow-md border animate-slide-up ${
               toast.variant === "success"
                 ? "bg-nu-green text-white border-nu-green-dark"
                 : toast.variant === "error"
@@ -55,11 +55,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             {toast.variant === "success" && <CheckCircle2 className="w-4 h-4 shrink-0" strokeWidth={2} />}
             {toast.variant === "error" && <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={2} />}
             {toast.variant === "info" && <Info className="w-4 h-4 shrink-0" strokeWidth={2} />}
-            <span>{toast.message}</span>
+            <span className="min-w-0 flex-1 wrap-anywhere">{toast.message}</span>
             <button
               type="button"
               onClick={() => dismiss(toast.id)}
-              className="opacity-75 hover:opacity-100 ml-1 cursor-pointer"
+              className="opacity-75 hover:opacity-100 ml-1 cursor-pointer shrink-0"
               aria-label="Tutup notifikasi"
             >
               <X className="w-3.5 h-3.5" strokeWidth={2} />

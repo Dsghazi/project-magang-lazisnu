@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Api\V1\BaseApiController;
 use App\Models\Donation;
 use App\Services\ActivityLogger;
+use App\Services\DonorNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -74,6 +75,10 @@ class DonationController extends BaseApiController
             subject: $donation,
             request: $request,
         );
+
+        if (! $wasVerified) {
+            app(DonorNotificationService::class)->sendDonationVerified($donation->fresh());
+        }
 
         return $this->success(
             $this->transform($donation->fresh()->load(['campaign:id,title,slug,category', 'verifier:id,name'])),

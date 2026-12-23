@@ -7,8 +7,8 @@ import {
   ArrowRight,
   BadgeCheck,
   Calendar,
-  HeartHandshake,
   Images,
+  IslamicDonation,
   Newspaper,
   Search,
   X,
@@ -117,9 +117,12 @@ export default function KabarPage() {
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") setSearchQuery("");
+            }}
             placeholder="Cari kabar penyaluran atau berita..."
             aria-label="Cari kabar penyaluran atau berita"
-            className="w-full h-9 bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-8 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
+            className="w-full h-9 bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-9 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-nu-green focus:ring-2 focus:ring-nu-green/15 transition-colors"
           />
           {searchQuery && (
             <button
@@ -133,6 +136,25 @@ export default function KabarPage() {
           )}
         </div>
 
+        {normalizedQuery && (
+          <div className="flex items-start justify-between gap-2.5 rounded-lg bg-slate-50 border border-slate-200/80 px-3 py-2">
+            <p className="min-w-0 flex-1 text-xs text-slate-600 wrap-anywhere">
+              Hasil pencarian untuk{" "}
+              <strong className="text-slate-900 wrap-anywhere">
+                &ldquo;{searchQuery.trim()}&rdquo;
+              </strong>
+            </p>
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-md cursor-pointer transition shrink-0"
+            >
+              <X className="w-3 h-3" />
+              <span>Reset</span>
+            </button>
+          </div>
+        )}
+
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="w-full">
             <TabsTrigger value="berita">
@@ -143,7 +165,7 @@ export default function KabarPage() {
               </span>
             </TabsTrigger>
             <TabsTrigger value="penyaluran">
-              <HeartHandshake
+              <IslamicDonation
                 filled={activeTab === "penyaluran"}
                 className="w-3.5 h-3.5"
               />
@@ -227,7 +249,7 @@ export default function KabarPage() {
                         </span>
                       </div>
 
-                      <h2 className="font-editorial font-bold text-base text-slate-900 group-hover:text-nu-green leading-snug transition-colors">
+                      <h2 className="font-editorial font-bold text-base text-slate-900 group-hover:text-nu-green leading-snug transition-colors wrap-anywhere">
                         {featuredArticle.title}
                       </h2>
 
@@ -332,7 +354,7 @@ export default function KabarPage() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <h2 className="font-heading font-bold text-sm text-slate-900 leading-snug">
+                      <h2 className="font-heading font-bold text-sm text-slate-900 leading-snug wrap-anywhere">
                         {item.title}
                       </h2>
                       {item.content && (
@@ -393,7 +415,7 @@ export default function KabarPage() {
                         onClick={() => openCheckout(item.campaign)}
                         className="flex-1 inline-flex items-center justify-center gap-1.5 h-9 rounded-lg bg-cta-amber hover:bg-cta-amber-hover text-white text-xs font-semibold cursor-pointer shadow-xs transition-colors"
                       >
-                        <HeartHandshake filled className="w-3.5 h-3.5" />
+                        <IslamicDonation className="w-3.5 h-3.5" />
                         <span>Bantu Lagi</span>
                       </button>
                     </div>

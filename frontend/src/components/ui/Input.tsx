@@ -39,6 +39,7 @@ export function Input({
         <input
           id={inputId}
           type={isPassword ? (visible ? "text" : "password") : type}
+          suppressHydrationWarning
           className={cn(
             BASE_INPUT_CLASS,
             isPassword && "pr-11",
@@ -50,6 +51,7 @@ export function Input({
         {isPassword && (
           <button
             type="button"
+            suppressHydrationWarning
             onClick={() => setVisible((prev) => !prev)}
             aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
             title={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
@@ -89,6 +91,7 @@ export function Textarea({ label, hint, error, className, id, ...props }: Textar
       )}
       <textarea
         id={inputId}
+        suppressHydrationWarning
         className={cn(
           BASE_INPUT_CLASS,
           error && "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15",
@@ -122,6 +125,7 @@ export function Select({ label, hint, error, className, id, children, ...props }
       )}
       <select
         id={inputId}
+        suppressHydrationWarning
         className={cn(
           BASE_INPUT_CLASS,
           error && "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15",

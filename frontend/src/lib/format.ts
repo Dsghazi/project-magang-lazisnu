@@ -70,6 +70,7 @@ export function formatDateTime(isoString: string | null | undefined): string {
   if (!isoString) return "-";
   try {
     return new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta",
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -85,6 +86,7 @@ export function formatDateShort(isoString: string | null | undefined): string {
   if (!isoString) return "-";
   try {
     return new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta",
       day: "2-digit",
       month: "short",
       year: "numeric",

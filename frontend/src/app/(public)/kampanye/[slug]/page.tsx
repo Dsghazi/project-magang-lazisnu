@@ -11,7 +11,7 @@ import {
   CheckCircle2,
   Clock,
   ExternalLink,
-  HeartHandshake,
+  IslamicDonation,
   Loader2,
   MapPin,
   Share2,
@@ -165,7 +165,7 @@ export default function CampaignDetailPage() {
           </a>
         </div>
 
-        <h1 className="font-editorial font-bold text-xl text-slate-900 leading-snug">
+        <h1 className="font-editorial font-bold text-xl text-slate-900 leading-snug wrap-anywhere">
           {campaign.title}
         </h1>
 
@@ -243,7 +243,7 @@ export default function CampaignDetailPage() {
             <div
               className={`relative ${isLongStory ? "max-h-36 overflow-hidden" : ""}`}
             >
-              <div className="text-sm text-slate-700 leading-7 whitespace-pre-line">
+              <div className="text-sm text-slate-700 leading-7 whitespace-pre-line wrap-anywhere">
                 {storyText}
               </div>
               {isLongStory && (
@@ -345,7 +345,7 @@ export default function CampaignDetailPage() {
                   </div>
                 </div>
                 {d.prayer && (
-                  <p className="text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2 leading-relaxed ml-12">
+                  <p className="text-xs text-slate-600 bg-slate-50 rounded-lg px-3 py-2 leading-relaxed ml-12 wrap-anywhere">
                     &ldquo;{d.prayer}&rdquo;
                   </p>
                 )}
@@ -369,7 +369,7 @@ export default function CampaignDetailPage() {
           onClick={() => openCheckout(campaign)}
           className="flex-1 bg-cta-amber hover:bg-cta-amber-hover text-white font-semibold text-sm py-2.5 rounded-lg inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
-          <HeartHandshake className="w-4 h-4" strokeWidth={1.9} />
+          <IslamicDonation className="w-4 h-4" />
           <span>Donasi Sekarang</span>
         </button>
       </div>

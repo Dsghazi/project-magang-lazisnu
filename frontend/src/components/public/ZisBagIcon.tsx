@@ -1,38 +1,34 @@
 import React from "react";
-import {
-  MaterialSymbol,
-  type MaterialIconKey,
-} from "@/components/icons";
 
 export type ZisBagVariant = "zakat-fitrah" | "zakat-maal" | "sedekah" | "fidyah";
 
 const ZIS_ICON_CONFIG: Record<
   ZisBagVariant,
   {
-    iconKey: MaterialIconKey;
+    src: string;
     containerClass: string;
-    iconClass: string;
+    imgClass: string;
   }
 > = {
   "zakat-fitrah": {
-    iconKey: "ZisFitrahIcon",
-    containerClass: "bg-[#006837] text-white",
-    iconClass: "w-[56%] h-[56%]",
+    src: "/icons/islamic/zakat-fitrah.svg",
+    containerClass: "bg-emerald-50 border border-emerald-200",
+    imgClass: "w-[68%] h-[68%]",
   },
   "zakat-maal": {
-    iconKey: "ZisMaalIcon",
-    containerClass: "bg-[#0A4D2E] text-white",
-    iconClass: "w-[56%] h-[56%]",
+    src: "/icons/islamic/zakat-maal.svg",
+    containerClass: "bg-amber-50 border border-amber-200",
+    imgClass: "w-[68%] h-[68%]",
   },
   sedekah: {
-    iconKey: "ZisSedekahIcon",
-    containerClass: "bg-[#C96A0A] text-white",
-    iconClass: "w-[56%] h-[56%]",
+    src: "/icons/islamic/sedekah.svg",
+    containerClass: "bg-orange-50 border border-orange-200",
+    imgClass: "w-[68%] h-[68%]",
   },
   fidyah: {
-    iconKey: "ZisFidyahIcon",
-    containerClass: "bg-[#155E4B] text-white",
-    iconClass: "w-[56%] h-[56%]",
+    src: "/icons/islamic/fidyah.svg",
+    containerClass: "bg-teal-50 border border-teal-200",
+    imgClass: "w-[68%] h-[68%]",
   },
 };
 
@@ -50,7 +46,12 @@ export function ZisBagIcon({
       className={`${className} ${cfg.containerClass} rounded-xl inline-flex items-center justify-center shrink-0`}
       aria-hidden="true"
     >
-      <MaterialSymbol name={cfg.iconKey} className={cfg.iconClass} />
+      <img
+        src={cfg.src}
+        alt=""
+        aria-hidden="true"
+        className={`${cfg.imgClass} object-contain`}
+      />
     </span>
   );
 }
