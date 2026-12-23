@@ -29,3 +29,12 @@ frontend/.env.local
 frontend/.env.*.local
 frontend/next-env.d.ts
 frontend/*.tsbuildinfo
+
+# Build artifact (hasil `next build` yang disalin ke `capacitor-www/` oleh Capacitor)
+frontend/capacitor-www/
+
+# Build output Android (APK, intermediates Gradle, local.properties)
+frontend/android/app/build/
+frontend/android/build/
+frontend/android/.gradle/
+frontend/android/local.properties
